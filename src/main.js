@@ -5,6 +5,7 @@ import { hash2, rr, lg, rg, shade, block3D, drawFloorTile, drawWall, drawContain
 import { MEM_STORE, lsGet, lsSet, lsRemove, rngState, setTurnSeed, rng, isWeekend, msToNextSaturday, fmtCountdown, facingVec, angleToFacing, facingYaw, shortestArc, dist, cheb, LS_SOUND, AC, soundOn, audioCtx, tone, noiseBurst, sfx, AU_BASE, AU_AMBIENT, auPlay, auWeapon, auWeaponFile, auClick, auVoice, AMBIENT_FILE, auAmbient, MUSIC_TRACKS, AU_MUSIC, auMusicStart, auMusicStop, auStopAmbient, renderSoundBtn } from './core-and-audio.js';
 import { NATIONS, NATION_ART, SKINS } from './data/nations.js';
 import { WEAPONS, PISTOL, WEAPON_SFX, DMR_WEAPONS } from './data/weapons.js';
+import { CSN_WEAPON_MESH_FILE } from './data/weapons-csn.js';
 import { originalWeaponProfile } from './render3d/assets-weapons.js';
 import { BODIES, ROLES, ROLE_NAMES, DEFAULT_SQUADS, ROLE_LOOK, roleLook, gameplayModelPresentation, ROLE_PORTRAIT, VOICE_FILES } from './data/roles.js';
 import { CHARACTERS, CHARACTER_ABILITIES, ABILITY_OBJECTS, CAST_TEXTURE_FILE, CHAR_ABILITY_ACTIONS, CHAR_VOICE, MESHY_CAST, OWN_CAST, ORIG_CAST, sculptedWeaponUnit } from './data/cast.js';
@@ -21,6 +22,7 @@ import { activeOriginalMission } from './ui/ui-shell.js';
 import { wireCampaignUI, renderTutorialStep, hideTutorialStep, tutorialHint, renderCampaignRadio, showMissionBriefing } from './ui/campaign-ui.js';
 import { configureTutorial, startTutorial as startTutorialFlow, skipTutorial, replayTutorial, tutorialAdvance, tutorialEvent, tutorialCheck, isTutorialActive, tutorialStep, tutorialIndex, LS_TUTORIAL } from './game/tutorial.js';
 "use strict";
+Object.assign(WEAPON_MESH_FILE,CSN_WEAPON_MESH_FILE);
 let flowStep='nation';
 let myNation=null, pickedNation=null;
 let setup={mode:'baliza',fmt:4,opp:'ia',rivalNation:null,skinA:'nacion',skinB:'nacion',map:'almacen',difficulty:'normal',campaignMission:0,squadChars:{A:{},B:{}}};
@@ -298,7 +300,10 @@ installFullBridge(bridgeFull);
 loadRealSoldier({get G(){return G;},get T3(){return T3;},get VIEW_MODE(){return VIEW_MODE;},draw,updateUI,build3DWorld,rebuildDemo,PORTRAIT_CACHE,REAL_SPRITES});
 }
 fetch('assets/weapons/weapon_metadata.json').then(r=>r.ok?r.json():{}).then(m=>{setWEAPON_METADATA(m||{});}).catch(e=>{console.error('[weapon_metadata]',e);});
-fetch('assets/weapons/weapon_calibrations.json').then(r=>r.ok?r.json():{}).then(c=>{setWEAPON_CALIBRATIONS(c||{});}).catch(e=>{console.error('[weapon_calibrations]',e);});
+Promise.all([
+ fetch('assets/weapons/weapon_calibrations.json').then(r=>r.ok?r.json():{}).catch(()=>({})),
+ fetch('assets/weapons/weapon_calibrations_csn.json').then(r=>r.ok?r.json():{}).catch(()=>({}))
+]).then(([c,csn])=>{setWEAPON_CALIBRATIONS(Object.assign({},c||{},csn||{}));}).catch(e=>{console.error('[weapon_calibrations]',e);});
 fetch('assets/weapons/weapon_sockets.json').then(r=>r.ok?r.json():{}).then(s=>{setWEAPON_SOCKETS(s||{});}).catch(e=>{console.error('[weapon_sockets]',e);});
 if(typeof window!=='undefined')window.__csnEvents=CLIP_EVENT_LOG;
 try{window.__csnCam={get cam(){return T3&&T3.cam;},get t3(){return T3;}};}catch(e){}

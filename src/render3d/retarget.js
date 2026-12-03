@@ -18,7 +18,7 @@ export function boneTargetQ(ud,idx,R){
 }
 
 export function driveRealSoldier(un,mesh,t,moving){
-  const ud=mesh.userData;if(ud&&ud.meshy)return;
+  const ud=mesh.userData;if(ud&&ud.meshy&&!ud.animatable)return;
   const ts=t/1000;
   const rdt=(ud._realLastT!=null&&(t-ud._realLastT)>0)?Math.min(100,t-ud._realLastT):16.7;
   ud._realLastT=t;

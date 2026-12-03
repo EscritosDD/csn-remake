@@ -44,7 +44,7 @@ export const SPRITE_AIM_CT={fire2h:0.40,fireBurst:0.35,fireHeavy:0.45,fireMini:0
 
 export function poseSpriteClip(un,grp,clip,ct,clipKey){
   const pack=CLIPLIB.pack;if(!pack||!clip)return false;
-  const ud=grp.userData;if(ud&&ud.meshy)return false;
+  const ud=grp.userData;if(ud&&ud.meshy&&!ud.animatable)return false;
   if(!ud||!ud.bones||!ud.bindLocal||!ud.curQ)return false;
   ud._clipKey=clipKey||'';
   const tq=new THREE.Quaternion(),tp=new THREE.Vector3(),tp2=new THREE.Vector3(),pelvis=new THREE.Vector3();

@@ -184,7 +184,7 @@ export function driveClipSoldier(un,mesh,t,moving){
   if(window.__noClips)return; /* diagnostico: reposo puro */
   if(un._pendingHit&&t-un._pendingHit.t>1200)releasePendingVisualHit(un,t);
   if(un._resolveShot&&un._shootT!=null&&t-un._shootT>3200)un._resolveShot();
-  const ud=mesh.userData;if(ud&&ud.meshy)return;
+  const ud=mesh.userData;if(ud&&ud.meshy&&!ud.animatable)return;
   const pack=CLIPLIB.pack,clips=pack.clips,ts=t/1000;
   const wcat=WEAPONS[un.weapon]&&WEAPONS[un.weapon].cat;
   const stance=wcat==='Pistolas'?'1h':wcat==='Cuerpo a cuerpo'?'Melee':'2h';

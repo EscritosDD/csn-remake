@@ -213,7 +213,7 @@ test('el Inspector navega personajes, armas y desplegables con flechas', () => {
 
 test('las 23 armas originales se pueden equipar y disparar desde cualquier personaje', () => {
   const weapons = read('src/render3d/assets-weapons.js');
-  assert.match(viewer, /const validWeapon=w=>!!w&&\(viewerWeaponFiles\.includes\(w\)\|\|!!WEAPONS_ORIGINAL\[w\]\|\|!!WEAPONS_ORIGINAL\[weaponFileForRef\(w\)\|\|''\]\)/);
+  assert.match(viewer, /const validWeapon=w=>!!w&&\(viewerWeaponFiles\.includes\(w\)\|\|!!WEAPONS_ORIGINAL\[w\]\|\|!!WEAPONS_ORIGINAL\[weaponFileForRef\(w\)\|\|''\]\|\|!!WEAPONS\[w\]\)/);
   assert.match(viewer, /if\(!viewer\.weaponTouched\|\|viewer\.weaponChar!==entry\.key\)viewer\.weapon=''/);
   assert.match(viewer, /viewer\.weapon=spec\.weapon\|\|'';viewer\.weaponTouched=true;viewer\.weaponChar=spec\.key;await selectModel\('roles',spec\.key\)/);
   assert.match(viewer, /const wanted=rawWanted\?\(weaponFileForRef\(rawWanted\)\|\|rawWanted\):''/);
@@ -222,8 +222,8 @@ test('las 23 armas originales se pueden equipar y disparar desde cualquier perso
 });
 
 test('Tropas arranca con el arma por defecto del personaje y el Inspector no hereda el gesto de inspección', () => {
-  assert.ok(troops.includes("{skinIndex:0,weapon:entry.defaultWeapon||''}"));
-  assert.ok(troops.includes("const weapon=csn?'':(saved.weapon||entry.defaultWeapon||'');"));
+  assert.ok(troops.includes("{skinIndex:0,weapon:entry.defaultWeapon||entry.weapon||''}"));
+  assert.ok(troops.includes("const weapon=csnStatic?'':(saved.weapon||entry.defaultWeapon||entry.weapon||'');"));
   assert.ok(inspector.includes('insCurrent={...spec,inspect:false};'));
   assert.ok(inspector.includes("kind:'roles',key:entry.key,skinIndex:0,weapon:'',"));
   assert.match(inspector, /insStage\.addEventListener\('pointerdown'/);

@@ -132,14 +132,15 @@ export const CHAR_ABILITY_ACTIONS={
  'CharAbility_16_Gatling_Turret_alpha':'deploy'
 };
 
-export const CHAR_VOICE={'Hipster Dave':'Hipster_Dave','Archie Fletcher':'Archie_Fletcher','Soap':'Soap','Spud':'Spud','Ivan Tkilya':'Ivan_Tkilya','Mme La Hacque':'Mme_La_Hacque','Sneaky Pete':'Sneaky_Pete','Sister Florence':'Sister_Florence','Textbook Kate':'Textbook_Kate','Riot Medic':'Riot_Medic','Big Time Taschmann':'Big_Time_Taschmann','Megan McNick':'Megan_McNick','Carlito Grosso':'Carlito_Grosso','Riot Agent':'Riot_Agent','Riot Engineer':'Riot_Engineer','Commander (M)':'Commander_M','Commander (F)':'Commander_F','Tito Tesla':'Francotirador','Tree Mendez':'Artillero','Lobo':'Generico_M','Mula':'Generico_M','Sombra':'Generico_M','Alfiler':'Generico_M','Tuerca':'Generico_M','Faro':'Generico_M','Brújula':'Generico_M','Yunque':'Generico_M','Gacela':'Generico_M','Bisturí':'Generico_M','Llave':'Generico_M','Trueno':'Generico_M','Ciclón':'Generico_M','Roca':'Generico_M','Víbora':'Generico_M','Venda':'Generico_M','Engranaje':'Generico_M','Centella':'Generico_M'};
+export const CHAR_VOICE={'Hipster Dave':'Hipster_Dave','Archie Fletcher':'Archie_Fletcher','Soap':'Soap','Spud':'Spud','Ivan Tkilya':'Ivan_Tkilya','Mme La Hacque':'Mme_La_Hacque','Sneaky Pete':'Sneaky_Pete','Sister Florence':'Sister_Florence','Textbook Kate':'Textbook_Kate','Riot Medic':'Riot_Medic','Big Time Taschmann':'Big_Time_Taschmann','Megan McNick':'Megan_McNick','Carlito Grosso':'Carlito_Grosso','Riot Agent':'Riot_Agent','Riot Engineer':'Riot_Engineer','Commander (M)':'Commander_M','Commander (F)':'Commander_F','Tito Tesla':'Francotirador','Tree Mendez':'Artillero','Francotirador de España':'Francotirador','Lobo':'Generico_M','Mula':'Generico_M','Sombra':'Generico_M','Alfiler':'Generico_M','Tuerca':'Generico_M','Faro':'Generico_M','Brújula':'Generico_M','Yunque':'Generico_M','Gacela':'Generico_M','Bisturí':'Generico_M','Llave':'Generico_M','Trueno':'Generico_M','Ciclón':'Generico_M','Roca':'Generico_M','Víbora':'Generico_M','Venda':'Generico_M','Engranaje':'Generico_M','Centella':'Generico_M'};
 
 export const MESHY_CAST=[
  {key:'own:09',label:'Diseño Meshy 09',name:'Diseño Meshy 09',role:'Francotirador',mesh:'Francotirador',texture:'assets/personajes_propios/Francotirador_tex.png',bio:'Diseño propio de Dani.',play:true,sculptedWeapon:true},
  {key:'own:10',label:'Diseño Meshy 10',name:'Diseño Meshy 10',role:'Artillero',mesh:'Artillero',texture:'assets/personajes_propios/Artillero_tex.png',bio:'Diseño propio de Dani.',play:true,sculptedWeapon:true},
  {key:'own:11',label:'Diseño Meshy 11',name:'Diseño Meshy 11',role:'Espía',mesh:'Espia',texture:'assets/personajes_propios/Espia_tex.png',bio:'Diseño propio de Dani.',play:true,sculptedWeapon:true},
  {key:'own:12',label:'Diseño Meshy 12',name:'Diseño Meshy 12',role:'Médico',mesh:'Medico',texture:'assets/personajes_propios/Medico_tex.png',bio:'Diseño propio de Dani.',play:true,sculptedWeapon:true},
- {key:'own:13',label:'Diseño Meshy 13',name:'Diseño Meshy 13',role:'Ingeniero',mesh:'Ingeniero',texture:'assets/personajes_propios/Ingeniero_tex.png',bio:'Diseño propio de Dani.',play:true,sculptedWeapon:true}
+ {key:'own:13',label:'Diseño Meshy 13',name:'Diseño Meshy 13',role:'Ingeniero',mesh:'Ingeniero',texture:'assets/personajes_propios/Ingeniero_tex.png',bio:'Diseño propio de Dani.',play:true,sculptedWeapon:true},
+ {key:'own:14',label:'Francotirador de España',name:'Francotirador de España',role:'Francotirador',mesh:'FrancotiradorES',texture:'assets/personajes_propios/FrancotiradorES_tex.png',bio:'Francotirador de España con ghillie y la CSN-SR-07. Modelo SAM 3D riggeado y animable.',play:true,sculptedWeapon:false,animatable:true,canGrip:true,weapon:'CSN-SR-07'}
 ];
 
 export const OWN_CAST=[
@@ -187,3 +188,5 @@ export const ORIG_CAST=[
 
 
 export function sculptedWeaponUnit(un){return !!(un&&un.charMesh&&MESHY_CAST.some(entry=>entry.mesh===un.charMesh&&entry.sculptedWeapon));}
+
+export function ownCastEntry(un){return un&&un.charMesh?MESHY_CAST.find(entry=>entry.mesh===un.charMesh)||null:null;}

@@ -9,7 +9,7 @@ const tcState={origin:'Todas',role:'Todas',cards:{}};
 const tcEsc=value=>String(value==null?'':value).replace(/[&<>"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[char]));
 const tcScan=()=>{if(typeof scanCardBoxes==='function')scanCardBoxes();};
 const tcSpecAttr=spec=>'data-card-spec=\''+JSON.stringify(spec).replace(/'/g,'&#39;')+'\'';
-const tcCardState=entry=>tcState.cards[entry.key]||(tcState.cards[entry.key]={skinIndex:0,weapon:entry.defaultWeapon||''});
+const tcCardState=entry=>tcState.cards[entry.key]||(tcState.cards[entry.key]={skinIndex:0,weapon:entry.defaultWeapon||entry.weapon||''});
 
 function tcCard3dBox(spec,label){
   return '<div class="card-3d-box" '+tcSpecAttr(spec)+' aria-label="Modelo 3D de '+tcEsc(label)+'"><img class="card-3d-thumb is-loading" alt="" hidden/><span class="card-3d-badge">3D</span></div>';
@@ -26,11 +26,12 @@ function tcAbilitiesHTML(entry){
 
 function tcTroopCardHTML(entry,index){
   const csn=!!entry.mesh;
+  const csnStatic=csn&&!entry.animatable;
   const saved=tcCardState(entry);
   const origin=csn?'CSN':'Juego original';
-  const weapon=csn?'':(saved.weapon||entry.defaultWeapon||'');
-  const weaponFile=csn?'':weaponFileForRef(weapon);
-  const profile=csn?null:originalWeaponProfile(weaponFile);
+  const weapon=csnStatic?'':(saved.weapon||entry.defaultWeapon||entry.weapon||'');
+  const weaponFile=csnStatic?'':weaponFileForRef(weapon);
+  const profile=csnStatic?null:originalWeaponProfile(weaponFile);
   const skinIndex=Math.min(saved.skinIndex||0,Math.max(0,(entry.skins||[]).length-1));
   const skin=entry.skins&&entry.skins[skinIndex];
   const spec={kind:'roles',key:entry.key,skinIndex,weapon,file:entry.file||entry.mesh||'',label:entry.label,inspect:true};
@@ -40,7 +41,8 @@ function tcTroopCardHTML(entry,index){
     '<div class="card-body"><h3>'+tcEsc(entry.label)+'</h3>'+
     '<div class="card-meta"><span class="tag">'+tcEsc(entry.role||'Sin rol')+'</span><span class="tag">'+(csn?'Prototipo 3D':tcEsc(prettySkinName(skin&&skin.key&&skin.key.indexOf('cast:')===0?skin.key.slice(5):skin&&skin.label,skinIndex)))+'</span></div>'+
     '<p class="note sub">'+tcEsc(entry.bio||'')+'</p>'+
-    (csn?'<p class="note">Diseño propio CSN · malla '+tcEsc(entry.mesh)+'. Sin pose, clips ni retarget.</p>'
+    (csnStatic?'<p class="note">Diseño propio CSN · malla '+tcEsc(entry.mesh)+'. Sin pose, clips ni retarget.</p>'
+      :csn?'<p class="note">Diseño propio CSN animable · malla '+tcEsc(entry.mesh)+'. Arma: '+tcEsc(weapon||'sin arma')+'.</p>'
       :'<p class="note sub">Arma: '+tcEsc((WEAPONS_ORIGINAL[weapon]||{}).name||weapon||'sin arma')+' · '+(profile&&profile.actionLabel||'Sin acción')+'.</p>')+
     tcAbilitiesHTML(entry)+
     '<button type="button" class="inspector-open" data-inspector-open>Ver ficha y 3D ampliado →</button></div></article>';

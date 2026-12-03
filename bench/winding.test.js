@@ -204,10 +204,10 @@ test('parseOBJStatic corrige winding negativo y recalcula normales', () => {
   assert.ok(m.ratio > 0.9, 'normales alineadas ' + (m.ratio * 100).toFixed(1) + '%');
 });
 
-test('las 23 armas tienen volumen positivo con parseOBJStatic', () => {
+test('las armas tienen volumen positivo con parseOBJStatic (23 originales + CSN)', () => {
   const dir = path.join(root, 'assets', 'weapons');
   const files = fs.readdirSync(dir).filter(f => f.toLowerCase().endsWith('.obj'));
-  assert.equal(files.length, 23);
+  assert.equal(files.length, 24);
   for (const file of files) {
     const txt = fs.readFileSync(path.join(dir, file), 'latin1');
     const puntos = [];

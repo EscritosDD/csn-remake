@@ -10,8 +10,42 @@ import { makeRealSoldier3 } from './soldiers.js';
 import { getRealSpriteImage } from './real-sprites.js';
 import { buildThemedProps3 } from './world-props.js';
 import { disposeObject3D } from './asset-cache.js';
+import { SAM3D_PROP_MANIFEST } from '../data/maps.js';
+import { loadGLB } from './gltf-loader.js';
 import { resetArcadeFx } from './fx-arcade.js';
 import { TEAM_A, TEAM_B, TEAM_A_HEX, TEAM_B_HEX, SELECT_LIME_HEX, SELECT_GOLD_HEX } from './env.js';
+
+const SAM3D_PROPS={};
+function sam3dPropScene(file){
+  const rec=SAM3D_PROPS[file];
+  if(rec)return rec.scene||null;
+  SAM3D_PROPS[file]={scene:null,loading:true};
+  loadGLB(file).then(glb=>{
+    SAM3D_PROPS[file]={scene:glb.scene,loading:false};
+    if(G&&G.map&&G.map.id===SAM3D_PROP_MANIFEST.mapId)build3DWorld();
+  }).catch(()=>{SAM3D_PROPS[file]={scene:null,loading:false,failed:true};});
+  return null;
+}
+function sam3dPropMesh(type){
+  const spec=SAM3D_PROP_MANIFEST.props[type];
+  if(!spec)return null;
+  const scene=sam3dPropScene(spec.file);
+  if(!scene)return null;
+  const inst=scene.clone(true);
+  const box=new THREE.Box3().setFromObject(inst);
+  const size=new THREE.Vector3();box.getSize(size);
+  const foot=Math.max(size.x,size.z)||1;
+  const s=Math.min(0.95/foot,1)*(spec.scale||1);
+  if(type==='wall')inst.scale.set(s,spec.targetHeight/(size.y||1),s);
+  else {const u=Math.min(s,spec.targetHeight/(size.y||1));inst.scale.set(u,u,u);}
+  inst.rotation.y=spec.rotationY||0;
+  const wrap=new THREE.Group();wrap.add(inst);
+  const placed=new THREE.Box3().setFromObject(wrap);
+  const center=new THREE.Vector3();placed.getCenter(center);
+  inst.position.set(-center.x,-placed.min.y,-center.z);
+  inst.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  return wrap;
+}
 
 export function build3DWorld(){
   if(!T3||!G)return;
@@ -167,11 +201,15 @@ export function build3DWorld(){
   const shelfGeo=new THREE.BoxGeometry(0.8,0.56,0.8);
   const barrelGeo=new THREE.CylinderGeometry(0.26,0.26,0.62,18),barrelMat=texMat3('barrel',null,0.55);
   const medGeo=new THREE.BoxGeometry(0.55,0.22,0.4),medMat=texMat3('medkit',null,0.6);
+  const sam3dMap=G.map.id===SAM3D_PROP_MANIFEST.mapId;
   G.map.obstacles.forEach(o=>{
     let m=new THREE.Group();
     const ox=w2cx(o.x),oz=w2cz(o.y);
     const sh=makeContactShadow3(0.5,0.05);if(sh){sh.position.set(ox,0.05,oz);m.add(sh);}
-    if(o.type==='wall'){
+    const glb=sam3dMap?sam3dPropMesh(o.type):null;
+    if(glb){
+      glb.position.set(ox,0.05,oz);m.add(glb);
+    } else if(o.type==='wall'){
       const body=new THREE.Mesh(wallGeo,wallMat);body.position.set(ox,0.34,oz);body.castShadow=true;body.receiveShadow=true;m.add(body);
       m.add(box3(0.9,0.1,0.9,'#585e64',ox,0.07,oz,0.85));
       m.add(box3(0.9,0.06,0.9,'#b4bac0',ox,0.68,oz,0.75));
@@ -189,6 +227,10 @@ export function build3DWorld(){
   G.map.barrels.forEach(b=>{
     const grp=new THREE.Group();grp.position.set(w2cx(b.x),0,w2cz(b.y));
     const sh=makeContactShadow3(0.36,0.05);if(sh)grp.add(sh);
+    const glb=sam3dMap?sam3dPropMesh('barrel'):null;
+    if(glb){
+      glb.position.y=0.05;grp.add(glb);
+    } else {
     const cyl=new THREE.Mesh(barrelGeo,barrelMat);
     cyl.position.y=0.35;cyl.castShadow=true;cyl.receiveShadow=true;grp.add(cyl);
     const ring1=new THREE.Mesh(new THREE.TorusGeometry(0.265,0.016,8,24),mat3('#7c1d18',0.5));
@@ -196,6 +238,7 @@ export function build3DWorld(){
     const ring2=ring1.clone();ring2.position.y=0.5;grp.add(ring2);
     const lid=new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.24,0.02,16),mat3('#e87266',0.45));
     lid.position.y=0.66;grp.add(lid);
+    }
     world.add(grp);T3.barrelMeshes.push({b:b,mesh:grp});
   });
   G.map.medkits.forEach(mk=>{

@@ -120,13 +120,15 @@ for (const r of rows) {
 const auditTable = {
   almacen: [11, 21, 114], patio: [8, 17, 118], skirmish01: [6, 11, 114], skirmish02: [6, 11, 114],
   skirmish: [7, 19, 116], skirmish04: [7, 13, 116], skirmish05: [7, 12, 114], skirmish06: [6, 12, 112],
-  skirmish07: [6, 11, 114], skirmish08: [4, 11, 114], skirmish09: [6, 11, 114], skirmish10: [6, 11, 114], skirmish11: [6, 11, 114]
+  skirmish07: [6, 11, 114], skirmish08: [4, 11, 114], skirmish09: [6, 11, 114], skirmish10: [6, 11, 114], skirmish11: [6, 11, 114],
+  sam3d01: [7, 17, 112]
 };
 // Formato: [libres, baliza, dron]  (orden de la entrada de la página, L464)
 const pageTable = {
   almacen: [114, 11, 22], patio: [118, 8, 17], skirmish01: [114, 6, 11], skirmish02: [114, 6, 11],
   skirmish: [116, 7, 15], skirmish04: [116, 6, 13], skirmish05: [114, 7, 12], skirmish06: [112, 6, 12],
-  skirmish07: [114, 6, 11], skirmish08: [114, 4, 11], skirmish09: [114, 6, 11], skirmish10: [114, 6, 11], skirmish11: [114, 6, 11]
+  skirmish07: [114, 6, 11], skirmish08: [114, 4, 11], skirmish09: [114, 6, 11], skirmish10: [114, 6, 11], skirmish11: [114, 6, 11],
+  sam3d01: [112, 7, 17]
 };
 console.log('\n=== COTEJO CONTRA LAS TABLAS PUBLICADAS (medido = baliza/dron/libres) ===');
 console.log('Tablero        medido            auditoría 16/11      página L464        veredicto');

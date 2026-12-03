@@ -1,0 +1,54 @@
+{
+ "CSN-SR-07": {
+  "scale": 0.720799532,
+  "targetLength": 0.72,
+  "meshPivot": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gripOffset": [
+   0.05,
+   0.0,
+   -0.02
+  ],
+  "supportOffset": [
+   0.2997,
+   0.0,
+   0.03
+  ],
+  "sourceBounds": {
+   "min": [
+    -0.299667,
+    -0.088767,
+    -0.128841
+   ],
+   "max": [
+    0.699224,
+    0.088767,
+    0.158713
+   ]
+  },
+  "sourceDims": [
+   0.998891,
+   0.177534,
+   0.287553
+  ],
+  "forwardAxis": [
+   1,
+   0,
+   0
+  ],
+  "muzzleDir": [
+   1,
+   0,
+   0
+  ],
+  "muzzlePos": [
+   0.699224,
+   0.0,
+   -0.062295
+  ],
+  "muzzleSource": "meshBoundsMaxX"
+ }
+}

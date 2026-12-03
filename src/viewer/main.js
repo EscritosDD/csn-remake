@@ -80,7 +80,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
     if(viewer.glbActor&&viewer.glbActor!==glbActor)disposeGlbActor(viewer.glbActor);
     viewer.glbActor=glbActor||null;setGlbLabActor(viewer.glbActor);
     if(model.parent)model.parent.remove(model); model.position.set(0,0,0); while(viewer.spin.children.length)viewer.spin.remove(viewer.spin.children[0]);
-    if(!glbActor&&model.userData&&!model.userData.meshy&&CLIPLIB.ready)
+    if(!glbActor&&model.userData&&(!model.userData.meshy||model.userData.animatable)&&CLIPLIB.ready)
       poseViewerRest(model,model.userData.idleClipKey||'idle2h',0);
     model.updateMatrixWorld(true);
     model.traverse(object=>{ if(object.isSkinnedMesh&&object.skeleton)object.skeleton.update(); }); model.updateMatrixWorld(true); const bounds=computeAccurateBounds(model);
@@ -106,12 +106,15 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
       const prev=document.getElementById('viewerSkinPrev'),next=document.getElementById('viewerSkinNext');if(prev)prev.disabled=entry.skins.length<2;if(next)next.disabled=entry.skins.length<2;
       const weaponSelect=document.getElementById('viewerWeaponSelect'); const weaponLabel=document.getElementById('viewerWeaponLabel');
       const sculpted=!!entry.sculptedWeapon,noGrip=!entry.canGrip;
-      const validWeapon=w=>!!w&&(viewerWeaponFiles.includes(w)||!!WEAPONS_ORIGINAL[w]||!!WEAPONS_ORIGINAL[weaponFileForRef(w)||'']);
+      const validWeapon=w=>!!w&&(viewerWeaponFiles.includes(w)||!!WEAPONS_ORIGINAL[w]||!!WEAPONS_ORIGINAL[weaponFileForRef(w)||'']||!!WEAPONS[w]);
       if(viewer.weapon&&!viewerWeaponFiles.includes(viewer.weapon))viewer.weapon=weaponFileForRef(viewer.weapon)||viewer.weapon;
       if(!viewer.weaponTouched||viewer.weaponChar!==entry.key)viewer.weapon='';
+      if(!viewer.weapon&&entry.weapon&&viewer.weaponChar!==entry.key)viewer.weapon=entry.weapon;
       if(sculpted||noGrip||!validWeapon(viewer.weapon))viewer.weapon=''; viewer.weaponChar=entry.key;
       if(weaponSelect){weaponSelect.replaceChildren();const noneOption=document.createElement('option');noneOption.value='';noneOption.textContent=sculpted?'Sin acople (arma ya esculpida)':'Sin arma';weaponSelect.appendChild(noneOption);
-        viewerWeaponFiles.forEach(weapon=>{const option=document.createElement('option');option.value=weapon;option.textContent=(WEAPONS_ORIGINAL[weapon]||{}).name||weapon;weaponSelect.appendChild(option);});weaponSelect.value=viewer.weapon||'';weaponSelect.disabled=sculpted||noGrip;}
+        viewerWeaponFiles.forEach(weapon=>{const option=document.createElement('option');option.value=weapon;option.textContent=(WEAPONS_ORIGINAL[weapon]||{}).name||weapon;weaponSelect.appendChild(option);});
+        if(entry.weapon&&!viewerWeaponFiles.includes(entry.weapon)){const option=document.createElement('option');option.value=entry.weapon;option.textContent=(WEAPONS[entry.weapon]||{}).name||entry.weapon;weaponSelect.appendChild(option);}
+        weaponSelect.value=viewer.weapon||'';weaponSelect.disabled=sculpted||noGrip;}
       const fireBtn=document.getElementById('viewerFireBtn');if(fireBtn)fireBtn.disabled=sculpted||noGrip||!viewer.weapon;
       if(weaponLabel)weaponLabel.style.display=sculpted||noGrip?'none':'';
       const labelText=document.getElementById('viewerWeaponLabelText');if(labelText)labelText.textContent=sculpted?'Arma del diseño propio (No se acople otra arma)':'Arma';return;
@@ -124,7 +127,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
     if(!entry)throw new Error('El modelo seleccionado no pertenece al catálogo del visor.');
     const nameEl=document.getElementById('viewerName'),descEl=document.getElementById('viewerDescription'),assetEl=document.getElementById('viewerAssetInfo');
     if(nameEl)nameEl.textContent=entry.name||entry.label;
-    if(descEl)descEl.textContent=kind==='roles'?(entry.mesh?'Diseño Meshy independiente · '+entry.mesh+'.':'Rol: '+(entry.role||'—')+'. '+(entry.bio||''))
+    if(descEl)descEl.textContent=kind==='roles'?(entry.mesh?((entry.animatable?'Diseño CSN animable · ':'Diseño Meshy independiente · ')+entry.mesh+'.'):'Rol: '+(entry.role||'—')+'. '+(entry.bio||''))
       :kind==='props'?(entry.note||'Objeto del original extraído de sus assetbundles.')
       :entry.orig?(entry.orig.cat+' · Roles: '+entry.orig.roles+' · '+entry.orig.dims[0]+' × '+entry.orig.dims[1]+' × '+entry.orig.dims[2]+(entry.orig.uses.length?(' · Usada por: '+entry.orig.uses.join(', ')):''))
       :'Malla y textura del arsenal · '+entry.file+'.obj';
@@ -144,10 +147,23 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
       fetch(base+'.obj'),fetch(base+'_rig.json'), new Promise((resolve,reject)=>{ new THREE.TextureLoader().load(base+'_tex.png',resolve,undefined,reject); }) ]);
     if(!response.ok)throw new Error('No se pudo cargar el OBJ Meshy de '+entry.mesh+'.'); if(!rigResponse.ok)throw new Error('No se pudo cargar el rig Meshy de '+entry.mesh+'.');
     texture.colorSpace=THREE.SRGBColorSpace; texture.generateMipmaps=false; texture.minFilter=THREE.LinearFilter; texture.magFilter=THREE.LinearFilter; texture.wrapS=THREE.ClampToEdgeWrapping; texture.wrapT=THREE.ClampToEdgeWrapping; texture.needsUpdate=true; const [objText,rawRig]=await Promise.all([response.text(),rigResponse.json()]); const rig=normalizeMeshyRig(rawRig);
-    const geometry=parseViewerOBJ(objText,rig); const model=makeViewerRiggedModel(geometry,rig,texture,{ meshy:true,role:entry.role });
+    const geometry=parseViewerOBJ(objText,rig);
+    if(entry.animatable){ const started=Date.now(); while(!CLIPLIB.ready&&Date.now()-started<5000)await wait(50);
+      const baseData=sameRigBoneOrder(REAL.data&&REAL.data.bones,rig.bones)?REAL.data:null;
+      const baseRestQ=baseData?baseData.bones.map(b=>new THREE.Quaternion(b.quat[0],b.quat[1],b.quat[2],b.quat[3])):null;
+      const baseParents=baseData?baseData.bones.map(b=>b.parent):null;
+      const model=makeViewerRiggedModel(geometry,rig,texture,{meshy:true,animatable:true,grip:true,baseRestQ,baseParents,role:entry.role});
+      model.scale.setScalar(1.15); const mesh=model.userData.mesh3; model.remove(mesh);
+      const spin=new THREE.Group(); spin.rotation.y=Math.PI/2; model.add(spin);
+      const tilt=new THREE.Group(); tilt.rotation.x=-Math.PI/2; spin.add(tilt);
+      const size=new THREE.Vector3(); geometry.boundingBox.getSize(size);
+      mesh.scale.setScalar(0.95*1.14/(Math.max(size.x,size.y,size.z)||1)); tilt.add(mesh);
+      poseViewerRest(model,idleForWeapon(entry.weapon||''),0);
+      model.userData.gripUnit={role:entry.role,weapon:entry.weapon||''}; return model; }
+    const model=makeViewerRiggedModel(geometry,rig,texture,{ meshy:true,role:entry.role });
     if(rig.bones[1].pos[2]>rig.bones[1].pos[1]+0.1)model.rotation.x=-Math.PI/2; model.userData.gripUnit={role:entry.role,weapon:''}; return model; }
   function makeViewerRiggedModel(geometry,data,texture,options={}){return makeSkinnedModel(geometry,data,texture,options);}; function poseViewerRest(model,clipKey,ct){
-    const pack=CLIPLIB.pack,clip=pack&&pack.clips&&pack.clips[clipKey]; const ud=model&&model.userData; if(ud&&ud.meshy)return false;
+    const pack=CLIPLIB.pack,clip=pack&&pack.clips&&pack.clips[clipKey]; const ud=model&&model.userData; if(ud&&ud.meshy&&!ud.animatable)return false;
     if(!clip||!ud||!ud.bones||!ud.bindLocal)return false; const tq=new THREE.Quaternion(); const retarget=!!(ud.isClassRig&&ud.baseRestWorldQ&&ud.sourcePoseQ);
     const rootP=new THREE.Vector3(),rootT=new THREE.Vector3(),pelvis=new THREE.Vector3(); for(let n=0;n<24;n++){ for(let i=0;i<ud.bones.length;i++){
         const tr=clip.rot[pack.bones[i]]; const restQ=retarget?ud.baseRestQ[i]:ud.bindLocal[i]; if(tr)sampleClipQuat(tr,ct,tq);else tq.copy(restQ); if(retarget){
@@ -265,7 +281,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
       } if(token!==viewer.selection)return;
       if(kind==='roles'){try{await syncViewerGun(model,entry,token);}catch(error){setStatus('No se pudo equipar el arma: '+error.message,true);}if(token!==viewer.selection)return;}
       viewer.cardModel=model; mount(model);
-      const infoEl=document.getElementById('viewerAssetInfo'); if(infoEl)infoEl.textContent=kind==='roles'?(model.userData.meshy?'Malla OBJ y textura Meshy en pose del modelo · '+skin.label+'.':'Malla '+entry.file+' · '+skin.label+'.')
+      const infoEl=document.getElementById('viewerAssetInfo'); if(infoEl)infoEl.textContent=kind==='roles'?(entry.mesh?('Malla '+entry.mesh+'.obj · Textura Meshy'+(entry.animatable?' · rig animable':' en pose del modelo')+' · '+skin.label+'.'):('Malla '+entry.file+' · '+skin.label+'.'))
         :kind==='props'?('Malla '+entry.file+' · Textura '+entry.tex+'.'):'Malla y textura del arsenal · '+entry.file+'.obj';
       return model;
     }catch(error){if(token===viewer.selection)setStatus('No se pudo mostrar el modelo: '+error.message,true);return null;}
@@ -356,7 +372,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
     if(!spec)return;
     if(spec.kind==='glb'){if(viewer.glbActor)playOnce(viewer.glbActor,'fire');return;}
     if(spec.kind!=='roles')return;
-    const entry=entryFor(spec); if(!entry||entry.mesh)return;
+    const entry=entryFor(spec); if(!entry||(entry.mesh&&!entry.animatable))return;
     const weapon=spec.weapon||viewer.weapon; if(!weapon)return;
     const file=weaponFileForRef(weapon)||weapon,profile=originalWeaponProfile(file)||{};
     let key=profile.fireClip;if(!key||!CLIPLIB.ready||!CLIPLIB.pack||!CLIPLIB.pack.clips||!CLIPLIB.pack.clips[key])key=typeof fireClipFor==='function'?fireClipFor(weapon):(idleForWeapon(weapon)==='idle1h'?'fire1h':'fire2h');
@@ -376,7 +392,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
   setCardModelBuilder(buildCardModel);
   setCardPresentation(spec=>{const entry=spec&&entryFor(spec);return entry?VIEWER_CARD_PRESENTATION[entry.name]||null:null;});
   setCardRestPose(model=>{
-    if(!model||model.userData&&model.userData.meshy)return;
+    if(!model||(model.userData&&model.userData.meshy&&!model.userData.animatable))return;
     poseViewerRest(model,model.userData&&model.userData.idleClipKey||'idle2h',0);
     model.traverse(object=>{if(object.isSkinnedMesh&&object.skeleton)object.skeleton.update();});
   });

@@ -101,10 +101,14 @@ test('el servidor sirve styles/ y src/ sin abrir bench/', () => {
   assert.equal(pkg.type, 'module');
 });
 
-test('las 23 armas tienen calibracion por bounds reales', () => {
-  const cal = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'weapons', 'weapon_calibrations.json'), 'utf8'));
+test('las armas tienen calibracion por bounds reales (23 originales + CSN)', () => {
+  const calOriginal = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'weapons', 'weapon_calibrations.json'), 'utf8'));
+  const calCsn = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'weapons', 'weapon_calibrations_csn.json'), 'utf8'));
+  const cal = Object.assign({}, calOriginal, calCsn);
   const files = fs.readdirSync(path.join(ROOT, 'assets', 'weapons')).filter(f => f.endsWith('.obj'));
-  assert.equal(Object.keys(cal).length, 23);
+  assert.equal(Object.keys(calOriginal).length, 23);
+  assert.equal(files.length, 24);
+  assert.equal(Object.keys(cal).length, 24);
   for (const file of files) {
     const key = file.slice(0, -4);
     const entry = cal[key];
@@ -332,14 +336,21 @@ test('sin alphaTest especular y sin parches por nombre de personaje', () => {
   assert.match(html, /if\(ud&&ud\.meshy\)return/);
 });
 
-test('el visor no aplica pose, clips ni retarget a los modelos Meshy', () => {
+test('el visor no aplica pose, clips ni retarget a los Meshy esculpidos y sí a los animables', () => {
   const loader = block('async function loadViewerMeshy(entry){', '\n  function makeViewerRiggedModel');
-  assert.doesNotMatch(loader, /poseViewerRest/);
-  assert.doesNotMatch(loader, /retargetPoseToRig/);
-  assert.match(loader, /meshy:true/);
-  assert.doesNotMatch(loader, /baseRestQ/);
-  assert.match(html, /if\(ud&&ud\.meshy\)return false;\s*if\(!clip/);
-  assert.match(html, /const ud=mesh\.userData;if\(ud&&ud\.meshy\)return;/);
+  assert.match(loader, /if\(entry\.animatable\)\{/);
+  assert.match(loader, /animatable:true,grip:true,baseRestQ,baseParents/);
+  assert.match(loader, /poseViewerRest\(model,idleForWeapon\(entry\.weapon\|\|''\),0\)/);
+  assert.match(loader, /\{ meshy:true,role:entry\.role \}/);
+  assert.match(html, /if\(ud&&ud\.meshy&&!ud\.animatable\)return false;\s*if\(!clip/);
+  assert.match(html, /const ud=mesh\.userData;if\(ud&&ud\.meshy&&!ud\.animatable\)return;/);
+  const cast = fs.readFileSync(path.join(ROOT, 'src', 'data', 'cast.js'), 'utf8');
+  for (const key of ['own:09', 'own:10', 'own:11', 'own:12', 'own:13']) {
+    const line = cast.split('\n').find(l => l.includes("key:'" + key + "'"));
+    assert.ok(line && line.includes('sculptedWeapon:true') && !line.includes('animatable:true'), key + ' debe seguir esculpido y sin animar');
+  }
+  const own14 = cast.split('\n').find(l => l.includes("key:'own:14'"));
+  assert.ok(own14 && own14.includes('animatable:true') && own14.includes('sculptedWeapon:false') && own14.includes('canGrip:true'), 'own:14 debe ser animable y poder empuñar');
 });
 
 test('el visor usa el cargador de armas compartido sin alias temporales', () => {

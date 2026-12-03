@@ -174,7 +174,7 @@ export function makeSkinnedModel(geometry,data,texture,options={}){
     bones,bindLocal,
     curQ:restQ.map(q=>q.clone()),
     bindPos:data.bones.map(b=>new THREE.Vector3(b.pos[0],b.pos[1],b.pos[2])),
-    curDelta:new THREE.Vector3(),mesh3:mesh,meshy:!!options.meshy,
+    curDelta:new THREE.Vector3(),mesh3:mesh,meshy:!!options.meshy&&!options.animatable,
     animatable:!!options.animatable,idleClipKey:options.idleClipKey||'idle2h',idleRole:options.idleRole,
     baseRestQ,baseRestWorldQ:baseRestQ?worldRotationsFromLocal(baseRestQ,sourceParents):null,
     bindWorldQ,parents,sourceParents,

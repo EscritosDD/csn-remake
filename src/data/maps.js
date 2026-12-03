@@ -377,5 +377,21 @@ export const MAP_DEFS={
  t2oldtown:{id:'t2oldtown',theme:'t2oldtown',name:'Río · Casco antiguo',walls:[],shelves:[],crates:[],barrels:[],medkits:[]},
  t2centro:{id:'t2centro',theme:'t2centro',name:'Río · Centro',walls:[],shelves:[],crates:[],barrels:[],medkits:[]},
  t2construction:{id:'t2construction',theme:'t2construction',name:'Río · Obras',walls:[],shelves:[],crates:[],barrels:[],medkits:[]},
- t2lapa:{id:'t2lapa',theme:'t2lapa',name:'Río · Lapa',walls:[],shelves:[],crates:[],barrels:[],medkits:[]}
+ t2lapa:{id:'t2lapa',theme:'t2lapa',name:'Río · Lapa',walls:[],shelves:[],crates:[],barrels:[],medkits:[]},
+ sam3d01:{id:'sam3d01',theme:'yard',name:'SAM 3D · Patio de maniobras',
+  walls:[[3,5],[8,6],[3,6],[8,5],[4,1],[7,10],[4,10],[7,1],[4,3],[7,8],[4,8],[7,3],[2,2],[9,9],[2,9],[9,2]],
+  shelves:[],
+  crates:[[5,4],[6,7],[6,4],[5,7],[5,3],[6,8],[2,4],[9,7],[2,7],[9,4],[5,2],[6,9]],
+  barrels:[[3,1],[8,10],[3,10],[8,1]],
+  medkits:[[1,10],[10,1]]}
+};
+
+export const SAM3D_PROP_MANIFEST={
+  mapId:'sam3d01',
+  revision:'sam3d-test-2026-12-03',
+  props:{
+    crate:{file:'assets/maps/sam3d/caja.glb',csnType:'crate',footprint:[1,1],targetHeight:0.44,scale:1,rotationY:0,origin:'floor-center',fallback:'procedural-crate',sha256:'43be447086ab6037'},
+    barrel:{file:'assets/maps/sam3d/barril.glb',csnType:'barrel',footprint:[1,1],targetHeight:0.62,scale:1,rotationY:0,origin:'floor-center',fallback:'procedural-barrel',sha256:'3979d84a4cce086e'},
+    wall:{file:'assets/maps/sam3d/barrera.glb',csnType:'wall',footprint:[1,1],targetHeight:0.62,scale:1,stretchY:1.2,rotationY:0,origin:'floor-center',fallback:'procedural-wall',sha256:'f257e69da19efd65'}
+  }
 };

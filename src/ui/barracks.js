@@ -37,7 +37,7 @@ export function renderBarracks(){
   const heroOpts=charsForRole(heroRole);
   const heroCur=(CHAR_PREFS[heroRole]||(heroOpts[0]&&heroOpts[0].name)||'');
   const hero=heroOpts.find(o=>o.name===heroCur)||heroOpts[0];
-  const heroWeapon=hero&&hero.defaultWeapon?hero.defaultWeapon:'';
+  const heroWeapon=hero?(hero.defaultWeapon||hero.weapon||''):'';
   const heroBtns=roles.map(r=>'<button type="button" class="barrack-hero-btn'+(r===heroRole?' on':'')+'" data-herorole="'+r+'" aria-label="'+r+'" title="'+r+'">'+r.slice(0,1)+'</button>').join('');
   const heroHTML=hero?('<section class="panel barrack-hero"><div class="barrack-hero-top"><span class="tag">Cuartel</span><span class="barrack-hero-coins">🪙 '+coinsGet()+'</span></div><img class="barrack-hero-portrait" src="'+(rolePortraitURL(heroRole,hero)||'assets/ui/retrato_capitan.png')+'" alt="Retrato de '+hero.name+'"/><h2 class="barrack-hero-name">'+hero.name+'</h2><p class="sub barrack-hero-role">'+heroRole+' · '+heroBody.name+' · '+(heroWeapon||'sin arma')+'</p><p class="sub tiny barrack-hero-special">'+ROLES[heroRole].special+'</p><div class="barrack-hero-btns" role="group" aria-label="Elegir rol">'+heroBtns+'</div></section>'):'';
   /* Tropas: selector compacto por rol (rejilla de tarjetas). */

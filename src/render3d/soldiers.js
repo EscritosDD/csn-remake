@@ -1,6 +1,6 @@
 import { shadeHex } from '../render2d/sprites.js';
 import { ROLES, gameplayModelPresentation } from '../data/roles.js';
-import { sculptedWeaponUnit } from '../data/cast.js';
+import { sculptedWeaponUnit, ownCastEntry } from '../data/cast.js';
 import { mat3, box3, makeContactShadow3, nationTintColor, camoTexture, emblemTexture, soldierColors3, toonGrad3 } from './scene.js';
 import { TEAM_A_HEX, TEAM_B_HEX, TEAM_B, SELECT_LIME_HEX } from './env.js';
 import { makeGunAnchor, attachRealGun } from './assets-weapons.js';
@@ -70,6 +70,8 @@ export function makeRealSoldier3(un){
   const tilt=new THREE.Group();spin.add(tilt);
   /* Prefer the authored Meshy or role model when available. */
   const meshy=(!window.__forceBaseModel&&un.charMesh&&MESHY_MODELS[un.charMesh])||null;
+  const ownEntry=meshy?ownCastEntry(un):null;
+  const ownAnimatable=!!(ownEntry&&ownEntry.animatable);
   const bodySpec=!meshy&&!window.__forceBaseModel?bodySpecForUnit(un):null;
   const bodyRec=bodySpec&&REAL.byBody[bodySpec.key]?REAL.byBody[bodySpec.key]:null;
   tilt.rotation.x=(meshy&&!meshy.zUp)?0:-Math.PI/2;
@@ -188,8 +190,8 @@ export function makeRealSoldier3(un){
      delta en espacio mundial para respetar los ejes locales de cada rig. */
   const parents=data.bones.map(b=>b.parent);
   const baseData=!meshy&&RD!==REAL&&sameRigBoneOrder(REAL.data&&REAL.data.bones,data.bones)?REAL.data:null;
-  const baseRestQ=baseData?baseData.bones.map(b=>new THREE.Quaternion(b.quat[0],b.quat[1],b.quat[2],b.quat[3])):null;
-  const sourceParents=baseData?baseData.bones.map(b=>b.parent):parents;
+  const baseRestQ=baseData?baseData.bones.map(b=>new THREE.Quaternion(b.quat[0],b.quat[1],b.quat[2],b.quat[3])):(ownAnimatable&&meshy.baseRestQ?meshy.baseRestQ.map(q=>q.clone()):null);
+  const sourceParents=baseData?baseData.bones.map(b=>b.parent):(baseRestQ&&meshy.baseRestParents?meshy.baseRestParents:parents);
   const bindWorldQ=worldRotationsFromLocal(bindLocal,parents);
   const baseRestWorldQ=baseRestQ?worldRotationsFromLocal(baseRestQ,sourceParents):null;
   const byName={};data.bones.forEach((b,i)=>{byName[b.name]=i;});
@@ -285,6 +287,6 @@ export function makeRealSoldier3(un){
     }
   }
   }
-  g.userData={real:true,meshy:!!meshy,animatable:!meshy,body:bodyRec?(bodySpec&&bodySpec.key):null,segs:segs,selRing:selRing,baseMesh:base,contactSh:contactSh,baseChev:chev,bones:bones,mesh3:mesh,gun:gun,bindLocal:bindLocal,baseRestQ:baseRestQ,baseRestWorldQ:baseRestWorldQ,isClassRig:!!baseRestQ,bindWorldQ:bindWorldQ,parents:parents,sourceParents:sourceParents,sourcePoseQ:data.bones.map(()=>new THREE.Quaternion()),sourceWorldQ:data.bones.map(()=>new THREE.Quaternion()),targetWorldQ:data.bones.map(()=>new THREE.Quaternion()),targetLocalQ:data.bones.map(()=>new THREE.Quaternion()),byName:byName,curQ:bindLocal.map(q=>q.clone()),curRootP:new THREE.Vector3(),walkPh:Math.random()*6.28,bindPos:data.bones.map(b=>new THREE.Vector3(b.pos[0],b.pos[1],b.pos[2])),curDelta:new THREE.Vector3(),clipPhase:Math.random()*10,hitColor:mat.color.clone()};
+  g.userData={real:true,meshy:!!meshy&&!ownAnimatable,animatable:!meshy||ownAnimatable,body:bodyRec?(bodySpec&&bodySpec.key):null,segs:segs,selRing:selRing,baseMesh:base,contactSh:contactSh,baseChev:chev,bones:bones,mesh3:mesh,gun:gun,bindLocal:bindLocal,baseRestQ:baseRestQ,baseRestWorldQ:baseRestWorldQ,isClassRig:!!baseRestQ,bindWorldQ:bindWorldQ,parents:parents,sourceParents:sourceParents,sourcePoseQ:data.bones.map(()=>new THREE.Quaternion()),sourceWorldQ:data.bones.map(()=>new THREE.Quaternion()),targetWorldQ:data.bones.map(()=>new THREE.Quaternion()),targetLocalQ:data.bones.map(()=>new THREE.Quaternion()),byName:byName,curQ:bindLocal.map(q=>q.clone()),curRootP:new THREE.Vector3(),walkPh:Math.random()*6.28,bindPos:data.bones.map(b=>new THREE.Vector3(b.pos[0],b.pos[1],b.pos[2])),curDelta:new THREE.Vector3(),clipPhase:Math.random()*10,hitColor:mat.color.clone()};
   return g;
 }
