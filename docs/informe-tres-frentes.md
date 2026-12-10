@@ -25,9 +25,12 @@ Justificación:
 - Dominación pasó de 97,5 % B, según el objetivo inicial, a 94 % B en 100 partidas.
 - Baliza pasó a 54 % A / 46 % B en 100 partidas tras la variante 1.
 
-### Resultado 400/4
+### Resultado medido
 
-Las ejecuciones 400/4 de la variante final están registradas en el harness; completar la extracción final de resumen antes de cerrar el informe.
+- Línea base Eliminación 400/4: 11 victorias A / 389 victorias B / 97,25 % B.
+- Variante con C11-C12+C05-C06, muestra 100/4: Eliminación 21 A / 79 B (79 % B).
+- Variante con C07-C10 al borde, muestra 100/4: Dominación 6 A / 94 B (94 % B); Baliza 54 A / 46 B (54 % A).
+- Las ejecuciones 400/4 finales quedaron incompletas después de que la terminal perdiera el PATH de Node. No se certifican cifras 400/4 nuevas sin salida completa.
 
 ## 2. Acoplamiento de armas
 
