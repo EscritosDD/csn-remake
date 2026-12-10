@@ -5,7 +5,7 @@ import { CAMPAIGN_MISSIONS, TUTORIAL_MISSION, SKIRMISH_GEO, MAP_DEFS, rosterKey 
 import { renderCampaignRadio, showMissionBriefing, renderCampaignMap } from './campaign-ui.js';
 import { campaignProgressLabel, campaignTallyMarkup, campaignDaveLine } from './campaign-tally.js';
 import { mapPreviewURL, squadCardMarkup, fillSquadSelects, updateSquadCard } from './setup-preview.js';
-import { charsForRole, characterKey } from '../game/chars.js';
+import { charsForRole, characterKey, loadChars, setCHAR_PREFS } from '../game/chars.js';
 import { STEP_META, AUX_LABELS, AUX_HINTS } from '../data/ui-copy.js';
 import { lsGet, lsSet } from '../core/storage.js';
 import { LS_WORLD, WORLD_ORIGINAL, WORLD_NATION, getWorldMode, setWorldMode } from '../data/worlds.js';
@@ -203,6 +203,9 @@ export function saveWorldMode(mode){
 }
 export function enterWorld(mode){
   saveWorldMode(mode);
+  setCHAR_PREFS(loadChars());
+  if(typeof buildArsenal==='function')buildArsenal();
+  if(typeof syncMapSeg==='function')syncMapSeg();
   if(mode===WORLD_ORIGINAL){
     myNation=null;
     renderNationChip();
@@ -212,7 +215,7 @@ export function enterWorld(mode){
     return;
   }
   const saved=lsGet(LS_NATION);const found=saved?nationById(saved):null;
-  if(found){myNation=found;setDemoNation(found);enterApp();return;}
+  if(found){myNation=found;enterApp();return;}
   showScreen('scr-nation');
 }
 
@@ -287,7 +290,8 @@ export function showScreen(id){
   if(typeof buildDemo==='function')buildDemo();
   document.querySelectorAll('#mainTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===id.replace('scr-','')));
   if(id!=='scr-play'||$('#setupArea')?.style.display!=='block')hideCampaignView();
-  if(id==='scr-nation')setStep('nation');
+  if(id==='scr-world')setStep('world');
+  else if(id==='scr-nation')setStep('nation');
   else if(id==='scr-play')setStep($('#setupArea')?.style.display==='block'?'squad':(G&&!G.over?'battle':'mode'));
   else setStep(AUX_LABELS[id]||null,AUX_HINTS[id]||null);
   window.scrollTo({top:0});

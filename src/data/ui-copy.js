@@ -1,7 +1,8 @@
 export const STEP_META={
-  nation:{n:1,label:'Nación',hint:'Elige y confirma tu nación'},
-  mode:{n:2,label:'Modo',hint:'Elige qué quieres jugar'},
-  squad:{n:3,label:'Escuadra',hint:'Ajusta mapa, rival y tropas'},
+  world:{n:1,label:'Mundo',hint:'Elige Juego original o Nación'},
+  nation:{n:2,label:'Nación',hint:'Elige y confirma tu nación'},
+  mode:{n:3,label:'Modo',hint:'Elige qué quieres jugar'},
+  squad:{n:4,label:'Escuadra',hint:'Ajusta mapa, rival y tropas'},
   battle:{n:4,label:'Batalla',hint:'Mueve, dispara y termina el turno'}
 };
 

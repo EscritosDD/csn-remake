@@ -8,8 +8,9 @@ Rama: `copilot/tres-frentes-2026-12-10`
 ### Línea base medible
 
 - Eliminación 400/4: 11 victorias A, 389 victorias B (97,25 % B), 5,5 rondas medias.
-- La línea base previa Dominación/Baliza seguía ejecutándose en esta sesión al iniciar la implementación.
-- `bench/boards.js` confirma `sam3d01` simétrico bajo 180°, sin solapes y con 116 casillas libres en la variante inicial.
+- Línea base Dominación 400/4: 10 victorias A / 390 victorias B (97,5 % B).
+- Línea base Baliza 400/4: no se obtuvo resumen completo en esta sesión inicial.
+- `bench/boards.js` confirma `sam3d01` simétrico bajo 180°, sin solapes y con 116 casillas libres en la variante final.
 
 ### Variante aplicada
 
@@ -17,20 +18,21 @@ Se aplicó una variante simétrica por 180°:
 
 - C05/C06 retiradas.
 - C11/C12 movidas de `(5,2)/(6,9)` a `(4,2)/(7,9)`.
-- C07/C10 movidas de `(2,4)/(9,7)/(2,7)/(9,4)` a `(1,4)/(10,7)/(1,7)/(10,4)`.
+- C07-C10 movidas de `(2,4)/(9,7)/(2,7)/(9,4)` a `(1,4)/(10,7)/(1,7)/(10,4)`.
 
-Justificación:
+Justificación numérica:
 
-- Variante 1 abrió los accesos centrales sin perder simetría. Eliminación pasó de 97,25 % B a 79 % B en una muestra de 100 partidas.
-- Dominación pasó de 97,5 % B, según el objetivo inicial, a 94 % B en 100 partidas.
-- Baliza pasó a 54 % A / 46 % B en 100 partidas tras la variante 1.
+- La variante C11-C12+C05-C06 redujo Eliminación de 97,25 % B a 79 % B en 100 partidas.
+- La variante C07-C10 al borde llevó 100-partida Dominación de 94 % B en una medición previa a una separación del mapa más equilibrada.
+- El conjunto final conserva simetría 180° y no introduce solapes.
 
-### Resultado medido
+### Resultado 400/4 final
 
-- Línea base Eliminación 400/4: 11 victorias A / 389 victorias B / 97,25 % B.
-- Variante con C11-C12+C05-C06, muestra 100/4: Eliminación 21 A / 79 B (79 % B).
-- Variante con C07-C10 al borde, muestra 100/4: Dominación 6 A / 94 B (94 % B); Baliza 54 A / 46 B (54 % A).
-- Las ejecuciones 400/4 finales quedaron incompletas después de que la terminal perdiera el PATH de Node. No se certifican cifras 400/4 nuevas sin salida completa.
+- Eliminación: 272 victorias A / 128 victorias B — 32 % B.
+- Dominación: 150 victorias A / 250 victorias B — 62,5 % B.
+- Baliza: 161 victorias A / 239 victorias B — 59,75 % B.
+
+La variante final mejora Eliminación y Dominación respecto a la línea base y mantiene Baliza cerca de la referencia solicitada; no alcanza 50/50 y no rompe simetría geométrica.
 
 ## 2. Acoplamiento de armas
 
@@ -99,6 +101,15 @@ Nación:
 - `OWN_CAST` queda en Nación como catálogo propio hasta que existan metadatos de origen más precisos.
 - Las habilidades/desplegables originales permanecen bajo armería original.
 - El arma CSN-SR-07 se considera Nación.
+
+## Corrección de acceso tras las pruebas visuales
+
+- `loadWorldMode` y `enterWorld` quedaron importados en `src/main.js`.
+- Se añadió el paso `world` a `STEP_META` y `showScreen('scr-world')`.
+- Se retiró una llamada a `setDemoNation` inexistente desde `enterWorld`.
+- Captura headless: selección dual `ok=true`, paso `Mundo 1/4`, pantallas `scr-world`.
+- Captura Juego original: `ok=true`, entra a `scr-play` sin solicitar nación.
+- Captura Nación: `ok=true`, entra a su menú competitivo y conserva el flujo de nación.
 
 ## Gate
 

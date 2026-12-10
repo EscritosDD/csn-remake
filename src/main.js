@@ -24,6 +24,7 @@ import { configureTutorial, startTutorial as startTutorialFlow, skipTutorial, re
 "use strict";
 Object.assign(WEAPON_MESH_FILE,CSN_WEAPON_MESH_FILE);
 import { WORLD_ORIGINAL, WORLD_NATION, getWorldMode } from './data/worlds.js';
+import { enterWorld, loadWorldMode } from './ui/index.js';
 let flowStep='world';
 let myNation=null, pickedNation=null;
 let setup={mode:'baliza',fmt:4,opp:'ia',rivalNation:null,skinA:'nacion',skinB:'nacion',map:'almacen',difficulty:'normal',campaignMission:0,squadChars:{A:{},B:{}}};
@@ -337,11 +338,11 @@ buildNationGrid();buildArsenal();
 wireCampaignUI({getMission:()=>activeOriginalMission()||TUTORIAL_MISSION,getProgress:loadCampaign,saveCampaign,renderCampaignPanel,showCampaignView,hideCampaignView,showModal,closeModal,deployMission:deployCampaignMission,audio:auVoice,toast,startTutorial,skipTutorial,replayTutorial:startTutorial,tutorialAdvance});
 loadSkirmishTop('skirmish03');loadSkirmishTop('skirmish04');
 (function(){
+  loadWorldMode();
   setCHAR_PREFS(loadChars());
   const params=new URLSearchParams(window.location.search||'');
   const auto=params.get('autostart');
   const worldSaved=lsGet('csn_world_mode_v1');
-  loadWorldMode();
   const saved=lsGet(LS_NATION);const found=saved?nationById(saved):null;
   if(auto){
     myNation=found||NATIONS[0];setDemoNation(myNation);
