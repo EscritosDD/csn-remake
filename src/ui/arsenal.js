@@ -5,6 +5,7 @@ import { auWeaponFile, auDeployable } from '../audio/sound.js';
 import { DEPLOYABLES } from '../data/deployables.js';
 import { scanCardBoxes } from '../viewer/card-stage.js';
 import { $, rolePortraitURL } from './ui-shell.js';
+import { getWorldMode, WORLD_ORIGINAL } from '../data/worlds.js';
 
 export const CATS=['Todas','Fusiles de asalto','Subfusiles','Ametralladoras','Francotirador','Escopetas','Lanzacohetes','Lanzagranadas','Pistolas','Cuerpo a cuerpo','Consumible'];
 export const ORIGINS=['Todas','Juego original','CSN'];
@@ -97,6 +98,7 @@ function arSetSection(section){
 }
 
 export function buildArsenal(){
+  arsOrigin=getWorldMode()===WORLD_ORIGINAL?'Juego original':'CSN';
   const sectionSeg=$('#arsSectionSeg');
   if(sectionSeg&&!sectionSeg._bound){
     sectionSeg._bound=true;

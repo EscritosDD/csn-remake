@@ -8,6 +8,7 @@ import { mapPreviewURL, squadCardMarkup, fillSquadSelects, updateSquadCard } fro
 import { charsForRole, characterKey } from '../game/chars.js';
 import { STEP_META, AUX_LABELS, AUX_HINTS } from '../data/ui-copy.js';
 import { lsGet, lsSet } from '../core/storage.js';
+import { LS_WORLD, WORLD_ORIGINAL, WORLD_NATION, getWorldMode, setWorldMode } from '../data/worlds.js';
 import { REAL } from '../render3d/assets-real.js';
 import { weaponCoverURL } from '../render3d/assets-weapons.js';
 import { realSpriteUnit, renderRealSprite } from '../render3d/real-sprites.js';
@@ -54,7 +55,7 @@ export const CHAR_PORTRAIT={
 };
 
 export function portraitKey(role,char,skin,nation){
-  const id=(char&&(char.key||char.charKey||char.charName||char.name))||'';
+  const id=(char&&(char.key||char.charName||char.charName||char.name))||'';
   const tex=(char&&(char.charTexture||char.texture))||'',mesh=(char&&(char.charMesh||char.mesh))||'';
   return role+'|'+skin+'|'+(skin==='nacion'&&nation?nation.id:'std')+'|'+id+'|'+tex+'|'+mesh;
 }
@@ -190,6 +191,30 @@ export function inDomZone(x,y,zone){return zone.tiles.some(t=>t.x===x&&t.y===y);
 export function domControl(zone){if(!G)return null;const a=G.units.some(u=>u.alive&&u.team==='A'&&inDomZone(u.x,u.y,zone));const b=G.units.some(u=>u.alive&&u.team==='B'&&inDomZone(u.x,u.y,zone));if(a&&!b)return 'A';if(b&&!a)return 'B';return null;}
 
 export const LS_NATION='radsoldiers_nation', LS_WINS='radsoldiers_guerra_wins', LS_GAMES='radsoldiers_guerra_games';
+
+export function loadWorldMode(){
+  const saved=lsGet(LS_WORLD);
+  return setWorldMode(saved===WORLD_ORIGINAL?WORLD_ORIGINAL:WORLD_NATION);
+}
+export function saveWorldMode(mode){
+  const next=setWorldMode(mode);
+  lsSet(LS_WORLD,next);
+  return next;
+}
+export function enterWorld(mode){
+  saveWorldMode(mode);
+  if(mode===WORLD_ORIGINAL){
+    myNation=null;
+    renderNationChip();
+    $('#mainTabs').style.display='flex';
+    showScreen('scr-play');
+    toast('Juego original: Operación Londres, tropas RAD y mapas originales.');
+    return;
+  }
+  const saved=lsGet(LS_NATION);const found=saved?nationById(saved):null;
+  if(found){myNation=found;setDemoNation(found);enterApp();return;}
+  showScreen('scr-nation');
+}
 
 export function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600);}
 
@@ -386,7 +411,16 @@ export function openSetup(mode,missionIdx){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
-export function syncMapSeg(){document.querySelectorAll('#mapSeg button').forEach(x=>x.classList.toggle('on',x.dataset.map===setup.map));}
+export function syncMapSeg(){
+  const original=getWorldMode()===WORLD_ORIGINAL;
+  document.querySelectorAll('#mapSeg button').forEach(x=>{
+    const nationMap=x.dataset.map==='sam3d01';
+    x.style.display=(original&&!nationMap)||( !original&&nationMap)?'' :'none';
+  });
+  if(original&&setup.map==='sam3d01')setup.map='almacen';
+  if(!original&&setup.map!=='sam3d01')setup.map='sam3d01';
+  document.querySelectorAll('#mapSeg button').forEach(x=>x.classList.toggle('on',x.dataset.map===setup.map));
+}
 
 export function wireSkinSeg(segId,key){
   document.querySelectorAll('#'+segId+' button').forEach(b=>b.onclick=()=>{setup[key]=b.dataset.skin;document.querySelectorAll('#'+segId+' button').forEach(x=>x.classList.toggle('on',x===b));if(typeof buildSquads==='function')buildSquads();});

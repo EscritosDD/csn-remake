@@ -3,6 +3,7 @@ import { REDUCED_MOTION, FX } from '../render2d/index.js';
 import { domControl } from '../ui/index.js';
 import { tileWorldY } from '../game/index.js';
 import { cheb, shortestArc } from '../core-and-audio.js';
+import { weaponPoseOffsetFor } from '../data/weapon-pose-offsets.js';
 
 export function build3DFrame(){
   if(VIEW_MODE!=='3d')return;
@@ -110,7 +111,7 @@ const {G,hoverTile,advanceUnitYaw,TURRET_POS}=ctx;
     mesh.rotation.z=turnLean;
     if(un._turning&&!REDUCED_MOTION)mesh.position.y+=Math.sin((un._turnProg||0)*Math.PI)*0.025;
     if(ud.baseChev)ud.baseChev.visible=!!un.alive;
-    if(ud.real&&!ud.glbActor){if(CLIPLIB.ready)driveClipSoldier(un,mesh,t,moving);else driveRealSoldier(un,mesh,t,moving||!!un._turning);fitLiveGun3(un,mesh);}
+    if(ud.real&&!ud.glbActor){if(CLIPLIB.ready)driveClipSoldier(un,mesh,t,moving);else driveRealSoldier(un,mesh,t,moving||!!un._turning);fitLiveGun3(un,mesh);const poseOff=weaponPoseOffsetFor(un,ud._clipKey||'');if(poseOff&&ud.gun){ud.gun.position.x+=poseOff.pos[0];ud.gun.position.y+=poseOff.pos[1];ud.gun.position.z+=poseOff.pos[2];if(poseOff.rotZ&&typeof THREE!=='undefined')ud.gun.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),poseOff.rotZ));}}
     else if(un.alive){
       mesh.rotation.z=turnLean;
       ud.body.position.y=REDUCED_MOTION?0:Math.sin(t/430+un.id*1.93)*0.02;

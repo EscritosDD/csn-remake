@@ -1,5 +1,5 @@
 /* top bar */
-.topbar{position:sticky;top:0;z-index:40;background:rgba(12,16,11,.96);border-bottom:1px solid var(--line-strong)}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(12,16,11,.96);border-bottom:1px solid var(--line-strong);color:var(--ink)}
 
 .topbar-in{max-width:1280px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 
@@ -814,14 +814,15 @@ body.campaign-mode .arcade-hero{display:none}
 .brief-grid ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--muted)}
 .brief-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
 @media(max-width:900px){.arcade-hero-grid,.arcade-quick-grid,.campaign-hub .mission-grid,.brief-hero,.brief-grid{grid-template-columns:1fr}.guerra-banner{grid-template-columns:1fr}.guerra-actions{align-items:flex-start}.dave-card img{width:48px;height:48px}}
-#scr-arsenal .hero,#scr-viewer .hero,#scr-how .hero{padding:18px 0 12px;margin-bottom:10px;border-bottom:1px solid var(--line)}
-#scr-arsenal .hero h1,#scr-viewer .hero h1,#scr-how .hero h1{font-size:clamp(30px,4vw,44px)}
-#setupArea>.panel{padding:14px}
-#setupArea label.f{margin:10px 0 4px}
-#setupArea .seg.mapGrid{grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:5px}
-#setupArea .seg.mapGrid button{text-align:left;font-size:11.5px;padding:6px 8px}
-#setupArea .setup-grid{gap:10px}
-#setupArea .squad-card{padding:9px 10px}
-#setupArea .sq-weapon{margin:6px 0 6px;padding:5px 7px}
-#setupArea .sq-picks{margin-top:7px}
-@media(max-width:640px){#setupArea .setup-map-preview img{width:112px;height:68px}#setupArea .seg.mapGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Nueva sección de selección de mundo */
+.world-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+.world-choice{min-height:280px;display:flex;flex-direction:column;align-items:flex-start;border-top:4px solid var(--amber)}
+.world-choice-nation{border-top-color:var(--wine,#7d2637)}
+.world-choice h2{margin:12px 0 6px;font-size:28px}
+.world-choice p{max-width:620px}
+.world-choice .reg-list{margin:8px 0 16px}
+.world-choice button{margin-top:auto}
+html[data-world="original"] [data-world-nation-only]{display:none!important}
+html[data-world="nation"] [data-world-original-only]{display:none!important}
+@media(max-width:760px){.world-choice-grid{grid-template-columns:1fr}.world-choice{min-height:0}}

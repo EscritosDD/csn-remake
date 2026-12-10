@@ -1,5 +1,6 @@
 import { lsGet, lsSet } from '../core-and-audio.js';
 import { CAST_TEXTURE_FILE, MESHY_CAST, OWN_CAST, ORIG_CAST } from '../data/cast.js';
+import { isOriginalWorld, isNationWorld } from '../data/worlds.js';
 
 export const LS_CHARS='csn_chars_v1';
 export const CLASS_ORDER=['Soldier_Light','Soldier_Heavy','Agent_Light','Medic','Engineer','Agent_Heavy','Commander'];
@@ -19,10 +20,13 @@ export const ROLE_BODY={'Francotirador':'Soldier_Light','Artillero':'Soldier_Hea
 
 export function charsForRole(role,origOnly){
   const orig=ORIG_CAST.filter(c=>c.play&&c.role===role).map(c=>Object.assign({},c,{texture:CAST_TEXTURE_FILE[c.name]||''}));
-  if(origOnly)return orig;
-  const meshy=MESHY_CAST.filter(c=>c.play&&c.role===role);
-  const own=OWN_CAST.filter(c=>c.role===role);
-  return orig.concat(meshy).concat(own);
+  if(origOnly||isOriginalWorld())return orig;
+  if(isNationWorld()){
+    const meshy=MESHY_CAST.filter(c=>c.play&&c.role===role);
+    const own=OWN_CAST.filter(c=>c.role===role);
+    return meshy.concat(own);
+  }
+  return orig;
 }
 
 export function characterForRole(role,slot,origOnly){

@@ -23,7 +23,8 @@ import { wireCampaignUI, renderTutorialStep, hideTutorialStep, tutorialHint, ren
 import { configureTutorial, startTutorial as startTutorialFlow, skipTutorial, replayTutorial, tutorialAdvance, tutorialEvent, tutorialCheck, isTutorialActive, tutorialStep, tutorialIndex, LS_TUTORIAL } from './game/tutorial.js';
 "use strict";
 Object.assign(WEAPON_MESH_FILE,CSN_WEAPON_MESH_FILE);
-let flowStep='nation';
+import { WORLD_ORIGINAL, WORLD_NATION, getWorldMode } from './data/worlds.js';
+let flowStep='world';
 let myNation=null, pickedNation=null;
 let setup={mode:'baliza',fmt:4,opp:'ia',rivalNation:null,skinA:'nacion',skinB:'nacion',map:'almacen',difficulty:'normal',campaignMission:0,squadChars:{A:{},B:{}}};
 let G=null;
@@ -258,7 +259,8 @@ get parseOBJStatic(){return parseOBJStatic;},get pathDist(){return pathDist;},ge
 get placeCover(){return placeCover;},get placeHealthCrate(){return placeHealthCrate;},get placeMine(){return placeMine;},
 get playOnce(){return playOnce;},get poseSpriteAim(){return poseSpriteAim;},get poseSpriteClip(){return poseSpriteClip;},
 get preloadNativeGrids(){return preloadNativeGrids;},get procTex3(){return procTex3;},get reachable(){return reachable;},
-get readSquad(){return readSquad;},get realSpriteKey(){return realSpriteKey;},get realSpriteUnit(){return realSpriteUnit;},
+get readSquad(){return readSquad;},get realSpriteKey(){return realSpriteKey;},get realSpriteUnit(){return realSpriteUnit;
+},
 get rebuildDemo(){return rebuildDemo;},get rebuildDyn3(){return rebuildDyn3;},get rebuildHighlights3(){return rebuildHighlights3;},
 get refreshGuerra(){return refreshGuerra;},get renderAbilityCatalog(){return renderAbilityCatalog;},get renderBarracks(){return renderBarracks;},
 get renderCampaignPanel(){return renderCampaignPanel;},get renderNationChip(){return renderNationChip;},get renderRealSprite(){return renderRealSprite;},
@@ -338,6 +340,8 @@ loadSkirmishTop('skirmish03');loadSkirmishTop('skirmish04');
   setCHAR_PREFS(loadChars());
   const params=new URLSearchParams(window.location.search||'');
   const auto=params.get('autostart');
+  const worldSaved=lsGet('csn_world_mode_v1');
+  loadWorldMode();
   const saved=lsGet(LS_NATION);const found=saved?nationById(saved):null;
   if(auto){
     myNation=found||NATIONS[0];setDemoNation(myNation);
@@ -349,11 +353,13 @@ loadSkirmishTop('skirmish03');loadSkirmishTop('skirmish04');
     else window.quickStart(MAP_DEFS[auto]?auto:'almacen');
     return;
   }
-  if(found){myNation=found;setDemoNation(myNation);
-    try{enterApp();}
-    catch(e){try{renderNationChip();}catch(e2){} $('#mainTabs').style.display='flex'; showScreen('scr-play');}
-  }
-  else{if(saved)lsRemove(LS_NATION); showScreen('scr-nation');}
+  if(worldSaved){
+    if(getWorldMode()===WORLD_ORIGINAL){myNation=null;enterApp();return;}
+    if(found){myNation=found;setDemoNation(myNation);try{enterApp();}catch(e){try{renderNationChip();}catch(e2){} $('#mainTabs').style.display='flex'; showScreen('scr-play');}}
+    else showScreen('scr-nation');
+  }else{showScreen('scr-world');}
 })();
 $('#guerraCountdown').textContent=fmtCountdown(msToNextSaturday());
-if(bridgeFull)installFullBridge(bridgeFull);
+document.querySelectorAll('[data-enter-world]').forEach(button=>{
+  button.onclick=()=>enterWorld(button.dataset.enterWorld);
+});

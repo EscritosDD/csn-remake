@@ -32,6 +32,28 @@
 
 <div class="wrap">
 
+  <!-- ============ WORLD SELECT ============ -->
+  <section class="screen" id="scr-world">
+    <div class="hero"><h1>Elige tu <em>mundo</em></h1><p class="sub">Dos vías dentro del mismo juego: Operación Londres y el universo propio de CSN.</p></div>
+    <div class="guide-note"><b>Paso 1 de 4.</b> Elige primero qué contenido quieres jugar.</div>
+    <div class="world-choice-grid">
+      <article class="panel world-choice world-choice-original" data-world-choice="original">
+        <span class="tag amber">Modo Historia · IPA</span>
+        <h2>Juego original</h2>
+        <p>Los 19 personajes originales, las 23 armas RAD, Operación Londres con 109 misiones y los mapas del original.</p>
+        <ul class="reg-list"><li>Los 17 personajes IPA + Tito Tesla y Tree Mendez</li><li>Tutorial de Hipster Dave</li><li>Campaña completa y mapas originales</li></ul>
+        <button class="btn primary big" type="button" data-enter-world="original">▶ Entrar al Juego original</button>
+      </article>
+      <article class="panel world-choice world-choice-nation" data-world-choice="nation">
+        <span class="tag">Modo Competitivo · CSN</span>
+        <h2>Nación</h2>
+        <p>Las 12 naciones, personajes propios, modelos CSN, Guerra de Naciones y los mapas nuevos como SAM 3D.</p>
+        <ul class="reg-list"><li>5 diseños Meshy + Francotirador de España</li><li>Modos competitivos y CSN-SR-07</li><li>Mapas SAM 3D y futuros catálogos .glb</li></ul>
+        <button class="btn olive big" type="button" data-enter-world="nation">▶ Entrar a Nación</button>
+      </article>
+    </div>
+  </section>
+
   <!-- ============ NATION SELECT ============ -->
   <section class="screen" id="scr-nation">
     <div class="hero">
@@ -72,7 +94,7 @@
           <p>Dos escuadras, cobertura direccional y armas reales sobre un tablero que se mueve. Entra en 3D al instante o sigue la operación.</p>
           <div class="arcade-hero-chips"><span>13 tableros</span><span>109 misiones</span><span>40 clips IPA</span></div>
         </div>
-        <article class="arcade-campaign-card" id="heroCampaignCard">
+        <article class="arcade-campaign-card" id="heroCampaignCard" data-world-original-only>
           <img src="assets/maps/skirmish03_top.jpg" alt="Skirmish_03 · Londres"/>
           <div class="arcade-campaign-body">
             <span class="tag amber">Modo Historia · IPA</span>
@@ -140,7 +162,7 @@
             <button class="btn primary" data-start="escolta">Configurar partida</button>
           </div>
         </div>
-        <div class="guerra-banner mode-card" id="guerraCard">
+        <div class="guerra-banner mode-card" id="guerraCard" data-world-nation-only>
           <div><span class="tag" id="guerraTag">Evento · Sáb y Dom</span><h3>Guerra de Naciones</h3><p id="guerraDesc">Captura de baliza por tu nación contra una nación rival controlada por la IA.</p><div id="guerraScore" class="statline"></div></div>
           <div class="guerra-actions"><div id="guerraLock" style="display:none"><p class="sub">Abre el sábado a las 00:00</p><div class="countdown" id="guerraCountdown">—</div></div><button class="btn olive" id="guerraBtn" data-start="guerra">Luchar por mi nación</button></div>
         </div>
@@ -163,7 +185,7 @@
         </div>
       </details>
 
-      <div class="campaign-hub" id="campaignHub" style="display:none">
+      <div class="campaign-hub" id="campaignHub" data-world-original-only style="display:none">
         <div class="hub-head">
           <div><span class="tag amber">Modo Historia · 109 misiones</span><h2>Operación Londres</h2><p class="sub" id="campaignHubSummaryDetail"></p></div>
           <button class="btn ghost" id="campaignHubBack" type="button">← Volver a modos</button>

@@ -2,6 +2,7 @@ import { WEAPONS_ORIGINAL, originalWeaponProfile, weaponFileForRef } from '../re
 import { prettySkinName } from '../data/skin-names.js';
 import { CHARACTER_ABILITIES, ABILITY_OBJECTS } from '../data/cast.js';
 import { scanCardBoxes } from './card-stage.js';
+import { getWorldMode, WORLD_ORIGINAL } from '../data/worlds.js';
 
 let tcRoster=[];
 let tcWeaponFiles=[];
@@ -70,6 +71,7 @@ function tcBuildFilters(){
 }
 
 export function renderTroopCards(characters,files){
+  tcState.origin=getWorldMode()===WORLD_ORIGINAL?'Juego original':'CSN';
   if(Array.isArray(characters))tcRoster=characters;
   if(Array.isArray(files))tcWeaponFiles=files;
   tcBuildFilters();
