@@ -6,5 +6,6 @@ export * from './combat.js';
 export * from './gadgets.js';
 export * from './input.js';
 export * from './missions.js';
+export * from './nation-live.js';
 export * from './turn.js';
 export * from './weapon-progress.js';

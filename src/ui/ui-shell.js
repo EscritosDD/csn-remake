@@ -9,7 +9,8 @@ import { applyNationTheme } from './nation-theme.js';
 import { charsForRole, characterKey, loadChars, setCHAR_PREFS } from '../game/chars.js';
 import { STEP_META, AUX_LABELS, AUX_HINTS } from '../data/ui-copy.js';
 import { lsGet, lsSet } from '../core/storage.js';
-import { LS_WORLD, WORLD_ORIGINAL, WORLD_NATION, getWorldMode, setWorldMode } from '../data/worlds.js';
+import { LS_WORLD, WORLD_ORIGINAL, WORLD_NATION, getWorldMode, setWorldMode, isNationWorld } from '../data/worlds.js';
+import { loadNationLiveState, nationLiveChipText } from '../game/nation-live.js';
 import { REAL } from '../render3d/assets-real.js';
 import { weaponCoverURL } from '../render3d/assets-weapons.js';
 import { realSpriteUnit, renderRealSprite } from '../render3d/real-sprites.js';
@@ -267,8 +268,10 @@ export function renderNationChip(){
   const chip=$('#nationChip');
   if(!myNation){chip.style.display='none';return;}
   const wins=+(lsGet(LS_WINS)||0);
+  const liveTxt=isNationWorld()?nationLiveChipText(loadNationLiveState(),myNation.id):'';
+  const liveHtml=liveTxt?'<span style="color:var(--muted);font-size:12px" title="Estado diario de tu nación (prototipo simulado)">· '+liveTxt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</span>':'';
   chip.style.display='flex';
-  chip.innerHTML=flagArtHTML(myNation,true)+emblemHTML(myNation)+'<span title="'+(myNation.pers?myNation.pers.name+': '+myNation.pers.desc:'')+'">'+myNation.name+'</span><span class="mono" style="color:var(--amber);font-size:13px" title="Victorias en Guerra de Naciones">★ '+wins+'</span><span class="mono" style="color:var(--ink);font-size:13px" title="Monedas de CSN">🪙 '+coinsGet()+'</span>';
+  chip.innerHTML=flagArtHTML(myNation,true)+emblemHTML(myNation)+'<span title="'+(myNation.pers?myNation.pers.name+': '+myNation.pers.desc:'')+'">'+myNation.name+'</span><span class="mono" style="color:var(--amber);font-size:13px" title="Victorias en Guerra de Naciones">★ '+wins+'</span><span class="mono" style="color:var(--ink);font-size:13px" title="Monedas de CSN">🪙 '+coinsGet()+'</span>'+liveHtml;
 }
 
 export function screenStateFor(id,game=G){

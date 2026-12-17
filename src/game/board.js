@@ -400,6 +400,7 @@ export function hitChance(shooter,target,weapon){
   if(d>weapon.rng/2)p-=Math.floor((d-weapon.rng/2)*6);
   if(d===1&&weapon.cat==='Francotirador')p-=20;
   if(target.role&&isFlanked(shooter,target))p+=12;
+  if(shooter.liveAim)p+=shooter.liveAim;
   return Math.max(25,Math.min(95,p));
 }
 
