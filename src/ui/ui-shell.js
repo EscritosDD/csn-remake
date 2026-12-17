@@ -437,10 +437,11 @@ export function openSetup(mode,missionIdx){
 
 export function syncMapSeg(){
   const original=getWorldMode()===WORLD_ORIGINAL;
+  const nacionOnly=new Set(['sam3d01','azotea01']);
   document.querySelectorAll('#mapSeg button').forEach(x=>{
-    x.style.display=(original&&x.dataset.map==='sam3d01')?'none':'';
+    x.style.display=(original&&nacionOnly.has(x.dataset.map))?'none':'';
   });
-  if(original&&setup.map==='sam3d01')setup.map='almacen';
+  if(original&&nacionOnly.has(setup.map))setup.map='almacen';
   document.querySelectorAll('#mapSeg button').forEach(x=>x.classList.toggle('on',x.dataset.map===setup.map));
 }
 

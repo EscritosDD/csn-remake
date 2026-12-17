@@ -81,7 +81,7 @@ const {G,hoverTile,advanceUnitYaw,TURRET_POS}=ctx;
   if(T3.medkitMeshes)T3.medkitMeshes.forEach(r=>{r.mesh.visible=!r.m.used;});
   const dynSig=(G.lootBoxes||[]).map(b=>b.x+','+b.y+','+b.kind).join('|')+'#'+G.deployed.map(d=>d.x+','+d.y+','+d.team+','+d.alive).join('|')+'#'+(G.map.turret.owner||'-')+'#'+(G.smoke||[]).map(s=>s.x+','+s.y+','+s.left).join('|')+'#'+(G.mines||[]).map(m=>m.x+','+m.y+','+m.team).join('|')+'#'+G.units.filter(u=>u.stunned).map(u=>u.id).join(',');
   if(dynSig!==T3.dynSig){T3.dynSig=dynSig;rebuildDyn3();}
-  if(T3.dynGroup)T3.dynGroup.children.forEach(ch=>{if(ch.userData.loot&&!REDUCED_MOTION){ch.position.y=0.05+Math.sin(t/480+ch.position.x*2.1)*0.05;ch.rotation.y=t/1400;}});
+  if(T3.dynGroup)T3.dynGroup.children.forEach(ch=>{if(ch.userData.loot&&!REDUCED_MOTION){ch.position.y=(ch.userData.baseY||0)+0.05+Math.sin(t/480+ch.position.x*2.1)*0.05;ch.rotation.y=t/1400;}});
   const sel=G.selected;
   const hlSig=[sel?sel.id:'-',sel?sel.energy:0,G.actionMode,G.turn,G.round,G.aiBusy?1:0,G.units.map(u=>u.x+','+u.y+','+(u.alive?1:0)+','+(u.invisible?1:0)).join(';'),(G.smoke||[]).length,G.drone?(G.drone.x+','+G.drone.y+','+G.drone.hp):''].join('#');
   if(hlSig!==T3.hlSig){T3.hlSig=hlSig;rebuildHighlights3();}

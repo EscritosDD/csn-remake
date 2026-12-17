@@ -14,6 +14,7 @@ import { SAM3D_PROP_MANIFEST } from '../data/maps.js';
 import { loadGLB } from './gltf-loader.js';
 import { resetArcadeFx } from './fx-arcade.js';
 import { TEAM_A, TEAM_B, TEAM_A_HEX, TEAM_B_HEX, SELECT_LIME_HEX, SELECT_GOLD_HEX } from './env.js';
+import { HEIGHT_WORLD_Y } from '../game/board.js';
 
 const SAM3D_PROPS={};
 function sam3dPropScene(file){
@@ -157,6 +158,20 @@ export function build3DWorld(){
   }
   /* props decorativos del tema: solo en tableros sin geometria IPA */
   if(!geoShown){try{buildThemedProps3(world,G.map.theme);}catch(e){}}
+  if(G.map.heights)Object.entries(G.map.heights).forEach(([k,h])=>{
+    const [x,y]=k.split(',').map(Number),top=0.05+h*HEIGHT_WORLD_Y;
+    world.add(box3(0.99,h*HEIGHT_WORLD_Y,0.99,'#6d7278',w2cx(x),0.05+h*HEIGHT_WORLD_Y/2,w2cz(y),0.9));
+    world.add(box3(1.0,0.03,1.0,'#9aa0a6',w2cx(x),top-0.015,w2cz(y),0.85));
+  });
+  if(G.map.stairs)G.map.stairs.forEach(k=>{
+    const [x,y]=k.split(',').map(Number);
+    const dir=[[1,0],[-1,0],[0,1],[0,-1]].find(d=>G.map.heights&&G.map.heights[(x+d[0])+','+(y+d[1])]);
+    if(!dir)return;
+    for(let i=0;i<3;i++){
+      const f=(i+0.5)/3,sh=HEIGHT_WORLD_Y*(i+1)/3;
+      world.add(box3(dir[0]?0.33:0.8,sh,dir[0]?0.8:0.33,'#7d838a',w2cx(x)+dir[0]*(f-0.5),0.05+sh/2,w2cz(y)+dir[1]*(f-0.5),0.9));
+    }
+  });
   /* zonas de despliegue */
   const zoneDisc=(list,col)=>{list.forEach(s=>{
     const p=new THREE.Mesh(new THREE.PlaneGeometry(0.94,0.94),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.13,depthWrite:false}));
@@ -203,7 +218,7 @@ export function build3DWorld(){
   const medGeo=new THREE.BoxGeometry(0.55,0.22,0.4),medMat=texMat3('medkit',null,0.6);
   const sam3dMap=G.map.id===SAM3D_PROP_MANIFEST.mapId;
   G.map.obstacles.forEach(o=>{
-    let m=new THREE.Group();
+    let m=new THREE.Group();m.position.y=tileWorldY(o.x,o.y);
     const ox=w2cx(o.x),oz=w2cz(o.y);
     const sh=makeContactShadow3(0.5,0.05);if(sh){sh.position.set(ox,0.05,oz);m.add(sh);}
     const glb=sam3dMap?sam3dPropMesh(o.type):null;
@@ -225,7 +240,7 @@ export function build3DWorld(){
     world.add(m);T3.obMeshes.push({o:o,mesh:m});
   });
   G.map.barrels.forEach(b=>{
-    const grp=new THREE.Group();grp.position.set(w2cx(b.x),0,w2cz(b.y));
+    const grp=new THREE.Group();grp.position.set(w2cx(b.x),tileWorldY(b.x,b.y),w2cz(b.y));
     const sh=makeContactShadow3(0.36,0.05);if(sh)grp.add(sh);
     const glb=sam3dMap?sam3dPropMesh('barrel'):null;
     if(glb){
@@ -242,7 +257,7 @@ export function build3DWorld(){
     world.add(grp);T3.barrelMeshes.push({b:b,mesh:grp});
   });
   G.map.medkits.forEach(mk=>{
-    const grp=new THREE.Group();grp.position.set(w2cx(mk.x),0,w2cz(mk.y));
+    const grp=new THREE.Group();grp.position.set(w2cx(mk.x),tileWorldY(mk.x,mk.y),w2cz(mk.y));
     const sh=makeContactShadow3(0.34,0.05);if(sh)grp.add(sh);
     const bx=new THREE.Mesh(medGeo,medMat);bx.position.y=0.16;bx.castShadow=true;bx.receiveShadow=true;grp.add(bx);
     grp.add(box3(0.28,0.04,0.08,'#d92c2c',0,0.29,0,0.5));
@@ -273,7 +288,7 @@ export function rebuildDyn3(){
   if(!T3||!G)return;
   while(T3.dynGroup.children.length){const child=T3.dynGroup.children[0];T3.dynGroup.remove(child);disposeObject3D(child);}
   (G.lootBoxes||[]).forEach(b=>{
-    const grp=new THREE.Group();grp.position.set(w2cx(b.x),0,w2cz(b.y));grp.userData.loot=true;
+    const grp=new THREE.Group();grp.position.set(w2cx(b.x),tileWorldY(b.x,b.y),w2cz(b.y));grp.userData.loot=true;grp.userData.baseY=grp.position.y;
     const sh=makeContactShadow3(0.36,0.05);if(sh)grp.add(sh);
     const lc={salud:['#e8e6da','#d92c2c'],municion:['#4f7a3a','#8fbf6a'],analgesico:['#4a6f92','#8fb4d8'],espiritu:['#c98f12','#f2b234']}[b.kind]||['#c98f12','#f2b234'];
     grp.add(box3(0.6,0.42,0.6,lc[0],0,0.3,0,0.6));
@@ -282,7 +297,7 @@ export function rebuildDyn3(){
   });
   G.deployed.forEach(t=>{
     if(!t.alive)return;
-    const grp=new THREE.Group();grp.position.set(w2cx(t.x),0,w2cz(t.y));
+    const grp=new THREE.Group();grp.position.set(w2cx(t.x),tileWorldY(t.x,t.y),w2cz(t.y));
     const sh=makeContactShadow3(0.38,0.048);if(sh)grp.add(sh);
     const disc=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.34,0.16,20),mat3('#79828a',0.6));
     disc.position.y=0.12;disc.castShadow=true;grp.add(disc);
@@ -294,7 +309,7 @@ export function rebuildDyn3(){
   });
   if(G.map.turret.owner&&T3.cannonCore)T3.cannonCore.material=mat3(G.map.turret.owner==='A'?TEAM_A:TEAM_B,0.5);
   (G.smoke||[]).forEach(sm=>{
-    const grp=new THREE.Group();grp.position.set(w2cx(sm.x),0,w2cz(sm.y));
+    const grp=new THREE.Group();grp.position.set(w2cx(sm.x),tileWorldY(sm.x,sm.y),w2cz(sm.y));
     const cloud=new THREE.Mesh(new THREE.SphereGeometry(0.52,10,8),new THREE.MeshBasicMaterial({color:0xd6dbe0,transparent:true,opacity:sm.left<=1?0.42:0.55,depthWrite:false}));
     cloud.scale.set(1,0.62,1);cloud.position.y=0.42;grp.add(cloud);
     const puff=new THREE.Mesh(new THREE.SphereGeometry(0.34,9,7),new THREE.MeshBasicMaterial({color:0xe8ecef,transparent:true,opacity:sm.left<=1?0.36:0.48,depthWrite:false}));
@@ -303,7 +318,7 @@ export function rebuildDyn3(){
   });
   (G.mines||[]).forEach(mn=>{
     if(mn.team!==viewerTeam())return;
-    const grp=new THREE.Group();grp.position.set(w2cx(mn.x),0,w2cz(mn.y));
+    const grp=new THREE.Group();grp.position.set(w2cx(mn.x),tileWorldY(mn.x,mn.y),w2cz(mn.y));
     const body=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.1,0.2),mat3('#3d4436',0.7));body.position.y=0.06;body.castShadow=true;grp.add(body);
     const led=new THREE.Mesh(new THREE.SphereGeometry(0.035,8,6),new THREE.MeshBasicMaterial({color:0xff4747}));led.position.set(0,0.13,0);grp.add(led);
     const ring=new THREE.Mesh(new THREE.TorusGeometry(0.3,0.014,8,28),new THREE.MeshBasicMaterial({color:mn.team==='A'?TEAM_A_HEX:TEAM_B_HEX}));ring.rotation.x=Math.PI/2;ring.position.y=0.03;grp.add(ring);
@@ -311,7 +326,7 @@ export function rebuildDyn3(){
   });
   G.units.forEach(un=>{
     if(!un.alive||!un.stunned)return;
-    const grp=new THREE.Group();grp.position.set(w2cx(un.x),0,w2cz(un.y));
+    const grp=new THREE.Group();grp.position.set(w2cx(un.x),tileWorldY(un.x,un.y),w2cz(un.y));
     const star=new THREE.Mesh(new THREE.OctahedronGeometry(0.13),new THREE.MeshBasicMaterial({color:0xffd23e}));star.position.y=1.78;grp.add(star);
     const ring=new THREE.Mesh(new THREE.TorusGeometry(0.42,0.016,8,28),new THREE.MeshBasicMaterial({color:0xffd23e}));ring.rotation.x=Math.PI/2;ring.position.y=0.05;grp.add(ring);
     T3.dynGroup.add(grp);

@@ -59,9 +59,19 @@ export function nativeBlocked(x,y){
   return !!t&&t[1]===15;
 }
 
+export const HEIGHT_WORLD_Y=0.34;
+
+export function heightAt(x,y){
+  return (G&&G.map&&G.map.heights&&G.map.heights[x+','+y])||0;
+}
+
+export function stairAt(x,y){
+  return !!(G&&G.map&&G.map.stairs&&G.map.stairs.has(x+','+y));
+}
+
 export function tileWorldY(x,y){
   const t=nativeTile(Math.round(x),Math.round(y));
-  return t?t[0]/32:0;
+  return t?t[0]/32:heightAt(Math.round(x),Math.round(y))*HEIGHT_WORLD_Y;
 }
 
 export function spawnsFor(team){
@@ -134,14 +144,17 @@ export function buildMap(mapId){
   const native=nativeId?GRID_CACHE[nativeId]:null;
   if(native){
     applyNativeGrid(native);
-    return {id:def.id,theme:def.theme||'warehouse',name:def.name,obstacles:[],barrels:[],medkits:[],turret:{x:TURRET_POS.x,y:TURRET_POS.y,owner:null},native:native};
+    return {id:def.id,theme:def.theme||'warehouse',name:def.name,obstacles:[],barrels:[],medkits:[],heights:{},stairs:new Set(),turret:{x:TURRET_POS.x,y:TURRET_POS.y,owner:null},native:native};
   }
   const walls=def.walls.map(([x,y])=>({x,y,type:'wall',hp:Infinity}));
   const shelves=def.shelves.map(([x,y])=>({x,y,type:'shelf',hp:Infinity}));
   const crates=def.crates.map(([x,y])=>({x,y,type:'crate',hp:50,maxHp:50}));
   const barrels=def.barrels.map(([x,y])=>({x,y,hp:1,alive:true}));
   const medkits=def.medkits.map(([x,y])=>({x,y,used:false}));
-  return {id:def.id,theme:def.theme||'warehouse',name:def.name,obstacles:walls.concat(shelves,crates),barrels,medkits,turret:{x:TURRET_POS.x,y:TURRET_POS.y,owner:null}};
+  const heights={};
+  (def.heights||[]).forEach(([x,y,h])=>{heights[x+','+y]=h;});
+  const stairs=new Set((def.stairs||[]).map(([x,y])=>x+','+y));
+  return {id:def.id,theme:def.theme||'warehouse',name:def.name,obstacles:walls.concat(shelves,crates),barrels,medkits,heights,stairs,turret:{x:TURRET_POS.x,y:TURRET_POS.y,owner:null}};
 }
 
 export function obAt(x,y){return G.map.obstacles.find(o=>o.x===x&&o.y===y);}
@@ -163,6 +176,9 @@ export function canStep(x0,y0,x1,y1,ignoreActors){
   if(barrelAt(x1,y1))return false;
   if(obAt(x1,y1)||nativeBlocked(x1,y1))return false;
   if(!ignoreActors&&(unitAt(x1,y1)||deployedAt(x1,y1)||droneAt(x1,y1)))return false;
+  const dh=heightAt(x1,y1)-heightAt(x0,y0);
+  if(Math.abs(dh)>1)return false;
+  if(dh>0&&!stairAt(x0,y0)&&!stairAt(x1,y1))return false;
   return true;
 }
 
@@ -199,11 +215,17 @@ export function reachable(unit,budget){
   const dirs=(unit&&unit.team==='B')?[[-1,0],[1,0],[0,-1],[0,1]]:[[1,0],[-1,0],[0,1],[0,-1]];
   const seen=new Map();const key=(x,y)=>x+','+y;
   const q=[{x:unit.x,y:unit.y,d:0}];seen.set(key(unit.x,unit.y),0);
-  while(q.length){const c=q.shift();if(c.d+mc>budget)continue;
+  while(q.length){
+    let bi=0;for(let i=1;i<q.length;i++)if(q[i].d<q[bi].d)bi=i;
+    const c=q.splice(bi,1)[0];
+    if(c.d>seen.get(key(c.x,c.y)))continue;
     dirs.forEach(([dx,dy])=>{const nx=c.x+dx,ny=c.y+dy,k=key(nx,ny);
-      if(nx<0||ny<0||nx>=W||ny>=H||seen.has(k))return;
+      if(nx<0||ny<0||nx>=W||ny>=H)return;
       if(!canStep(c.x,c.y,nx,ny,false))return;
-      seen.set(k,c.d+mc);q.push({x:nx,y:ny,d:c.d+mc});});}
+      const nd=c.d+mc*(heightAt(nx,ny)>heightAt(c.x,c.y)?2:1);
+      if(nd>budget)return;
+      if(seen.has(k)&&seen.get(k)<=nd)return;
+      seen.set(k,nd);q.push({x:nx,y:ny,d:nd});});}
   seen.delete(key(unit.x,unit.y));return seen;
 }
 
@@ -327,7 +349,9 @@ export function hasLOS(a,b){
     }
     return true;
   }
-  for(let i=1;i<cells.length-1;i++){const o=obAt(cells[i].x,cells[i].y);if(o&&(o.type==='wall'||o.type==='shelf'))return false;}
+  const top=Math.max(heightAt(a.x,a.y),heightAt(b.x,b.y))+1;
+  for(let i=1;i<cells.length-1;i++){const o=obAt(cells[i].x,cells[i].y);if(o&&(o.type==='wall'||o.type==='shelf'))return false;
+    if(heightAt(cells[i].x,cells[i].y)>=top)return false;}
   return true;
 }
 
@@ -348,7 +372,7 @@ export function coverLevel(target,shooter){
     if(o.type==='wall'||o.type==='shelf')lvl=3;
     else if(o.type==='crate')lvl=(o.hp>o.maxHp/2)?2:1;
     if(lvl>best)best=lvl;}
-  return best;
+  return heightAt(shooter.x,shooter.y)>heightAt(target.x,target.y)?Math.max(0,best-1):best;
 }
 
 export function coverBonus(target,shooter){return coverLevel(target,shooter)>0;}
@@ -368,6 +392,8 @@ export function hitChance(shooter,target,weapon){
   if(smokeBlocksLOS(shooter,target))return 0;
   let p=92;
   p-=[0,12,25,40][coverLevel(target,shooter)];
+  const dh=heightAt(shooter.x,shooter.y)-heightAt(target.x,target.y);
+  if(dh>0)p+=8;else if(dh<0)p-=8;
   /* Aturdido por una M84: el fogonazo deja al tirador viendo estrellas
      durante su turno aturdido, y cada tiro suyo pierde 25 de puntería. */
   if(shooter.stunned)p-=STUN_AIM_PEN;
