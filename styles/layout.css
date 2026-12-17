@@ -829,7 +829,15 @@ body.campaign-mode .arcade-hero{display:none}
 /* Nueva sección de selección de mundo */
 .world-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
 .world-choice{min-height:280px;display:flex;flex-direction:column;align-items:flex-start;border-top:4px solid var(--amber)}
-.world-choice-nation{border-top-color:var(--wine,#7d2637)}
+.world-choice-original{border-top-color:var(--ink-caqui);background:linear-gradient(165deg,color-mix(in srgb,var(--ink-caqui) 10%,var(--panel)),var(--panel) 55%)}
+.world-choice-nation{border-top-color:var(--ink-vino-bright);background:radial-gradient(rgba(242,237,228,.13) 1.2px,transparent 1.4px),linear-gradient(160deg,color-mix(in srgb,var(--ink-vino) 58%,var(--bg)),color-mix(in srgb,var(--ink-oliva) 34%,var(--bg)));background-size:18px 18px,auto}
+.nation-card{position:relative;overflow:hidden}
+.nation-card::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:linear-gradient(180deg,var(--card-1,var(--ink-vino)) 0 33.4%,var(--card-2,var(--ink-oliva)) 33.4% 66.7%,var(--card-3,var(--ink-gold)) 66.7%)}
+.nation-card[data-dir="v"]::before{background:linear-gradient(90deg,var(--card-1,var(--ink-vino)) 0 33.4%,var(--card-2,var(--ink-oliva)) 33.4% 66.7%,var(--card-3,var(--ink-gold)) 66.7%)}
+html[data-world="nation"] .nation-chip{border-color:var(--nation-1);box-shadow:inset 0 -3px 0 var(--nation-2)}
+html[data-world="nation"] .topbar nav.tabs button.on{border-color:var(--nation-1);box-shadow:inset 0 -4px 0 var(--nation-1)}
+html[data-world="nation"] .btn.primary{border-color:var(--nation-1);box-shadow:0 4px 0 color-mix(in srgb,var(--nation-1) 65%,#000)}
+html[data-world="nation"] .btn.primary:active:not(:disabled){box-shadow:none}
 .world-choice h2{margin:12px 0 6px;font-size:28px}
 .world-choice p{max-width:620px}
 .world-choice .reg-list{margin:8px 0 16px}

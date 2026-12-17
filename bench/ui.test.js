@@ -302,3 +302,34 @@ test('los retratos 2D del original están en assets/ui/portraits y se usan antes
   assert.match(shell, /if\(cname&&CHAR_PORTRAIT\[cname\]\)/);
   assert.ok(shell.indexOf('CHAR_PORTRAIT[cname]') < shell.indexOf('REAL.ready'), 'el retrato 2D debe comprobarse antes del render 3D');
 });
+
+test('cada nación aporta tres colores hex y dirección para su tema', async () => {
+  const { NATIONS } = await import('../src/data/nations.js');
+  assert.equal(NATIONS.length, 12);
+  for (const n of NATIONS) {
+    assert.equal(n.colors.length, 3, n.id);
+    for (const c of n.colors) assert.match(c, /^#[0-9a-f]{6}$/i, n.id + ' ' + c);
+    assert.ok(n.dir === 'h' || n.dir === 'v', n.id + ' dir ' + n.dir);
+  }
+});
+
+test('el tema de nación devuelve sus colores y la paleta por defecto sin nación', async () => {
+  const { nationThemeVars, applyNationTheme, NATION_THEME_DEFAULTS } = await import('../src/ui/nation-theme.js');
+  const { NATIONS } = await import('../src/data/nations.js');
+  for (const n of NATIONS) {
+    assert.deepEqual(nationThemeVars(n), { '--nation-1': n.colors[0], '--nation-2': n.colors[1], '--nation-3': n.colors[2] }, n.id);
+  }
+  assert.deepEqual(nationThemeVars(null), NATION_THEME_DEFAULTS);
+  assert.deepEqual(NATION_THEME_DEFAULTS, { '--nation-1': '#7a2230', '--nation-2': '#8a9a5b', '--nation-3': '#c9a227' });
+  const props = {};
+  const root = { style: { setProperty: (k, v) => { props[k] = v; } }, dataset: {} };
+  applyNationTheme(NATIONS[0], root);
+  assert.equal(root.dataset.nation, NATIONS[0].id);
+  assert.equal(props['--nation-1'], NATIONS[0].colors[0]);
+  applyNationTheme(null, root);
+  assert.equal(root.dataset.nation, undefined);
+  assert.equal(props['--nation-1'], '#7a2230');
+  assert.doesNotMatch(css, /var\(--wine/);
+  assert.match(css, /html\[data-world="nation"\] \.nation-chip\{border-color:var\(--nation-1\)/);
+  assert.match(css, /\.nation-card\[data-dir="v"\]::before/);
+});

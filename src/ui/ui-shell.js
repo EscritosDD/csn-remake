@@ -5,6 +5,7 @@ import { CAMPAIGN_MISSIONS, TUTORIAL_MISSION, SKIRMISH_GEO, MAP_DEFS, rosterKey 
 import { renderCampaignRadio, showMissionBriefing, renderCampaignMap } from './campaign-ui.js';
 import { campaignProgressLabel, campaignTallyMarkup, campaignDaveLine } from './campaign-tally.js';
 import { mapPreviewURL, squadCardMarkup, fillSquadSelects, updateSquadCard } from './setup-preview.js';
+import { applyNationTheme } from './nation-theme.js';
 import { charsForRole, characterKey, loadChars, setCHAR_PREFS } from '../game/chars.js';
 import { STEP_META, AUX_LABELS, AUX_HINTS } from '../data/ui-copy.js';
 import { lsGet, lsSet } from '../core/storage.js';
@@ -238,7 +239,8 @@ export function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add
 export function buildNationGrid(){
   const grid=$('#nationGrid');grid.innerHTML='';
   NATIONS.forEach(n=>{
-    const b=document.createElement('button');b.className='nation-card';b.dataset.id=n.id;
+    const b=document.createElement('button');b.className='nation-card';b.dataset.id=n.id;b.dataset.dir=n.dir;
+    n.colors.forEach((c,i)=>b.style.setProperty('--card-'+(i+1),c));
     b.innerHTML='<img class="nation-art" src="assets/ui/nacion_'+NATION_ART[n.id]+'.png" alt="Escudo de '+n.name+'"/><span style="display:flex;gap:8px;align-items:center">'+flagArtHTML(n)+emblemHTML(n)+'</span><span>'+n.name+'</span><small style="color:var(--muted);font-weight:500;font-size:12px">'+n.emblemName+'</small>'+(n.pers?'<small style="color:var(--ink);font-weight:600;font-size:12px">'+n.pers.name+' · <span style="color:var(--muted);font-weight:500">'+n.pers.desc+'</span></small>':'')+'<small style="color:var(--muted);font-size:11px">Personalidad solo visual: no altera el equilibrio.</small>';
     b.onclick=()=>{pickedNation=n;setStep('nation',n.name+' seleccionada · confirma abajo');document.querySelectorAll('.nation-card').forEach(c=>c.classList.toggle('sel',c.dataset.id===n.id));$('#confirmNation').disabled=false;$('#nationPickLabel').innerHTML='Has elegido <b>'+n.name+'</b>. Si confirmas, será tu nación para siempre en este dispositivo.';};
     grid.appendChild(b);
@@ -261,6 +263,7 @@ export function charNameFor(role){
 }
 
 export function renderNationChip(){
+  applyNationTheme(myNation);
   const chip=$('#nationChip');
   if(!myNation){chip.style.display='none';return;}
   const wins=+(lsGet(LS_WINS)||0);
@@ -306,7 +309,7 @@ export function showScreen(id){
   if(typeof buildDemo==='function')buildDemo();
   document.querySelectorAll('#mainTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===id.replace('scr-','')));
   if(id!=='scr-play'||$('#setupArea')?.style.display!=='block')hideCampaignView();
-  if(id==='scr-world')setStep('world');
+  if(id==='scr-world'){applyNationTheme(null);setStep('world');}
   else if(id==='scr-nation')setStep('nation');
   else if(id==='scr-play')setStep($('#setupArea')?.style.display==='block'?'squad':(G&&!G.over?'battle':'mode'));
   else setStep(AUX_LABELS[id]||null,AUX_HINTS[id]||null);
