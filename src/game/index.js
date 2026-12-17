@@ -7,3 +7,4 @@ export * from './gadgets.js';
 export * from './input.js';
 export * from './missions.js';
 export * from './turn.js';
+export * from './weapon-progress.js';

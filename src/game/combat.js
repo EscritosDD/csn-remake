@@ -8,6 +8,8 @@ import { sfx, auVoice } from '../core-and-audio.js';
 import { CLIPLIB } from '../render3d/clips.js';
 import { REAL, ensureSquadBodies } from '../render3d/assets-real.js';
 import { planSpawns } from './board.js';
+import { isNationWorld } from '../data/worlds.js';
+import { isCsnWeapon, weaponLevelGet, weaponStarBonusForLevel } from './weapon-progress.js';
 
 export const SPAWNS_A=[{x:0,y:3},{x:0,y:5},{x:1,y:6},{x:0,y:7},{x:0,y:6}];
 
@@ -77,7 +79,8 @@ export function makeUnit(team,def,i,nation,skin,slots){
   if(team==='A'&&setup.mode==='campana'){const c=loadCampaign();vetLevel=(c.vet&&c.vet[i])||0;if(vetLevel>0){maxHp+=vetLevel*25;hp=maxHp;maxEnergy+=vetLevel;energy=maxEnergy;}}
   /* Dificultad de la IA: solo la escuadra rival cuando juega la máquina */
   if(team==='B'&&setup.opp==='ia'){if(setup.difficulty==='veterano'){maxEnergy+=1;energy=maxEnergy;}else if(setup.difficulty==='elite'){maxEnergy+=2;energy=maxEnergy;maxHp+=25;hp=maxHp;}}
-  const u={id:++uid,team,role:def.role,name:ch?ch.name:def.role,charKey:characterKey(ch),charName:ch?ch.name:def.role,charBio:ch?ch.bio:'',charTexture:ch&&ch.texture?ch.texture:'',charMesh:ch&&ch.mesh?ch.mesh:'',charAbilities:charAbilitiesFor(ch),weapon:def.weapon,skin:skin||'nacion',x:sp.x,y:sp.y,dx:sp.x,dy:sp.y,hp:hp,maxHp:maxHp,
+  const weaponStarDmg=(team==='A'&&isNationWorld()&&setup.mode!=='guerra'&&setup.mode!=='campana'&&setup.mode!=='tutorial'&&!setup.isTutorial&&isCsnWeapon(def.weapon))?weaponStarBonusForLevel(weaponLevelGet(def.weapon)):0;
+  const u={id:++uid,team,role:def.role,name:ch?ch.name:def.role,charKey:characterKey(ch),charName:ch?ch.name:def.role,charBio:ch?ch.bio:'',charTexture:ch&&ch.texture?ch.texture:'',charMesh:ch&&ch.mesh?ch.mesh:'',charAbilities:charAbilitiesFor(ch),weapon:def.weapon,weaponStarDmg:weaponStarDmg,skin:skin||'nacion',x:sp.x,y:sp.y,dx:sp.x,dy:sp.y,hp:hp,maxHp:maxHp,
     energy:energy,maxEnergy:maxEnergy,alive:true,invisible:false,invisTurns:0,suppressed:false,stunned:false,stunFresh:false,vetLevel:vetLevel,slotIndex:i,
     grenades:def.role==='Comando'?2:1,flashes:def.role==='Comando'?2:0,smokes:def.role==='Espía'?2:0,mines:def.role==='Ingeniero'?2:0,covers:def.role==='Ingeniero'?2:0,gases:def.role==='Artillero'?2:0,sweeps:def.role==='Espía'?1:0,molotovs:def.role==='Artillero'?2:0,crates:def.role==='Médico'?2:0,teleports:def.role==='Espía'?1:0,shields:def.role==='Comando'?1:0,arty:def.role==='Artillero'?2:0,trunks:0,bees:def.role==='Espía'?1:0,tranqs:def.role==='Espía'?1:0,water:def.role==='Comando'?2:0,toolkits:def.role==='Ingeniero'?2:0,orbitals:def.role==='Artillero'?1:0,heals:2,revives:1,captainUsed:false,movedThisTurn:false,
     specialUsedTurn:false,onceUsed:false,nation,hasShot:false,
@@ -288,6 +291,7 @@ export function tryShoot(shooter,target,weaponName,multiplier,opts){
     if(multiplier)dmg=dmg*multiplier;
     if(G&&G.opp==='ia'&&shooter.team==='B'){if(G.difficulty==='recluta')dmg=dmg*0.85;else if(G.difficulty==='elite')dmg=dmg*1.15;}
     if(shooter.buffDmg)dmg=dmg*(1+shooter.buffDmg);
+    if(shooter.weaponStarDmg&&weaponName===shooter.weapon)dmg=dmg*(1+shooter.weaponStarDmg);
     dmg=Math.max(1,Math.round(dmg));
     label=shooter.role+' ('+shooter.team+') con '+weaponName+(crit?' · ¡CRÍTICO ×1,5!':'')+(opts.isReturn?' · fuego de respuesta':'')+(opts.isOverwatch?' · vigilancia':'');
   }

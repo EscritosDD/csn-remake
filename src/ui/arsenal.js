@@ -7,6 +7,8 @@ import { scanCardBoxes } from '../viewer/card-stage.js';
 import { $, rolePortraitURL } from './ui-shell.js';
 import { getWorldMode, WORLD_ORIGINAL } from '../data/worlds.js';
 import { CSN_WEAPONS } from '../data/weapons-csn.js';
+import { weaponProgressInfo, weaponUpgrade } from '../game/weapon-progress.js';
+import { coinsGet, coinsSet } from './barracks.js';
 
 export const CATS=['Todas','Fusiles de asalto','Subfusiles','Ametralladoras','Francotirador','Escopetas','Lanzacohetes','Lanzagranadas','Pistolas','Cuerpo a cuerpo','Consumible'];
 export const ORIGINS=['Todas','Juego original','CSN'];
@@ -39,6 +41,23 @@ function arOriginalCardHTML(file){
     '<div class="card-actions"><button type="button" class="btn ghost" data-au-file="'+arEsc(file)+'">🔊 Escuchar sonido original</button><button type="button" class="btn ghost" data-inspector-open>Ampliar</button></div></div></article>';
 }
 
+function arWeaponProgressHTML(name){
+  if(getWorldMode()===WORLD_ORIGINAL||!CSN_WEAPONS[name])return '';
+  const info=weaponProgressInfo(name);
+  if(!info)return '';
+  const coins=coinsGet();
+  const bonusPct=Math.round(info.bonus*100);
+  let action='';
+  if(info.nextCost===null){
+    action='<button type="button" class="btn ghost" data-weapon-upgrade="'+arEsc(name)+'" disabled>Mejorar</button> <span class="note sub">Nivel máximo alcanzado.</span>';
+  }else if(coins<info.nextCost){
+    action='<button type="button" class="btn ghost" data-weapon-upgrade="'+arEsc(name)+'" disabled>Mejorar · 🪙 '+info.nextCost+'</button> <span class="note sub">Te faltan 🪙 '+(info.nextCost-coins)+' (tienes 🪙 '+coins+').</span>';
+  }else{
+    action='<button type="button" class="btn ghost" data-weapon-upgrade="'+arEsc(name)+'">Mejorar · 🪙 '+info.nextCost+'</button>';
+  }
+  return '<div class="weapon-progress" style="margin-top:8px"><p class="note"><b>'+arEsc(info.label)+'</b> · Daño +'+bonusPct+' %'+(info.nextCost!==null?' · Siguiente nivel: 🪙 '+info.nextCost:'')+'</p>'+action+'</div>';
+}
+
 function arCsnCardHTML(name,weapon){
   const file=WEAPON_MESH_FILE[name]||'AssaultRifle';
   const roles=ROLE_NAMES.filter(role=>ROLES[role].weapons.includes(name)).join(', ')||(weapon.cat==='Pistolas'?'Todos (secundaria)':'Sin asignar');
@@ -47,7 +66,7 @@ function arCsnCardHTML(name,weapon){
     '<div class="card-3d-box" aria-label="Vista táctica de '+arEsc(name)+'"><div class="card-3d-empty"><span class="csn-ico">'+(weapon.cat==='Cuerpo a cuerpo'?'✕':'◆')+'</span><b>'+arEsc(weapon.cat.toUpperCase())+'</b><span>Modelo 3D CSN pendiente</span></div></div>'+
     '<div class="card-body"><h3>'+arEsc(name)+'</h3><p class="real">'+arEsc(weapon.real)+'</p><p class="note">'+arEsc(weapon.note)+(weapon.once?' <b>Un solo uso por partida.</b>':'')+(weapon.aoe?' Daño en área.':'')+'</p>'+
     '<div class="wstats"><div><b>'+weapon.dmg+'</b><span>Daño</span></div><div><b>'+weapon.rng+'</b><span>Casillas</span></div><div><b>'+weapon.cost+' ⚡</b><span>Coste</span></div></div>'+
-    '<p class="note sub">Roles: '+arEsc(roles)+'</p><button type="button" class="inspector-open" data-inspector-open>Ver ficha y 3D ampliado →</button></div></article>';
+    '<p class="note sub">Roles: '+arEsc(roles)+'</p>'+arWeaponProgressHTML(name)+'<button type="button" class="inspector-open" data-inspector-open>Ver ficha y 3D ampliado →</button></div></article>';
 }
 
 function arDeployableCardHTML(prop){
@@ -62,6 +81,7 @@ function arBindCards(grid){
   if(lab)lab.onclick=()=>{if(window.__csnGlbLab&&window.__csnGlbLab.open)window.__csnGlbLab.open('weapons');};
   grid.querySelectorAll('[data-au-file]').forEach(button=>{button.onclick=event=>{event.stopPropagation();auWeaponFile(button.dataset.auFile);};});
   grid.querySelectorAll('[data-au-deployable]').forEach(button=>{button.onclick=event=>{event.stopPropagation();auDeployable(button.dataset.auDeployable);};});
+  grid.querySelectorAll('[data-weapon-upgrade]').forEach(button=>{button.onclick=event=>{event.stopPropagation();if(button.disabled)return;const result=weaponUpgrade(button.dataset.weaponUpgrade,{get:coinsGet,set:coinsSet});if(result.ok)buildArsenal();};});
   grid.querySelectorAll('.catalog-card').forEach(card=>{
     card.onclick=()=>{
       const box=card.querySelector('[data-card-spec]');
