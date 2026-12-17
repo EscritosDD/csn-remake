@@ -20,7 +20,7 @@
 <body>
 <div class="topbar"><div class="topbar-in">
   <div class="brand"><img class="brand-logo" src="assets/ui/logo_csn.png" alt="CSN — Chess Soldier Nation"/><div><b>CSN · CHESS SOLDIER NATION</b><small>Táctica por turnos en cuadrícula · 13 tableros 12×12 + 6 de campaña</small></div></div>
-  <div class="step-chip" id="stepHint" aria-live="polite" data-step="nation"><span class="step-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="step-count" id="stepCount">1/4</span><b id="stepLabel">Nación</b><span class="step-detail" id="stepDetail"></span></div>
+  <div class="step-chip" id="stepHint" aria-live="polite" data-step="world"><span class="step-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="step-count" id="stepCount">1/5</span><b id="stepLabel">Mundo</b><span class="step-detail" id="stepDetail"></span></div>
   <div class="nation-chip" id="nationChip" style="display:none"></div>
   <nav class="tabs" id="mainTabs" style="display:none">
     <button data-tab="play" class="on">Jugar</button>
@@ -28,6 +28,7 @@
     <button data-tab="viewer">Tropas</button>
     <button data-tab="how">Cómo se juega</button>
   </nav>
+  <button type="button" class="btn ghost" id="worldSwitchBtn" style="display:none">Cambiar de mundo</button>
 </div></div>
 
 <div class="wrap">
@@ -35,7 +36,7 @@
   <!-- ============ WORLD SELECT ============ -->
   <section class="screen" id="scr-world">
     <div class="hero"><h1>Elige tu <em>mundo</em></h1><p class="sub">Dos vías dentro del mismo juego: Operación Londres y el universo propio de CSN.</p></div>
-    <div class="guide-note"><b>Paso 1 de 4.</b> Elige primero qué contenido quieres jugar.</div>
+    <div class="guide-note"><b>Paso 1 de 5.</b> Elige primero qué contenido quieres jugar.</div>
     <div class="world-choice-grid">
       <article class="panel world-choice world-choice-original" data-world-choice="original">
         <span class="tag amber">Modo Historia · IPA</span>
@@ -60,7 +61,7 @@
       <h1>Elige tu <em>nación</em></h1>
       <details class="info"><summary>ⓘ ¿Qué es esto?</summary><div class="info-body"><p>Antes de tu primera partida tienes que alistarte en una de las <b>12 naciones</b> del juego. Cada una se identifica por <b>los colores de su bandera</b> y por el <b>emblema de sus fuerzas armadas</b>, que será el distintivo de tu skin de Nación. Y en el evento <b>Guerra de Naciones</b> lucharás por ella cada fin de semana.</p></div></details>
     </div>
-    <div class="guide-note" id="nationGuide"><b>Paso 1 de 4.</b> Elige una bandera y confirma: tu nación queda guardada en este dispositivo.</div>
+    <div class="guide-note" id="nationGuide"><b>Paso 2 de 5.</b> Elige una bandera y confirma: tu nación queda guardada en este dispositivo.</div>
     <div id="demoSlotNation"><div class="panel" id="demoPanel" style="margin-top:14px;border-color:var(--amber)">
         <h2>El tablero 3D, en vivo ahora mismo</h2>
         <details class="info"><summary>ⓘ ¿Qué es esto?</summary><div class="info-body"><p>Esto no es una imagen: es la vista 3D del juego renderizándose en tu dispositivo, con el escenario en volumen y los soldados sobre la cuadrícula. Gira solo para que lo veas desde todos los lados. En cuanto entres en partida, este mismo 3D es el tablero donde juegas.</p></div></details>
@@ -112,7 +113,7 @@
 
     <div id="menuArea">
       <div class="menu-topline">
-        <div class="guide-note" id="modeGuide"><b>Paso 2 de 4.</b> Despliega al instante, abre la campaña o elige un formato. El Cuartel siempre tiene vuelta atrás.</div>
+        <div class="guide-note" id="modeGuide"><b>Paso 3 de 5.</b> Despliega al instante, abre la campaña o elige un formato. El Cuartel siempre tiene vuelta atrás.</div>
       </div>
 
       <section class="arcade-quick panel" aria-label="Despliegue inmediato">
@@ -209,7 +210,7 @@
       <div class="panel">
         <div class="setupHead"><img id="setupArt" src="assets/ui/modo_eliminacion.png" alt=""/><div><h2 id="setupTitle">Configurar partida</h2><p class="sub" id="setupSub"></p></div></div>
         <div class="setup-map-preview" id="setupMapPreview"></div>
-        <div class="guide-note"><b>Paso 3 de 4.</b> Revisa mapa, rival y escuadra. Cuando estés listo, pulsa «Desplegar y jugar».</div>
+        <div class="guide-note"><b>Paso 4 de 5.</b> Revisa mapa, rival y escuadra. Cuando estés listo, pulsa «Desplegar y jugar».</div>
         <label class="f">Mapa</label>
         <div class="seg mapGrid" id="mapSeg">
           <button data-map="almacen" class="on" title="Almacén industrial">Almacén</button>
@@ -252,7 +253,7 @@
           <button data-skin="estandar">Estándar · genérica</button>
           <button data-skin="camuflaje">Camuflaje</button>
           <button data-skin="clase">Clase · color del rol</button>
-          <button data-skin="nacion" class="on">Nación · bandera y emblema</button>
+          <button data-skin="nacion" class="on" data-world-nation-only>Nación · bandera y emblema</button>
         </div>
         <div id="skinBWrap" style="display:none">
           <label class="f">Skin de la escuadra del Jugador 2</label>
@@ -260,7 +261,7 @@
             <button data-skin="estandar">Estándar · genérica</button>
           <button data-skin="camuflaje">Camuflaje</button>
           <button data-skin="clase">Clase · color del rol</button>
-            <button data-skin="nacion" class="on">Nación · bandera y emblema</button>
+            <button data-skin="nacion" class="on" data-world-nation-only>Nación · bandera y emblema</button>
           </div>
         </div>
         <div class="setup-grid" style="margin-top:6px">
@@ -344,7 +345,7 @@
 
   <div id="tutBubble" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;max-width:600px;width:calc(100% - 32px)">
     <div class="panel">
-      <p class="sub" id="tutText" style="margin:0 0 8px">Paso 4: toca un botón para saber qué hace en partida.</p>
+      <p class="sub" id="tutText" style="margin:0 0 8px">Paso 5: toca un botón para saber qué hace en partida.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn small" data-tut="undo">↶ Deshacer</button>
         <button class="btn small" data-tut="settings">⚙ Ajustes</button>
@@ -371,7 +372,7 @@
       <h1>Armería</h1>
       <p>Catálogo compacto: armas originales, CSN y desplegables.</p>
     </div>
-    <div class="seg" id="arsSectionSeg"><button type="button" data-arssec="weapons" class="on">Armas</button><button type="button" data-arssec="deployables">Desplegables y objetos (10)</button><button type="button" data-arssec="abilities">Habilidades del original (52)</button></div>
+    <div class="seg" id="arsSectionSeg"><button type="button" data-arssec="weapons" class="on">Armas</button><button type="button" data-arssec="deployables" data-world-original-only>Desplegables y objetos (10)</button><button type="button" data-arssec="abilities" data-world-original-only>Habilidades del original (52)</button></div>
     <div class="filters" id="arsFilters"></div>
     <div class="arsenal-grid" id="arsenalGrid"></div>
     <div id="deployablePanel" style="display:none"><div id="deployableGrid" class="deployable-grid"></div></div>

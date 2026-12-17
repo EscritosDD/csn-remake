@@ -1,3 +1,6 @@
+import { getWorldMode, WORLD_ORIGINAL } from '../data/worlds.js';
+import { CSN_WEAPONS } from '../data/weapons-csn.js';
+
 export function mapPreviewURL(mapId,defs,geo){
   const def=defs&&defs[mapId]||null;
   const entry=geo&&(geo[def&&def.theme]||geo[mapId])||null;
@@ -42,7 +45,7 @@ export function fillSquadSelects(row,opts){
   const option=(value,label)=>'<option value="'+previewEsc(value)+'">'+previewEsc(label)+'</option>';
   if(rsel)rsel.innerHTML=roles.map(r=>option(r,r)).join('');
   if(rsel)rsel.value=role;
-  const weapons=opts.fixedDef?[opts.fixedDef.weapon]:(((opts.ROLES||{})[role]||{}).weapons||[]);
+  const weapons=opts.fixedDef?[opts.fixedDef.weapon]:((((opts.ROLES||{})[role]||{}).weapons||[]).filter(w=>getWorldMode()!==WORLD_ORIGINAL||!CSN_WEAPONS[w]));
   const weapon=weapons.includes(opts.weapon)?opts.weapon:(weapons[0]||'');
   if(wsel)wsel.innerHTML=weapons.map(w=>option(w,w)).join('');
   if(wsel)wsel.value=weapon;

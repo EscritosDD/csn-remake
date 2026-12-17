@@ -6,7 +6,7 @@ import { getWorldMode, WORLD_ORIGINAL } from '../data/worlds.js';
 
 let tcRoster=[];
 let tcWeaponFiles=[];
-const tcState={origin:'Todas',role:'Todas',cards:{}};
+const tcState={role:'Todas',cards:{}};
 const tcEsc=value=>String(value==null?'':value).replace(/[&<>"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[char]));
 const tcScan=()=>{if(typeof scanCardBoxes==='function')scanCardBoxes();};
 const tcSpecAttr=spec=>'data-card-spec=\''+JSON.stringify(spec).replace(/'/g,'&#39;')+'\'';
@@ -60,27 +60,21 @@ function tcOpenCard(card){
 
 function tcBuildFilters(){
   const container=document.getElementById('troopFilters');if(!container)return;
-  const origins=['Todas','Juego original','CSN'];
   const roles=['Todas','Francotirador','Artillero','Espía','Médico','Ingeniero','Comando','Capitán'];
-  container.innerHTML='<div class="weapon-filter-row" data-group="origin">'+origins.map(value=>{
-    const count=value==='Todas'?tcRoster.length:tcRoster.filter(entry=>value==='CSN'?!!entry.mesh:!entry.mesh).length;
-    return '<button type="button" data-value="'+tcEsc(value)+'"'+(value===tcState.origin?' class="on"':'')+'>'+tcEsc(value)+' ('+count+')</button>';
-  }).join('')+'</div><div class="weapon-filter-row" data-group="role">'+roles.map(value=>'<button type="button" data-value="'+tcEsc(value)+'"'+(value===tcState.role?' class="on"':'')+'>'+tcEsc(value==='Todas'?'Todos los roles':value)+'</button>').join('')+'</div>';
-  container.querySelectorAll('[data-group="origin"] button').forEach(button=>{button.onclick=()=>{tcState.origin=button.dataset.value;renderTroopCards();};});
+  container.innerHTML='<div class="weapon-filter-row" data-group="role">'+roles.map(value=>'<button type="button" data-value="'+tcEsc(value)+'"'+(value===tcState.role?' class="on"':'')+'>'+tcEsc(value==='Todas'?'Todos los roles':value)+'</button>').join('')+'</div>';
   container.querySelectorAll('[data-group="role"] button').forEach(button=>{button.onclick=()=>{tcState.role=button.dataset.value;renderTroopCards();};});
 }
 
 export function renderTroopCards(characters,files){
-  tcState.origin=getWorldMode()===WORLD_ORIGINAL?'Juego original':'CSN';
   if(Array.isArray(characters))tcRoster=characters;
   if(Array.isArray(files))tcWeaponFiles=files;
   tcBuildFilters();
   const grid=document.getElementById('troopGrid');if(!grid)return;
-  const originCount=tcRoster.filter(entry=>!!entry.mesh).length;
-  const visible=tcRoster.map((entry,index)=>({entry,index})).filter(({entry})=>
-    (tcState.origin==='Todas'||(tcState.origin==='CSN'?!!entry.mesh:!entry.mesh))&&
+  const original=getWorldMode()===WORLD_ORIGINAL;
+  const worldRoster=tcRoster.filter(entry=>original?!entry.mesh:!!entry.mesh);
+  const visible=worldRoster.map((entry,index)=>({entry,index})).filter(({entry})=>
     (tcState.role==='Todas'||(entry.role||'Sin rol')===tcState.role));
-  grid.innerHTML='<div class="catalog-head" style="grid-column:1/-1"><h2>Personajes</h2><span class="catalog-count">'+tcRoster.length+' tropas · '+(tcRoster.length-originCount)+' originales · '+originCount+' CSN · '+tcWeaponFiles.length+' armas</span>'+
+  grid.innerHTML='<div class="catalog-head" style="grid-column:1/-1"><h2>Personajes</h2><span class="catalog-count">'+worldRoster.length+' tropas'+(original?' · '+tcWeaponFiles.length+' armas':'')+'</span>'+
     '<button type="button" class="btn ghost glb-lab-open" data-glb-lab-open>📥 Probar personaje .glb</button></div>'+
     (visible.length?visible.map(({entry,index})=>tcTroopCardHTML(entry,index)).join(''):'<p class="sub" style="grid-column:1/-1">No hay tropas para este filtro.</p>');
   visible.forEach(({entry})=>{const card=grid.querySelector('[data-troop-key="'+tcEsc(entry.key)+'"]');if(card){
@@ -92,7 +86,7 @@ export function renderTroopCards(characters,files){
   tcScan();
 }
 
-export function setTroopOrigin(value){tcState.origin=value==='CSN'||value==='Juego original'?value:'Todas';renderTroopCards();}
+export function setTroopOrigin(){renderTroopCards();}
 export function setTroopRole(value){tcState.role=value||'Todas';renderTroopCards();}
 
 if(typeof window!=='undefined'&&!window.__csnTroopCards)window.__csnTroopCards={render:renderTroopCards,setOrigin:setTroopOrigin,setRole:setTroopRole,getRoster:()=>tcRoster,getWeaponFiles:()=>tcWeaponFiles};

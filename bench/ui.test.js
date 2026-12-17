@@ -18,11 +18,11 @@ function loadUiData() {
 
 test('el indicador de pasos tiene progreso real', async () => {
   const { STEP_META } = await loadUiData();
-  assert.match(html, /id="stepHint"[^>]*data-step="nation"/);
+  assert.match(html, /id="stepHint"[^>]*data-step="world"/);
   for (const id of ['stepCount', 'stepLabel', 'stepDetail']) assert.match(html, new RegExp('id="' + id + '"'));
-  assert.match(html, /class="step-dots"[^>]*><i><\/i><i><\/i><i><\/i><i><\/i>/);
-  assert.deepEqual(Object.keys(STEP_META), ['nation', 'mode', 'squad', 'battle']);
-  ['nation', 'mode', 'squad', 'battle'].forEach((step, i) => {
+  assert.match(html, /class="step-dots"[^>]*><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i>/);
+  assert.deepEqual(Object.keys(STEP_META), ['world', 'nation', 'mode', 'squad', 'battle']);
+  ['world', 'nation', 'mode', 'squad', 'battle'].forEach((step, i) => {
     assert.equal(STEP_META[step].n, i + 1);
     assert.ok(STEP_META[step].label.length > 2);
   });
@@ -43,8 +43,8 @@ test('los cuatro pasos están cableados al flujo real', () => {
 
 test('hay notas guía y el tutorial aparece en batalla', () => {
   for (const id of ['nationGuide', 'modeGuide']) assert.match(html, new RegExp('id="' + id + '"'));
-  assert.match(html, /Paso 3 de 4\.<\/b> Revisa mapa/);
-  assert.match(html, /Paso 4: toca un botón para saber qué hace en partida/);
+  assert.match(html, /Paso 4 de 5\.<\/b> Revisa mapa/);
+  assert.match(html, /Paso 5: toca un botón para saber qué hace en partida/);
   assert.match(html, /if\(!lsGet\('radsoldiers_tut'\)\)setTimeout\(tutShow,900\)/);
   assert.doesNotMatch(html, /if\(!lsGet\('radsoldiers_tut'\)\)setTimeout\(tutShow,1200\)/);
   const menu = html.split('id="menuArea"')[1].split('id="mnuQuick"')[0];

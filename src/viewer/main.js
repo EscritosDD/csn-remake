@@ -2,6 +2,9 @@ import { ensureCardStage, activeCard, resizeStage, renderStage, snapshotStage, c
 import { loadGlbActor, updateGlbActor, playOnce, disposeGlbActor } from '../render3d/actor-glb.js';
 import { setGlbLabActor } from '../ui/glb-lab.js';
 import { renderTroopCards } from './troop-cards.js';
+import { getWorldMode, WORLD_ORIGINAL } from '../data/worlds.js';
+import { weaponPoseOffsetFor } from '../data/weapon-pose-offsets.js';
+import { CSN_WEAPONS } from '../data/weapons-csn.js';
 import { openInspector } from './inspector.js';
 import { originalWeaponProfile, WEAPONS_ORIGINAL, weaponFileForRef, positionGunFlash } from '../render3d/assets-weapons.js';
 import { DEPLOYABLES } from '../data/deployables.js';
@@ -36,7 +39,20 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
     if(!entry||!entry.name){box.innerHTML='';return;}; const list=CHARACTER_ABILITIES[entry.name]; if(list===undefined){box.innerHTML='';return;}; if(!list.length){
       box.innerHTML='<p class="sub" style="margin:0"><b>Habilidades:</b> el Capitán tenía una selección aparte de habilidades de comandante; las concretas no están en el material legible del original.</p>';
       return; }; box.innerHTML='<p class="sub" style="margin:0 0 6px"><b>Habilidades del original:</b></p>'+list.map(abilityCardHTML).join('');
-    box.querySelectorAll('[data-viewer-prop]').forEach(button=>{ button.onclick=()=>{if(window.openDeployable3D)window.openDeployable3D(button.dataset.viewerProp);}; }); };   const idleForWeapon=w=>{const file=weaponFileForRef(w)||w;const profile=file&&originalWeaponProfile(file);return profile?profile.idleClip:'idle2h';}; const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms)); function setStatus(message,visible){
+    box.querySelectorAll('[data-viewer-prop]').forEach(button=>{ button.onclick=()=>{if(window.openDeployable3D)window.openDeployable3D(button.dataset.viewerProp);}; }); };   const idleForWeapon=w=>{const file=weaponFileForRef(w)||w;const profile=file&&originalWeaponProfile(file);return profile?profile.idleClip:'idle2h';}; const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  const worldCharacters=()=>viewerCharacters.filter(entry=>getWorldMode()===WORLD_ORIGINAL?!entry.mesh:!!entry.mesh);
+  function fitViewerGun(model){ const ud=model&&model.userData; if(!ud||!ud.gun)return;
+    const prev=ud._viewerPoseOff;
+    if(prev){ ud.gun.position.x-=prev.pos[0];ud.gun.position.y-=prev.pos[1];ud.gun.position.z-=prev.pos[2];
+      if(prev.rotZ)ud.gun.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-prev.rotZ));
+      ud._viewerPoseOff=null; }
+    fitGunToHand3(ud.gripUnit,model,false);
+    const entry=viewerCharacters.find(item=>item.key===viewer.name);
+    const off=weaponPoseOffsetFor({charName:entry&&entry.name},ud._clipKey||viewer.idleClipKey||'');
+    if(off){ ud.gun.position.x+=off.pos[0];ud.gun.position.y+=off.pos[1];ud.gun.position.z+=off.pos[2];
+      if(off.rotZ)ud.gun.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),off.rotZ));
+      ud._viewerPoseOff=off; } }
+  function setStatus(message,visible){
 
     status.textContent=message; status.style.display=visible?'grid':'none'; };   function ensureRenderer(){ if(viewer.renderer)return true; setStatus('No se pudo iniciar el visor WebGL.',true); return false; };   function updateCamera(){
     const zoom=+(zoomControl&&zoomControl.value||stageZoom()||1); viewer.camera.position.set(0,viewer.baseDistance*0.22,viewer.baseDistance/zoom); viewer.camera.lookAt(0,0,0); }; function resize(){
@@ -60,7 +76,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
       if(viewer.idleActor&&viewer.idleActor.userData&&viewer.idleActor.userData._firePulse>0)viewer.idleActor.userData._firePulse=Math.max(0,viewer.idleActor.userData._firePulse-dt*5.5);
       if(viewer.idleActor&&clip&&!viewer.glbActor){ if(!poseViewerClip(viewer.idleActor,clip,ct,clipKey,signature,now,dt*1000))poseSpriteClip(null,viewer.idleActor,clip,ct,clipKey); }
       if(viewer.testFire&&viewer.idleActor&&!viewer.glbActor)dispatchViewerFire(viewer.idleActor,clip,clipKey,ct,viewer.weapon);
-      if(viewer.gripActor&&viewer.gripActor.userData.gun)fitGunToHand3(viewer.gripActor.userData.gripUnit,viewer.gripActor,false);
+      if(viewer.gripActor&&viewer.gripActor.userData.gun)fitViewerGun(viewer.gripActor);
       const testGun=viewer.gripActor&&viewer.gripActor.userData.gun,testFlash=testGun&&testGun.userData.flash;
       if(testFlash&&testGun.userData._testFlash>0){const k=testGun.userData._testFlash=Math.max(0,testGun.userData._testFlash-dt*16),sharp=k<0.45?k/0.45:1;
         testFlash.traverse(o=>{if(o.isMesh&&o.material)o.material.opacity=sharp;else if(o.isPointLight)o.intensity=k*1.4;});testFlash.scale.setScalar(0.65+0.35*k);}
@@ -92,7 +108,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
     viewer.gripActor=viewer.kind==='roles'&&model.userData.grip?model:null; if(viewer.meshyFill)viewer.meshyFill.intensity=viewer.kind==='roles'&&model.userData.meshy?1.8:0;
     if(viewer.meshyRim)viewer.meshyRim.intensity=viewer.kind==='roles'&&model.userData.meshy?2.2:0; viewer.idleClipKey=model.userData.idleClipKey||(viewer.weapon?idleForWeapon(viewer.weapon):'idle2h');
     if(viewer.gripActor&&viewer.gripActor.userData.gun)
-      fitGunToHand3(viewer.gripActor.userData.gripUnit,viewer.gripActor,false);
+      fitViewerGun(viewer.gripActor);
     viewer.spin.rotation.set(viewer.kind==='weapons'?0.25:0,-0.55,0); const platformRadius=Math.max(0.35,Math.max(size.x,size.z)*0.72);
     viewer.platform.scale.set(platformRadius,platformRadius,1); viewer.platform.position.y=bounds.min.y-center.y-0.02; resize();
     viewer.baseDistance=Math.min(6,fitViewerDistance(size,viewer.camera.fov,viewer.camera.aspect)); setStageBaseDistance(viewer.baseDistance); updateCamera(); renderStage(); refreshTexturePreview();
@@ -100,8 +116,10 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
     const list=document.getElementById('viewerList'); const controls=document.getElementById('viewerCharacterControls'); const characterSelect=document.getElementById('viewerCharacterSelect');
     if(controls)controls.style.display=viewer.kind==='roles'?'grid':'none'; if(list)list.style.display=viewer.kind==='roles'?'none':'flex';
     if(viewer.kind==='roles'){
-      if(characterSelect){characterSelect.replaceChildren(); viewerCharacters.forEach(entry=>{const option=document.createElement('option');option.value=entry.key;option.textContent=entry.label;characterSelect.appendChild(option);});characterSelect.value=viewer.name;}
-      const entry=viewerCharacters.find(item=>item.key===viewer.name)||viewerCharacters[0]; const skin=entry.skins[Math.min(viewer.skinIndex,entry.skins.length-1)];
+      const entries=worldCharacters();
+      if(!entries.some(item=>item.key===viewer.name))viewer.name=entries[0]&&entries[0].key;
+      if(characterSelect){characterSelect.replaceChildren(); entries.forEach(entry=>{const option=document.createElement('option');option.value=entry.key;option.textContent=entry.label;characterSelect.appendChild(option);});characterSelect.value=viewer.name;}
+      const entry=entries.find(item=>item.key===viewer.name)||entries[0]; const skin=entry.skins[Math.min(viewer.skinIndex,entry.skins.length-1)];
       const skinName=document.getElementById('viewerSkinName');if(skinName)skinName.textContent=skin.label;
       const prev=document.getElementById('viewerSkinPrev'),next=document.getElementById('viewerSkinNext');if(prev)prev.disabled=entry.skins.length<2;if(next)next.disabled=entry.skins.length<2;
       const weaponSelect=document.getElementById('viewerWeaponSelect'); const weaponLabel=document.getElementById('viewerWeaponLabel');
@@ -110,6 +128,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
       if(viewer.weapon&&!viewerWeaponFiles.includes(viewer.weapon))viewer.weapon=weaponFileForRef(viewer.weapon)||viewer.weapon;
       if(!viewer.weaponTouched||viewer.weaponChar!==entry.key)viewer.weapon='';
       if(!viewer.weapon&&entry.weapon&&viewer.weaponChar!==entry.key)viewer.weapon=entry.weapon;
+      if(getWorldMode()===WORLD_ORIGINAL&&CSN_WEAPONS[viewer.weapon])viewer.weapon='';
       if(sculpted||noGrip||!validWeapon(viewer.weapon))viewer.weapon=''; viewer.weaponChar=entry.key;
       if(weaponSelect){weaponSelect.replaceChildren();const noneOption=document.createElement('option');noneOption.value='';noneOption.textContent=sculpted?'Sin acople (arma ya esculpida)':'Sin arma';weaponSelect.appendChild(noneOption);
         viewerWeaponFiles.forEach(weapon=>{const option=document.createElement('option');option.value=weapon;option.textContent=(WEAPONS_ORIGINAL[weapon]||{}).name||weapon;weaponSelect.appendChild(option);});
@@ -240,7 +259,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
     if(model&&model.userData){model.userData.idleClipKey=idleKey;if(viewer.idleClipKey!==idleKey){viewer.idleClipKey=idleKey;if(model.userData._viewerClip)model.userData._viewerBlend={clip:model.userData._viewerClip,ct:model.userData._viewerCt||0,t0:performance.now()};}if(!wanted)viewer.testFire=null;}
     if(current===wanted)return;
     if(model.userData&&model.userData.viewerGun){ model.remove(model.userData.viewerGun); if(model.userData.gun===model.userData.viewerGun)model.userData.gun=null;
-      model.userData.viewerGun=null; model.userData.viewerGunWeapon=''; }; if(!wanted)return; const meshFile=weaponFileForRef(wanted); if(!meshFile)return;
+      model.userData.viewerGun=null; model.userData.viewerGunWeapon=''; model.userData._viewerPoseOff=null; }; if(!wanted)return; const meshFile=weaponFileForRef(wanted); if(!meshFile)return;
     if(!GUN_MESH_CACHE[meshFile])makeRealGun3(meshFile); if(!GUN_MESH_CACHE[meshFile]){ const started=Date.now(); while(GUN_MESH_CACHE[meshFile]===null&&Date.now()-started<10000){
         if(token!==viewer.selection)return; await wait(100); }; if(!GUN_MESH_CACHE[meshFile])throw new Error('No se pudo cargar la malla de esta arma.'); }
     const sourceGun=GUN_MESH_CACHE[meshFile]; if(sourceGun.userData&&sourceGun.userData.texReady)await sourceGun.userData.texReady; if(token!==viewer.selection)return;
@@ -251,7 +270,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
       const marker=new THREE.Mesh(new THREE.SphereGeometry(0.045,12,8),new THREE.MeshBasicMaterial({color:0xff3300,depthTest:false})); marker.userData.isViewerGun=true;
       gunGroup.add(marker); console.info('[debugWeapons]',meshFile,gunMeta&&gunMeta.attachmentJoint,holder.userData.calibration); }; model.add(gunGroup);
     model.userData.viewerGun=gunGroup; model.userData.viewerGunWeapon=wanted; if(model.userData.grip){ model.userData.gun=gunGroup;
-      model.userData.gripUnit={role:entry.role,weapon:wanted}; fitGunToHand3(model.userData.gripUnit,model,false); } };   async function selectModel(kind,name){
+      model.userData.gripUnit={role:entry.role,weapon:wanted}; fitViewerGun(model); } };   async function selectModel(kind,name){
     viewer.kind=kind;viewer.name=name;viewer.testFire=null;if(kind!=='roles')viewer.weapon='';viewer.idleClipKey=viewer.weapon?idleForWeapon(viewer.weapon):'idle2h'; const token=++viewer.selection; refreshList(); let selection;
     try{selection=showModelInfo(kind,name);}catch(error){setStatus(error.message,true);return;}
     if(!ensureRenderer())return; setStatus('Cargando modelo y textura…',true);
@@ -399,7 +418,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
   setCardStageCallbacks({onActivate:activateSpec,onInspect:(box,spec)=>openInspector(spec),onZoom:value=>{if(zoomControl)zoomControl.value=String(value);}});
   function activate(){
     refreshList();resize();const kindButton=document.querySelector('#viewerKinds button.on');viewer.kind=kindButton?kindButton.dataset.kind:'roles';
-    const names=viewer.kind==='roles'?viewerCharacters.map(entry=>entry.key):viewer.kind==='props'?viewerPropFiles.map(entry=>entry.key):viewerWeaponFiles;
+    const names=viewer.kind==='roles'?worldCharacters().map(entry=>entry.key):viewer.kind==='props'?viewerPropFiles.map(entry=>entry.key):viewerWeaponFiles;
     if(!names.includes(viewer.name)||viewer.cardMode)viewer.name=names[0];
     selectModel(viewer.kind,viewer.name);
     if(!viewer.frameRequested){viewer.frameRequested=true;requestAnimationFrame(frame);}
@@ -420,7 +439,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
   const skinPrev=document.getElementById('viewerSkinPrev'),skinNext=document.getElementById('viewerSkinNext');if(skinPrev)skinPrev.onclick=()=>stepSkin(-1);if(skinNext)skinNext.onclick=()=>stepSkin(1);
   document.querySelectorAll('#viewerKinds button').forEach(button=>{button.onclick=()=>{
     document.querySelectorAll('#viewerKinds button').forEach(item=>item.classList.toggle('on',item===button));viewer.kind=button.dataset.kind;viewer.skinIndex=0;
-    const names=viewer.kind==='roles'?viewerCharacters.map(entry=>entry.key):viewer.kind==='props'?viewerPropFiles.map(entry=>entry.key):viewerWeaponFiles;
+    const names=viewer.kind==='roles'?worldCharacters().map(entry=>entry.key):viewer.kind==='props'?viewerPropFiles.map(entry=>entry.key):viewerWeaponFiles;
     selectModel(viewer.kind,names[0]);};});
   if(zoomControl)zoomControl.oninput=()=>{setStageZoom(+zoomControl.value,false);updateCamera();};
   stage.addEventListener('wheel',event=>{event.preventDefault();setStageZoom(stageZoom()+(event.deltaY<0?0.1:-0.1));},{passive:false});

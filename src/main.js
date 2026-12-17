@@ -334,11 +334,10 @@ window.quickSmoke=function(){ quickSmoke({myNation,setup,get G(){return G;}}); }
 window.quickFlash=function(){ quickFlash({myNation,setup,get G(){return G;}}); };
 wireUI({get G(){return G;},TUT_TEXTS,tutShow,tutHide});
 /* ================= INIT ================= */
-buildNationGrid();buildArsenal();
+loadWorldMode();buildNationGrid();buildArsenal();
 wireCampaignUI({getMission:()=>activeOriginalMission()||TUTORIAL_MISSION,getProgress:loadCampaign,saveCampaign,renderCampaignPanel,showCampaignView,hideCampaignView,showModal,closeModal,deployMission:deployCampaignMission,audio:auVoice,toast,startTutorial,skipTutorial,replayTutorial:startTutorial,tutorialAdvance});
 loadSkirmishTop('skirmish03');loadSkirmishTop('skirmish04');
 (function(){
-  loadWorldMode();
   setCHAR_PREFS(loadChars());
   const params=new URLSearchParams(window.location.search||'');
   const auto=params.get('autostart');
@@ -364,3 +363,5 @@ $('#guerraCountdown').textContent=fmtCountdown(msToNextSaturday());
 document.querySelectorAll('[data-enter-world]').forEach(button=>{
   button.onclick=()=>enterWorld(button.dataset.enterWorld);
 });
+const worldSwitchBtn=$('#worldSwitchBtn');
+if(worldSwitchBtn)worldSwitchBtn.onclick=()=>showScreen('scr-world');

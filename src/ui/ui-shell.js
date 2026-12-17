@@ -55,7 +55,7 @@ export const CHAR_PORTRAIT={
 };
 
 export function portraitKey(role,char,skin,nation){
-  const id=(char&&(char.key||char.charName||char.charName||char.name))||'';
+  const id=(char&&(char.key||char.charKey||char.charName||char.name))||'';
   const tex=(char&&(char.charTexture||char.texture))||'',mesh=(char&&(char.charMesh||char.mesh))||'';
   return role+'|'+skin+'|'+(skin==='nacion'&&nation?nation.id:'std')+'|'+id+'|'+tex+'|'+mesh;
 }
@@ -111,8 +111,8 @@ export function setStep(step,detail){
   const label=step&&!STEP_META[step]?step:meta.label;
   const text=detail||meta.hint;
   const chip=$('#stepHint'),count=$('#stepCount'),lbl=$('#stepLabel'),desc=$('#stepDetail');
-  if(chip){chip.dataset.step=flowStep;chip.setAttribute('aria-label','Paso '+meta.n+' de 4: '+label+'. '+text);}
-  if(count)count.textContent=meta.n+'/4';
+  if(chip){chip.dataset.step=flowStep;chip.setAttribute('aria-label','Paso '+meta.n+' de '+Object.keys(STEP_META).length+': '+label+'. '+text);}
+  if(count)count.textContent=meta.n+'/'+Object.keys(STEP_META).length;
   if(lbl)lbl.textContent=label;
   if(desc)desc.textContent=text;
   document.body.dataset.step=flowStep;
@@ -203,19 +203,33 @@ export function saveWorldMode(mode){
 }
 export function enterWorld(mode){
   saveWorldMode(mode);
+  const savedNation=mode===WORLD_ORIGINAL?null:lsGet(LS_NATION);
+  const foundNation=savedNation?nationById(savedNation):null;
+  myNation=foundNation;
   setCHAR_PREFS(loadChars());
+  const setupArea=$('#setupArea'),menuArea=$('#menuArea'),gameArea=$('#gameArea');
+  if(setupArea)setupArea.style.display='none';
+  if(gameArea)gameArea.style.display='none';
+  if(menuArea)menuArea.style.display='block';
+  hideCampaignView();
   if(typeof buildArsenal==='function')buildArsenal();
-  if(typeof syncMapSeg==='function')syncMapSeg();
+  if(typeof renderBarracks==='function')renderBarracks();
+  if(typeof window!=='undefined'&&window.__csnTroopCards&&window.__csnTroopCards.render)window.__csnTroopCards.render();
+  syncMapSeg();
+  syncSkinSegs();
   if(mode===WORLD_ORIGINAL){
-    myNation=null;
     renderNationChip();
     $('#mainTabs').style.display='flex';
     showScreen('scr-play');
+    renderCampaignPanel();
+    if(typeof buildSpriteStrip==='function')buildSpriteStrip();
+    refreshGuerra();
     toast('Juego original: Operación Londres, tropas RAD y mapas originales.');
     return;
   }
-  const saved=lsGet(LS_NATION);const found=saved?nationById(saved):null;
-  if(found){myNation=found;enterApp();return;}
+  if(foundNation){enterApp();return;}
+  renderNationChip();
+  $('#mainTabs').style.display='none';
   showScreen('scr-nation');
 }
 
@@ -277,6 +291,8 @@ export function syncPlayingViewport(){
 }
 
 export function showScreen(id){
+  const worldSwitchBtn=document.getElementById('worldSwitchBtn');
+  if(worldSwitchBtn)worldSwitchBtn.style.display=id==='scr-world'?'none':'';
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
   $('#'+id).classList.add('on');
   document.body.dataset.state=screenStateFor(id);
@@ -367,6 +383,7 @@ export function refreshSetupPreview(){
 
 
 export function openSetup(mode,missionIdx){
+  if(mode==='guerra'&&!myNation){toast('Elige primero tu nación para jugar la Guerra de Naciones.');return;}
   if(mode==='guerra'&&!isWeekend()){toast('Guerra de Naciones solo se juega sábado y domingo.');return;}
   setup.mode=mode;
   setup.campaignId=null;
@@ -418,11 +435,9 @@ export function openSetup(mode,missionIdx){
 export function syncMapSeg(){
   const original=getWorldMode()===WORLD_ORIGINAL;
   document.querySelectorAll('#mapSeg button').forEach(x=>{
-    const nationMap=x.dataset.map==='sam3d01';
-    x.style.display=(original&&!nationMap)||( !original&&nationMap)?'' :'none';
+    x.style.display=(original&&x.dataset.map==='sam3d01')?'none':'';
   });
   if(original&&setup.map==='sam3d01')setup.map='almacen';
-  if(!original&&setup.map!=='sam3d01')setup.map='sam3d01';
   document.querySelectorAll('#mapSeg button').forEach(x=>x.classList.toggle('on',x.dataset.map===setup.map));
 }
 
@@ -431,6 +446,10 @@ export function wireSkinSeg(segId,key){
 }
 
 export function syncSkinSegs(){
+  if(getWorldMode()===WORLD_ORIGINAL){
+    if(setup.skinA==='nacion')setup.skinA='estandar';
+    if(setup.skinB==='nacion')setup.skinB='estandar';
+  }
   document.querySelectorAll('#skinSegA button').forEach(x=>{x.classList.toggle('on',x.dataset.skin===setup.skinA);x.disabled=(setup.mode==='guerra');});
   document.querySelectorAll('#skinSegB button').forEach(x=>x.classList.toggle('on',x.dataset.skin===setup.skinB));
   $('#skinBWrap').style.display=setup.opp==='local'?'block':'none';

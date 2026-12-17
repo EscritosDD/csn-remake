@@ -6,6 +6,7 @@ import { DEPLOYABLES } from '../data/deployables.js';
 import { scanCardBoxes } from '../viewer/card-stage.js';
 import { $, rolePortraitURL } from './ui-shell.js';
 import { getWorldMode, WORLD_ORIGINAL } from '../data/worlds.js';
+import { CSN_WEAPONS } from '../data/weapons-csn.js';
 
 export const CATS=['Todas','Fusiles de asalto','Subfusiles','Ametralladoras','Francotirador','Escopetas','Lanzacohetes','Lanzagranadas','Pistolas','Cuerpo a cuerpo','Consumible'];
 export const ORIGINS=['Todas','Juego original','CSN'];
@@ -70,15 +71,12 @@ function arBindCards(grid){
   });
 }
 
-function arBuildFilters(originalCount,csnCount,cats){
+function arBuildFilters(cats){
   const f=$('#arsFilters');if(!f)return;
-  const origin=document.createElement('div');origin.className='seg origin-seg';
-  origin.innerHTML=ORIGINS.map(item=>'<button type="button" data-origin-value="'+arEsc(item)+'"'+(item===arsOrigin?' class="on"':'')+'>'+arEsc(item)+(item==='Juego original'?' ('+originalCount+')':item==='CSN'?' ('+csnCount+')':' ('+(originalCount+csnCount)+')')+'</button>').join('');
-  origin.querySelectorAll('button').forEach(button=>{button.onclick=()=>{arsOrigin=button.dataset.originValue;buildArsenal();};});
   const row=document.createElement('div');row.className='weapon-filter-row';
   row.innerHTML=cats.map(([cat,count])=>'<button type="button" data-filter-value="'+arEsc(cat)+'"'+(cat===arsFilter?' class="on"':'')+'>'+arEsc(cat)+' ('+count+')</button>').join('');
   row.querySelectorAll('button').forEach(button=>{button.onclick=()=>{arsFilter=button.dataset.filterValue;buildArsenal();};});
-  f.replaceChildren(origin,row);
+  f.replaceChildren(row);
 }
 
 export function buildDeployables(){
@@ -88,7 +86,7 @@ export function buildDeployables(){
 }
 
 function arSetSection(section){
-  arsSection=section==='deployables'?'deployables':section==='abilities'?'abilities':'weapons';
+  arsSection=getWorldMode()!==WORLD_ORIGINAL?'weapons':(section==='deployables'?'deployables':section==='abilities'?'abilities':'weapons');
   const sectionSeg=$('#arsSectionSeg');if(sectionSeg)sectionSeg.querySelectorAll('button').forEach(button=>button.classList.toggle('on',button.dataset.arssec===arsSection));
   const weapons=$('#arsenalGrid'),deployables=$('#deployablePanel'),filters=$('#arsFilters'),abilityPanel=$('#abilityPanel');
   if(weapons)weapons.style.display=arsSection==='weapons'?'':'none';
@@ -98,7 +96,7 @@ function arSetSection(section){
 }
 
 export function buildArsenal(){
-  arsOrigin=getWorldMode()===WORLD_ORIGINAL?'Juego original':'CSN';
+  const origin=getWorldMode()===WORLD_ORIGINAL?'Juego original':'CSN';
   const sectionSeg=$('#arsSectionSeg');
   if(sectionSeg&&!sectionSeg._bound){
     sectionSeg._bound=true;
@@ -106,15 +104,17 @@ export function buildArsenal(){
   }
   const originalFiles=Object.keys(WEAPONS_ORIGINAL);
   const csnEntries=Object.entries(WEAPONS);
-  const catCounts=CATS.map(cat=>[cat,originalFiles.filter(file=>arCategoryHit((WEAPONS_ORIGINAL[file]||{}).cat||'Otros',cat)).length+csnEntries.filter(([,w])=>arCategoryHit(w.cat,cat)).length]);
-  arBuildFilters(originalFiles.length,csnEntries.length,catCounts);
+  const catCounts=CATS.map(cat=>[cat,origin==='Juego original'
+    ?originalFiles.filter(file=>arCategoryHit((WEAPONS_ORIGINAL[file]||{}).cat||'Otros',cat)).length
+    :csnEntries.filter(([,w])=>arCategoryHit(w.cat,cat)).length]);
+  arBuildFilters(catCounts);
   const grid=$('#arsenalGrid');if(grid){
     const originals=originalFiles.filter(file=>{
       const cat=(WEAPONS_ORIGINAL[file]||{}).cat||'Otros';
-      return (arsOrigin==='Todas'||arsOrigin==='Juego original')&&arCategoryHit(cat,arsFilter);
+      return origin==='Juego original'&&arCategoryHit(cat,arsFilter);
     });
-    const csn=csnEntries.filter(([name,w])=>(arsOrigin==='Todas'||arsOrigin==='CSN')&&arCategoryHit(w.cat,arsFilter));
-    grid.innerHTML='<div class="catalog-head" style="grid-column:1/-1"><h2>Armas</h2><span class="catalog-count">'+originalFiles.length+' originales · '+csnEntries.length+' CSN</span>'+
+    const csn=csnEntries.filter(([name,w])=>origin==='CSN'&&arCategoryHit(w.cat,arsFilter));
+    grid.innerHTML='<div class="catalog-head" style="grid-column:1/-1"><h2>Armas</h2><span class="catalog-count">'+(origin==='Juego original'?originalFiles.length+' originales':csnEntries.length+' CSN')+'</span>'+
       '<button type="button" class="btn ghost glb-lab-open" data-glb-lab-open>📥 Probar arma .glb</button></div>'+
       originals.map(arOriginalCardHTML).join('')+csn.map(([name,w])=>arCsnCardHTML(name,w)).join('');
     arBindCards(grid);
@@ -123,7 +123,7 @@ export function buildArsenal(){
   const rt=$('#rolesTable');
   if(rt)rt.innerHTML=ROLE_NAMES.map(role=>{
     const body=BODIES[ROLES[role].body];
-    return '<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap;align-items:center"><span class="role-dot" style="background:'+ROLES[role].color+';margin-top:5px"></span>'+(rolePortraitURL(role)?'<img class="role-thumb" src="'+rolePortraitURL(role)+'" alt="Retrato del '+role+'"/>':'')+'<b style="min-width:120px">'+role+'</b><span class="mono" style="font-size:13.5px">'+body.name+' · '+roleLook(role).silueta+' · '+body.hp+' PV · '+body.energy+' ⚡ · mover '+body.moveCost+' ⚡/casilla</span><span style="flex:1;min-width:220px" class="sub">'+ROLES[role].desc+' Armas: '+ROLES[role].weapons.join(', ')+'.</span></div>';
+    return '<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap;align-items:center"><span class="role-dot" style="background:'+ROLES[role].color+';margin-top:5px"></span>'+(rolePortraitURL(role)?'<img class="role-thumb" src="'+rolePortraitURL(role)+'" alt="Retrato del '+role+'"/>':'')+'<b style="min-width:120px">'+role+'</b><span class="mono" style="font-size:13.5px">'+body.name+' · '+roleLook(role).silueta+' · '+body.hp+' PV · '+body.energy+' ⚡ · mover '+body.moveCost+' ⚡/casilla</span><span style="flex:1;min-width:220px" class="sub">'+ROLES[role].desc+' Armas: '+ROLES[role].weapons.filter(name=>origin!=='Juego original'||!CSN_WEAPONS[name]).join(', ')+'.</span></div>';
   }).join('');
 }
 
