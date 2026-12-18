@@ -71,7 +71,23 @@ export const ARMAS_PROPIAS_ART={
   "estandar"
  ],
  "csn_cg84_launcher": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_contender_sniper_alt": [
   "estandar",
@@ -276,7 +292,23 @@ export const ARMAS_PROPIAS_ART={
   "estandar"
  ],
  "csn_m249_saw": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_m320snub_artillery_alt": [
   "estandar"
@@ -546,7 +578,23 @@ export const ARMAS_PROPIAS_ART={
   "suprema"
  ],
  "csn_vulcan_minigun": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_wrench_engineer_alt": [
   "estandar"
