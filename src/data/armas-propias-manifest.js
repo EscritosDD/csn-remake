@@ -142,7 +142,13 @@ export const ARMAS_PROPIAS_ART={
   "estandar"
  ],
  "csn_m200_intervention": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "suprema"
  ],
  "csn_m240l_artillery": [
   "estandar"
