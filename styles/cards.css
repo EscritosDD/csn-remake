@@ -91,3 +91,37 @@ body.inspector-open{overflow:hidden}
 .glb-lab-field select,.glb-lab-field input{min-height:44px;width:100%;padding:8px;border:1px solid var(--line-strong);border-radius:9px;background:var(--bg-elev);color:var(--ink);font-size:13px;text-transform:none;letter-spacing:0}
 .glb-lab-actions{display:flex;gap:6px;flex-wrap:wrap}
 .glb-lab-actions .btn{min-height:44px;min-width:0;padding:6px 10px;font-size:12px;text-transform:capitalize}
+.arsenal-grid:has(.own-weapon-card){grid-template-columns:repeat(auto-fill,minmax(292px,1fr));gap:16px}
+.own-weapons-head{align-items:flex-end;padding:14px 16px;border:1px solid var(--line-accent);border-radius:14px;background:linear-gradient(120deg,color-mix(in srgb,var(--ink-vino) 34%,var(--surface)),var(--surface) 52%,color-mix(in srgb,var(--ink-oliva) 26%,var(--surface)))}
+.own-weapons-head h2{font-size:28px;line-height:1;color:var(--ink)}
+.own-weapons-head p{margin:4px 0 0;color:var(--ink-caqui);font-size:13px;font-weight:600}
+.own-weapons-head .catalog-count{padding:7px 11px;border:1px solid var(--line-accent);border-radius:999px;background:rgba(20,22,15,.55);color:var(--ink-gold);font-family:'JetBrains Mono',monospace}
+.own-weapon-card{--metal:#b0793f;cursor:default;background:linear-gradient(165deg,color-mix(in srgb,var(--metal) 13%,var(--surface)),var(--surface) 42%,var(--bg-elev));border-color:color-mix(in srgb,var(--metal) 62%,var(--line))}
+.own-weapon-card::before{background:linear-gradient(90deg,var(--ink-vino),var(--metal),var(--ink-oliva))}
+.own-weapon-card.metal-plata{--metal:#c7ccd1}
+.own-weapon-card.metal-oro{--metal:var(--ink-gold)}
+.own-weapon-card.metal-soberano{--metal:#e8c766;border-color:var(--ink-gold);box-shadow:0 6px 0 rgba(0,0,0,.42),0 0 0 1px rgba(201,162,39,.45),0 18px 38px rgba(122,34,48,.28)}
+.own-weapon-role{background:linear-gradient(90deg,var(--ink-vino),var(--ink-vino-bright));color:#fff}
+.own-weapon-art{position:relative;margin:0;aspect-ratio:4/3;overflow:hidden;border-top:1px solid color-mix(in srgb,var(--metal) 55%,transparent);border-bottom:1px solid color-mix(in srgb,var(--metal) 55%,transparent);background:radial-gradient(circle at 50% 42%,#fffdf6 0,#f2ead8 58%,#d9cdb2 100%)}
+.own-weapon-art::after{content:'';position:absolute;inset:8px;border:1px solid rgba(122,34,48,.16);border-radius:8px;pointer-events:none}
+.own-weapon-art img{display:block;width:100%;height:100%;object-fit:contain;padding:8px;filter:drop-shadow(0 10px 10px rgba(43,35,20,.18))}
+.own-weapon-art figcaption{position:absolute;left:10px;right:10px;bottom:10px;z-index:2;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.own-weapon-art figcaption span,.own-weapon-art figcaption b{padding:5px 8px;border-radius:999px;background:rgba(20,22,15,.82);font-size:11px;line-height:1.2}
+.own-weapon-art figcaption span{color:var(--ink-caqui);font-weight:700}
+.own-weapon-art figcaption b{color:var(--metal);font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.own-weapon-title{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.own-weapon-title h3{font-size:21px}
+.own-weapon-stars{color:var(--metal);font-size:15px;letter-spacing:1px;white-space:nowrap;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.own-weapon-desc{min-height:40px;margin:0;color:var(--muted);font-size:13px;line-height:1.4}
+.own-weapon-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.own-weapon-stats div{border:1px solid var(--line);background:color-mix(in srgb,var(--bg-elev) 82%,var(--ink-vino))}
+.own-weapon-stats b{font-family:'JetBrains Mono',monospace}
+.own-weapon-progress{display:grid;gap:8px;margin-top:auto;padding-top:10px;border-top:1px dashed color-mix(in srgb,var(--metal) 48%,transparent)}
+.own-weapon-progress-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:12.5px}
+.own-weapon-progress-head b{color:var(--metal)}
+.own-weapon-progress-head span{color:var(--muted);text-align:right}
+.own-weapon-bar{height:8px;overflow:hidden;border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.34)}
+.own-weapon-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--ink-vino-bright),var(--metal),var(--ink-gold))}
+.own-weapon-upgrade{width:100%}
+.own-weapon-missing{display:block;color:var(--ink-caqui);font-size:12px;font-weight:700;text-align:center}
+@media(max-width:700px){.arsenal-grid:has(.own-weapon-card){grid-template-columns:1fr}.own-weapon-desc{min-height:0}.own-weapons-head{align-items:flex-start}}

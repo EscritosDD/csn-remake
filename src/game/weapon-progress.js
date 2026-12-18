@@ -1,4 +1,5 @@
 import { CSN_WEAPONS } from '../data/weapons-csn.js';
+import { ARMAS_PROPIAS, ARMAS_PROPIAS_BY_ID } from '../data/armas-propias.js';
 import { lsGet, lsSet } from '../core/storage.js';
 
 export const WEAPON_PROGRESS_KEY='csn_weapon_progress_v1';
@@ -8,8 +9,19 @@ export const STAR_DMG_STEP=0.01;
 export const WEAPON_METALS=['bronce','plata','oro'];
 export const WEAPON_METAL_LABELS={bronce:'Bronce',plata:'Plata',oro:'Oro',soberano:'Soberano'};
 
+const WEAPON_PROGRESS_KEYS=new Set([
+  ...Object.keys(CSN_WEAPONS),
+  ...ARMAS_PROPIAS.map(weapon=>weapon.progressKey)
+]);
+
+export function weaponProgressKey(name){
+  if(typeof name!=='string')return null;
+  if(ARMAS_PROPIAS_BY_ID[name])return ARMAS_PROPIAS_BY_ID[name].progressKey;
+  return WEAPON_PROGRESS_KEYS.has(name)?name:null;
+}
+
 export function isCsnWeapon(name){
-  return typeof name==='string'&&Object.prototype.hasOwnProperty.call(CSN_WEAPONS,name);
+  return weaponProgressKey(name)!==null;
 }
 
 export function clampWeaponLevel(value){
@@ -89,16 +101,17 @@ export function weaponProgressSave(progress){
 }
 
 export function weaponLevelGet(name,progress){
-  if(!isCsnWeapon(name))return null;
+  const key=weaponProgressKey(name);
+  if(!key)return null;
   const data=progress?weaponProgressParse(progress):weaponProgressLoad();
-  return clampWeaponLevel(data[name]==null?WEAPON_LEVEL_MIN:data[name]);
+  return clampWeaponLevel(data[key]==null?WEAPON_LEVEL_MIN:data[key]);
 }
 
 export function weaponProgressInfo(name,progress){
   const level=weaponLevelGet(name,progress);
   if(level===null)return null;
   return {
-    name:name,
+    name:weaponProgressKey(name),
     level:level,
     stars:weaponStarsForLevel(level),
     metal:weaponMetalForLevel(level),
@@ -112,7 +125,8 @@ export function weaponProgressInfo(name,progress){
 }
 
 export function weaponUpgrade(name,coins,progress){
-  if(!isCsnWeapon(name))return {ok:false,reason:'not-csn',name:name};
+  const key=weaponProgressKey(name);
+  if(!key)return {ok:false,reason:'not-csn',name:name};
   if(!coins||typeof coins.get!=='function'||typeof coins.set!=='function')return {ok:false,reason:'coins-unavailable',name:name};
   const data=progress?weaponProgressParse(progress):weaponProgressLoad();
   const info=weaponProgressInfo(name,data);
@@ -120,7 +134,7 @@ export function weaponUpgrade(name,coins,progress){
   const balance=Math.max(0,Math.floor(Number(coins.get()))||0);
   if(balance<info.nextCost)return {ok:false,reason:'coins',name:name,info:info,cost:info.nextCost,balance:balance};
   coins.set(balance-info.nextCost);
-  data[name]=info.level+1;
+  data[key]=info.level+1;
   const saved=weaponProgressSave(data);
-  return {ok:true,reason:'upgraded',name:name,cost:info.nextCost,balance:balance-info.nextCost,info:weaponProgressInfo(name,saved)};
+  return {ok:true,reason:'upgraded',name:key,cost:info.nextCost,balance:balance-info.nextCost,info:weaponProgressInfo(name,saved)};
 }

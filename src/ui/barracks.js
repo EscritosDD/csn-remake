@@ -1,5 +1,6 @@
 import { getWorldMode, WORLD_ORIGINAL } from '../data/worlds.js';
 import { CSN_WEAPONS } from '../data/weapons-csn.js';
+import { ARMAS_PROPIAS, armasPropiasForRole } from '../data/armas-propias.js';
 import { BODIES, ROLES } from '../data/roles.js';
 import { WEAPONS } from '../data/weapons.js';
 import { ORIG_CAST, OWN_CAST, MESHY_CAST } from '../data/cast.js';
@@ -30,9 +31,14 @@ export function renderBarracks(){
   const roles=Object.keys(ROLES);
   const original=getWorldMode()===WORLD_ORIGINAL;
   const castCount=original?ORIG_CAST.filter(c=>c.play).length:(OWN_CAST.length+MESHY_CAST.filter(c=>c.play).length);
-  const weaponEntries=Object.entries(WEAPONS).filter(([name])=>original?!CSN_WEAPONS[name]:!!CSN_WEAPONS[name]);
+  const weaponEntries=Object.entries(WEAPONS).filter(([name])=>!CSN_WEAPONS[name]);
   const catOrder=[];const byCat={};
-  weaponEntries.forEach(([name,w])=>{if(!byCat[w.cat]){byCat[w.cat]=[];catOrder.push(w.cat);}byCat[w.cat].push(name+' ('+w.dmg+'/'+w.rng+')');});
+  if(original){
+    weaponEntries.forEach(([name,w])=>{if(!byCat[w.cat]){byCat[w.cat]=[];catOrder.push(w.cat);}byCat[w.cat].push(name+' ('+w.dmg+'/'+w.rng+')');});
+  }else{
+    roles.forEach(role=>{catOrder.push(role);byCat[role]=armasPropiasForRole(role).map(weapon=>weapon.name+' ('+weapon.dmg+'/'+weapon.rng+')');});
+  }
+  const weaponCount=original?weaponEntries.length:ARMAS_PROPIAS.length;
   setCHAR_PREFS(loadChars());
   /* Héroe: un solo personaje grande y centrado (el del rol elegido),
      como el Barracks del original. Los botones circulares cambian el rol;
@@ -52,7 +58,7 @@ export function renderBarracks(){
     const cur=(CHAR_PREFS[r]||(opts[0]&&opts[0].name)||'');
     const current=opts.find(o=>o.name===cur)||opts[0];
     const sel='<select data-charrole="'+r+'" class="barrack-sel">'+opts.map(o=>'<option'+(o.name===cur?' selected':'')+'>'+o.name+'</option>').join('')+'</select>';
-    return '<div class="panel barrack-card"><img class="barrack-portrait" src="'+(rolePortraitURL(r,current)||'assets/ui/retrato_capitan.png')+'" alt="Retrato de '+r+'"/><div class="barrack-info"><h3>'+r+'</h3><p class="sub" style="margin:0">'+body.name+' · '+ROLES[r].weapons.filter(name=>!original||!CSN_WEAPONS[name]).length+' armas</p>'+sel+'<p class="sub tiny">'+ROLES[r].special+'</p></div></div>';
+    return '<div class="panel barrack-card"><img class="barrack-portrait" src="'+(rolePortraitURL(r,current)||'assets/ui/retrato_capitan.png')+'" alt="Retrato de '+r+'"/><div class="barrack-info"><h3>'+r+'</h3><p class="sub" style="margin:0">'+body.name+' · '+(original?ROLES[r].weapons.filter(name=>!CSN_WEAPONS[name]).length:armasPropiasForRole(r).length)+' armas</p>'+sel+'<p class="sub tiny">'+ROLES[r].special+'</p></div></div>';
   }).join('');
   const cast=CAST_BODIES().map(body=>{
     const source=original?ORIG_CAST:(OWN_CAST.concat(MESHY_CAST));
@@ -66,7 +72,7 @@ export function renderBarracks(){
     heroHTML+
     '<div class="panel" style="margin-top:12px"><h2>Tus tropas</h2><p class="sub" style="margin:0 0 6px">Un personaje por rol. El retrato es el modelo del juego con su uniforme.</p><div class="barrack-grid">'+troops+'</div></div>'+
     '<details class="more" style="margin-top:12px"><summary>Reparto completo · '+castCount+' personajes</summary>'+cast+'</details>'+
-    '<details class="more" style="margin-top:12px"><summary>Arsenal · '+weaponEntries.length+' armas por categoría</summary>'+
+    '<details class="more" style="margin-top:12px"><summary>Arsenal · '+weaponCount+' armas '+(original?'por categoría':'propias por rol')+'</summary>'+
       catOrder.map(c=>'<p class="sub" style="margin:6px 0 0"><b>'+c+'</b>: '+byCat[c].join(' · ')+'</p>').join('')+
     '</details>'+
     '<details class="more" style="margin-top:12px"><summary>Desbloqueos</summary><p class="sub" style="margin:6px 0 0">Skins: <b>Estándar</b>, <b>Camuflaje</b>, <b>Clase</b> y <b>Nación</b> (ninguna tiene pasivas). Monedas: <b>🪙 '+coinsGet()+'</b> (25 por victoria contra la IA; sirven para mejorar tus armas CSN en la Armería, de 1★ a 5★ Soberano). Armas: todas disponibles al configurar la partida.</p></details>';

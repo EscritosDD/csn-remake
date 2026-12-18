@@ -56,9 +56,10 @@ test('el visor usa el motor de tarjetas sin controles de piezas', () => {
   assert.doesNotMatch(viewer, /roleWeapons/);
 });
 
-test('Armería separa origen, CSN sin malla y desplegables', () => {
+test('Armería separa origen, armas propias y desplegables', () => {
   assert.match(arsenal, /export const ORIGINS=\['Todas','Juego original','CSN'\]/);
-  assert.match(arsenal, /Modelo 3D CSN pendiente/);
+  assert.match(arsenal, /own-weapon-card/);
+  assert.match(arsenal, /Armas propias/);
   assert.match(arsenal, /export function buildDeployables\(\)/);
   assert.match(arsenal, /export function openDeployable3D\(key\)/);
   assert.match(arsenal, /window\.openDeployable3D=openDeployable3D/);

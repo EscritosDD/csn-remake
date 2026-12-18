@@ -1,13 +1,14 @@
 import { BODIES, ROLES, ROLE_NAMES, roleLook } from '../data/roles.js';
-import { WEAPONS } from '../data/weapons.js';
-import { WEAPONS_ORIGINAL, WEAPON_MESH_FILE } from '../render3d/assets-weapons.js';
+import { WEAPONS_ORIGINAL } from '../render3d/assets-weapons.js';
 import { auWeaponFile, auDeployable } from '../audio/sound.js';
 import { DEPLOYABLES } from '../data/deployables.js';
 import { scanCardBoxes } from '../viewer/card-stage.js';
 import { $, rolePortraitURL } from './ui-shell.js';
 import { getWorldMode, WORLD_ORIGINAL } from '../data/worlds.js';
 import { CSN_WEAPONS } from '../data/weapons-csn.js';
-import { weaponProgressInfo, weaponUpgrade } from '../game/weapon-progress.js';
+import { weaponProgressInfo, weaponTierIndexForLevel, weaponUpgrade } from '../game/weapon-progress.js';
+import { ARMAS_PROPIAS, armaPropiaArtInfo, armasPropiasForRole } from '../data/armas-propias.js';
+import { ARMAS_PROPIAS_ART } from '../data/armas-propias-manifest.js';
 import { coinsGet, coinsSet } from './barracks.js';
 
 export const CATS=['Todas','Fusiles de asalto','Subfusiles','Ametralladoras','Francotirador','Escopetas','Lanzacohetes','Lanzagranadas','Pistolas','Cuerpo a cuerpo','Consumible'];
@@ -41,32 +42,41 @@ function arOriginalCardHTML(file){
     '<div class="card-actions"><button type="button" class="btn ghost" data-au-file="'+arEsc(file)+'">🔊 Escuchar sonido original</button><button type="button" class="btn ghost" data-inspector-open>Ampliar</button></div></div></article>';
 }
 
-function arWeaponProgressHTML(name){
-  if(getWorldMode()===WORLD_ORIGINAL||!CSN_WEAPONS[name])return '';
-  const info=weaponProgressInfo(name);
-  if(!info)return '';
-  const coins=coinsGet();
-  const bonusPct=Math.round(info.bonus*100);
-  let action='';
-  if(info.nextCost===null){
-    action='<button type="button" class="btn ghost" data-weapon-upgrade="'+arEsc(name)+'" disabled>Mejorar</button> <span class="note sub">Nivel máximo alcanzado.</span>';
-  }else if(coins<info.nextCost){
-    action='<button type="button" class="btn ghost" data-weapon-upgrade="'+arEsc(name)+'" disabled>Mejorar · 🪙 '+info.nextCost+'</button> <span class="note sub">Te faltan 🪙 '+(info.nextCost-coins)+' (tienes 🪙 '+coins+').</span>';
-  }else{
-    action='<button type="button" class="btn ghost" data-weapon-upgrade="'+arEsc(name)+'">Mejorar · 🪙 '+info.nextCost+'</button>';
+function arTierProgressPct(info){
+  if(info.level>=100)return 100;
+  let start=1,end=101;
+  for(let level=1;level<=100;level++){
+    if(weaponTierIndexForLevel(level)===info.tierIndex){start=level;break;}
   }
-  return '<div class="weapon-progress" style="margin-top:8px"><p class="note"><b>'+arEsc(info.label)+'</b> · Daño +'+bonusPct+' %'+(info.nextCost!==null?' · Siguiente nivel: 🪙 '+info.nextCost:'')+'</p>'+action+'</div>';
+  for(let level=info.level+1;level<=100;level++){
+    if(weaponTierIndexForLevel(level)>info.tierIndex){end=level;break;}
+  }
+  return Math.max(4,Math.min(100,Math.round((info.level-start+1)/(end-start)*100)));
 }
 
-function arCsnCardHTML(name,weapon){
-  const file=WEAPON_MESH_FILE[name]||'AssaultRifle';
-  const roles=ROLE_NAMES.filter(role=>ROLES[role].weapons.includes(name)).join(', ')||(weapon.cat==='Pistolas'?'Todos (secundaria)':'Sin asignar');
-  const spec={kind:'weapons',key:file,file,label:name,csn:{name,cat:weapon.cat,dmg:weapon.dmg,rng:weapon.rng,cost:weapon.cost,note:weapon.note,real:weapon.real,roles},inspect:true};
-  return '<article class="catalog-card weapon-csn" '+arSpecAttr(spec)+'><header><span class="tag">CSN</span><span class="catalog-count">'+arEsc(weapon.cat)+'</span></header>'+
-    '<div class="card-3d-box" aria-label="Vista táctica de '+arEsc(name)+'"><div class="card-3d-empty"><span class="csn-ico">'+(weapon.cat==='Cuerpo a cuerpo'?'✕':'◆')+'</span><b>'+arEsc(weapon.cat.toUpperCase())+'</b><span>Modelo 3D CSN pendiente</span></div></div>'+
-    '<div class="card-body"><h3>'+arEsc(name)+'</h3><p class="real">'+arEsc(weapon.real)+'</p><p class="note">'+arEsc(weapon.note)+(weapon.once?' <b>Un solo uso por partida.</b>':'')+(weapon.aoe?' Daño en área.':'')+'</p>'+
-    '<div class="wstats"><div><b>'+weapon.dmg+'</b><span>Daño</span></div><div><b>'+weapon.rng+'</b><span>Casillas</span></div><div><b>'+weapon.cost+' ⚡</b><span>Coste</span></div></div>'+
-    '<p class="note sub">Roles: '+arEsc(roles)+'</p>'+arWeaponProgressHTML(name)+'<button type="button" class="inspector-open" data-inspector-open>Ver ficha y 3D ampliado →</button></div></article>';
+function arOwnWeaponCardHTML(weapon){
+  const info=weaponProgressInfo(weapon.id);
+  const art=armaPropiaArtInfo(weapon.id,info.tierIndex);
+  const coins=coinsGet();
+  const stars='★'.repeat(info.stars)+'☆'.repeat(5-info.stars);
+  const tierName=info.stars+'★ '+info.metalLabel;
+  const artBadge=art.hasTierArt?'Skin '+tierName:'Arte estándar';
+  let action='';
+  if(info.nextCost===null){
+    action='<button type="button" class="btn primary own-weapon-upgrade" data-weapon-upgrade="'+arEsc(weapon.id)+'" disabled>Nivel máximo</button>';
+  }else if(coins<info.nextCost){
+    action='<button type="button" class="btn primary own-weapon-upgrade" data-weapon-upgrade="'+arEsc(weapon.id)+'" disabled>Mejorar · 🪙 '+info.nextCost+'</button><span class="own-weapon-missing">Te faltan 🪙 '+(info.nextCost-coins)+'</span>';
+  }else{
+    action='<button type="button" class="btn primary own-weapon-upgrade" data-weapon-upgrade="'+arEsc(weapon.id)+'">Mejorar · 🪙 '+info.nextCost+'</button>';
+  }
+  return '<article class="catalog-card own-weapon-card metal-'+arEsc(info.metal)+'" data-weapon-id="'+arEsc(weapon.id)+'">'+
+    '<header><span class="tag own-weapon-role">'+arEsc(weapon.role)+'</span><span class="catalog-count">'+arEsc(weapon.slot)+' · '+arEsc(weapon.cat)+'</span></header>'+
+    '<figure class="own-weapon-art"><img src="'+arEsc(art.path)+'" alt="Arte de '+arEsc(weapon.name)+'" loading="lazy" decoding="async"/><figcaption><span>'+arEsc(artBadge)+'</span><b>'+arEsc(tierName)+'</b></figcaption></figure>'+
+    '<div class="card-body"><div class="own-weapon-title"><h3>'+arEsc(weapon.name)+'</h3><span class="own-weapon-stars" aria-label="'+info.stars+' estrellas">'+stars+'</span></div>'+
+    '<p class="own-weapon-desc">'+arEsc(weapon.desc)+'</p>'+
+    '<div class="wstats own-weapon-stats"><div><b>'+weapon.dmg+'</b><span>Daño</span></div><div><b>'+weapon.rng+'</b><span>Alcance</span></div><div><b>'+weapon.cost+' ⚡</b><span>Coste</span></div><div><b>+'+Math.round(info.bonus*100)+' %</b><span>Bonus</span></div></div>'+
+    '<div class="own-weapon-progress"><div class="own-weapon-progress-head"><b>'+arEsc(info.label)+'</b><span>'+(info.nextCost===null?'Peldaño supremo':'Siguiente nivel · 🪙 '+info.nextCost)+'</span></div>'+
+    '<div class="own-weapon-bar" aria-hidden="true"><i style="width:'+arTierProgressPct(info)+'%"></i></div>'+action+'</div></div></article>';
 }
 
 function arDeployableCardHTML(prop){
@@ -116,34 +126,41 @@ function arSetSection(section){
 }
 
 export function buildArsenal(){
-  const origin=getWorldMode()===WORLD_ORIGINAL?'Juego original':'CSN';
+  const original=getWorldMode()===WORLD_ORIGINAL;
   const sectionSeg=$('#arsSectionSeg');
   if(sectionSeg&&!sectionSeg._bound){
     sectionSeg._bound=true;
     sectionSeg.querySelectorAll('button[data-arssec]').forEach(button=>{button.onclick=()=>arSetSection(button.dataset.arssec);});
   }
   const originalFiles=Object.keys(WEAPONS_ORIGINAL);
-  const csnEntries=Object.entries(WEAPONS);
-  const catCounts=CATS.map(cat=>[cat,origin==='Juego original'
-    ?originalFiles.filter(file=>arCategoryHit((WEAPONS_ORIGINAL[file]||{}).cat||'Otros',cat)).length
-    :csnEntries.filter(([,w])=>arCategoryHit(w.cat,cat)).length]);
-  arBuildFilters(catCounts);
-  const grid=$('#arsenalGrid');if(grid){
-    const originals=originalFiles.filter(file=>{
-      const cat=(WEAPONS_ORIGINAL[file]||{}).cat||'Otros';
-      return origin==='Juego original'&&arCategoryHit(cat,arsFilter);
-    });
-    const csn=csnEntries.filter(([name,w])=>origin==='CSN'&&arCategoryHit(w.cat,arsFilter));
-    grid.innerHTML='<div class="catalog-head" style="grid-column:1/-1"><h2>Armas</h2><span class="catalog-count">'+(origin==='Juego original'?originalFiles.length+' originales':csnEntries.length+' CSN')+'</span>'+
-      '<button type="button" class="btn ghost glb-lab-open" data-glb-lab-open>📥 Probar arma .glb</button></div>'+
-      originals.map(arOriginalCardHTML).join('')+csn.map(([name,w])=>arCsnCardHTML(name,w)).join('');
+  const filters=original
+    ?CATS.map(cat=>[cat,originalFiles.filter(file=>arCategoryHit((WEAPONS_ORIGINAL[file]||{}).cat||'Otros',cat)).length])
+    :[['Todas',ARMAS_PROPIAS.length],...ROLE_NAMES.map(role=>[role,armasPropiasForRole(role).length])];
+  if(!filters.some(([filter])=>filter===arsFilter))arsFilter='Todas';
+  arBuildFilters(filters);
+  const grid=$('#arsenalGrid');
+  if(grid){
+    if(original){
+      const originals=originalFiles.filter(file=>arCategoryHit((WEAPONS_ORIGINAL[file]||{}).cat||'Otros',arsFilter));
+      grid.innerHTML='<div class="catalog-head" style="grid-column:1/-1"><h2>Armas</h2><span class="catalog-count">'+originalFiles.length+' originales</span>'+
+        '<button type="button" class="btn ghost glb-lab-open" data-glb-lab-open>📥 Probar arma .glb</button></div>'+
+        originals.map(arOriginalCardHTML).join('');
+    }else{
+      const own=ARMAS_PROPIAS.filter(weapon=>arsFilter==='Todas'||weapon.role===arsFilter);
+      const skins=Object.values(ARMAS_PROPIAS_ART).reduce((total,tiers)=>total+tiers.filter(tier=>tier!=='estandar').length,0);
+      grid.innerHTML='<div class="catalog-head own-weapons-head" style="grid-column:1/-1"><div><h2>Armas propias</h2><p>105 armas de Nación · 7 roles · '+skins+' skins integradas</p></div><span class="catalog-count">🪙 '+coinsGet()+'</span></div>'+
+        own.map(arOwnWeaponCardHTML).join('');
+    }
     arBindCards(grid);
   }
   buildDeployables();arSetSection(arsSection);arScan();
   const rt=$('#rolesTable');
   if(rt)rt.innerHTML=ROLE_NAMES.map(role=>{
     const body=BODIES[ROLES[role].body];
-    return '<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap;align-items:center"><span class="role-dot" style="background:'+ROLES[role].color+';margin-top:5px"></span>'+(rolePortraitURL(role)?'<img class="role-thumb" src="'+rolePortraitURL(role)+'" alt="Retrato del '+role+'"/>':'')+'<b style="min-width:120px">'+role+'</b><span class="mono" style="font-size:13.5px">'+body.name+' · '+roleLook(role).silueta+' · '+body.hp+' PV · '+body.energy+' ⚡ · mover '+body.moveCost+' ⚡/casilla</span><span style="flex:1;min-width:220px" class="sub">'+ROLES[role].desc+' Armas: '+ROLES[role].weapons.filter(name=>origin!=='Juego original'||!CSN_WEAPONS[name]).join(', ')+'.</span></div>';
+    const weapons=original
+      ?ROLES[role].weapons.filter(name=>!CSN_WEAPONS[name]).join(', ')
+      :armasPropiasForRole(role).map(weapon=>weapon.name).join(', ');
+    return '<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap;align-items:center"><span class="role-dot" style="background:'+ROLES[role].color+';margin-top:5px"></span>'+(rolePortraitURL(role)?'<img class="role-thumb" src="'+rolePortraitURL(role)+'" alt="Retrato del '+role+'"/>':'')+'<b style="min-width:120px">'+role+'</b><span class="mono" style="font-size:13.5px">'+body.name+' · '+roleLook(role).silueta+' · '+body.hp+' PV · '+body.energy+' ⚡ · mover '+body.moveCost+' ⚡/casilla</span><span style="flex:1;min-width:220px" class="sub">'+ROLES[role].desc+' Armas: '+arEsc(weapons)+'.</span></div>';
   }).join('');
 }
 
