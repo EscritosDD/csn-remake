@@ -15,19 +15,67 @@ export const ARMAS_PROPIAS_ART={
   "estandar"
  ],
  "csn_apc9sd_spy": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_arx160_captain": [
   "estandar"
  ],
  "csn_asval_spy": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_aug_bullpup": [
   "estandar"
  ],
  "csn_auga3_medic": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_awm_charger": [
   "estandar",
@@ -112,7 +160,23 @@ export const ARMAS_PROPIAS_ART={
   "estandar"
  ],
  "csn_deserteagle_artillery_alt": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_dsr1_sniper": [
   "estandar",
@@ -134,7 +198,23 @@ export const ARMAS_PROPIAS_ART={
   "suprema"
  ],
  "csn_dualpistols_spy_alt": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_dvl10_sniper": [
   "estandar",
@@ -156,7 +236,23 @@ export const ARMAS_PROPIAS_ART={
   "suprema"
  ],
  "csn_f2000_medic": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_fal_osw": [
   "estandar"
@@ -190,10 +286,42 @@ export const ARMAS_PROPIAS_ART={
   "estandar"
  ],
  "csn_g36c_medic": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_g36k_medic": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_g36kv_commando": [
   "estandar"
@@ -221,10 +349,42 @@ export const ARMAS_PROPIAS_ART={
   "suprema"
  ],
  "csn_hiddenblades_spy_alt": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_hk416med_medic": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_hk417_officer": [
   "estandar"
@@ -236,10 +396,42 @@ export const ARMAS_PROPIAS_ART={
   "estandar"
  ],
  "csn_karambit_spy_alt": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_katana_spy_alt": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_ksg_engineer": [
   "estandar"
@@ -289,7 +481,23 @@ export const ARMAS_PROPIAS_ART={
   "suprema"
  ],
  "csn_m240l_artillery": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_m249_saw": [
   "estandar",
@@ -311,7 +519,23 @@ export const ARMAS_PROPIAS_ART={
   "suprema"
  ],
  "csn_m320snub_artillery_alt": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_m32_breacher": [
   "estandar"
@@ -320,7 +544,23 @@ export const ARMAS_PROPIAS_ART={
   "estandar"
  ],
  "csn_m60e6_artillery": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_m82_barrett": [
   "estandar",
@@ -357,7 +597,17 @@ export const ARMAS_PROPIAS_ART={
   "estandar"
  ],
  "csn_medrevolver_medic_alt": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star4-bronce",
+  "star5-bronce",
+  "suprema"
  ],
  "csn_mg5_artillery": [
   "estandar",
@@ -401,28 +651,137 @@ export const ARMAS_PROPIAS_ART={
   "estandar"
  ],
  "csn_mk23_socom": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_mp5_medic": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_mp5sd6_spy": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_mp7_stealth": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_mp9_medic": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_mpx_spy": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_negev_artillery": [
   "estandar",
   "star1-bronce",
   "star1-plata",
-  "star1-oro"
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_origin12_engineer": [
   "estandar"
@@ -450,13 +809,61 @@ export const ARMAS_PROPIAS_ART={
   "estandar"
  ],
  "csn_p226_medic_alt": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_p90_medic": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_p90stealth_spy": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_pkm_heavy": [
   "estandar",
@@ -500,16 +907,64 @@ export const ARMAS_PROPIAS_ART={
   "estandar"
  ],
  "csn_rattler_spy": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_revolver_artillery_alt": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_revolver_captain_alt": [
   "estandar"
  ],
  "csn_rpk16_artillery": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_saber_captain_alt": [
   "estandar"
@@ -518,13 +973,45 @@ export const ARMAS_PROPIAS_ART={
   "estandar"
  ],
  "csn_sapperaxe_artillery_alt": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_sawedoff_engineer_alt": [
   "estandar"
  ],
  "csn_scalpel_medic_alt": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_scar_eglm": [
   "estandar"
@@ -533,16 +1020,64 @@ export const ARMAS_PROPIAS_ART={
   "estandar"
  ],
  "csn_scarl_medic": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_scorpion_spy": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_sg553_captain": [
   "estandar"
  ],
  "csn_sledgehammer_artillery_alt": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_spas12_engineer": [
   "estandar"
@@ -576,19 +1111,67 @@ export const ARMAS_PROPIAS_ART={
   "estandar"
  ],
  "csn_umpmed_medic": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_usp_engineer_alt": [
   "estandar"
  ],
  "csn_vector_vial": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_vepr12_engineer": [
   "estandar"
  ],
  "csn_vityaz_spy": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_vp9_sniper_alt": [
   "estandar",
