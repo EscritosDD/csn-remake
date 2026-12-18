@@ -340,6 +340,17 @@ export const ARMAS_PROPIAS_ART={
   "star1-plata",
   "star1-oro",
   "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
   "suprema"
  ],
  "csn_vulcan_minigun": [
