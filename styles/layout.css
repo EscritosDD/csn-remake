@@ -867,3 +867,29 @@ html[data-world="nation"] .arcade-hero.heroOrigen{min-height:0;padding:34px 28px
 .guerra-banner .countdown{color:var(--ink-gold)}
 .menu-dossier>summary small{color:var(--muted)}
 @media(max-width:760px){.arcade-quick-grid{grid-template-columns:1fr}.skirmish-grid{grid-template-columns:1fr}.guerra-banner{grid-template-columns:1fr}.guerra-actions{align-items:stretch}}
+
+/* ===== Modos legibles y accesibles, sin iconos IA (18/12/2026) ===== */
+.skirmish-grid{gap:16px}
+.skirmish-grid .mode-card{padding:20px 20px 18px 24px;gap:10px;border-left:6px solid var(--ink-oliva)}
+.skirmish-grid .mode-card[data-modecard="baliza"]{border-left-color:var(--ink-gold)}
+.skirmish-grid .mode-card[data-modecard="dominacion"]{border-left-color:var(--ink-caqui)}
+.skirmish-grid .mode-card[data-modecard="escolta"]{border-left-color:var(--ink-vino-bright)}
+.skirmish-grid .mode-card .tag{align-self:flex-start;font-size:12px;padding:4px 12px}
+.skirmish-grid .mode-card h3{font-size:32px;line-height:1.05;letter-spacing:.01em}
+.skirmish-grid .mode-card p{font-size:16px;line-height:1.5;color:color-mix(in srgb,var(--ink) 86%,transparent);-webkit-line-clamp:unset}
+.mode-meta{font-size:13.5px;color:var(--ink-caqui)}
+.skirmish-grid .mode-card .btn{min-height:54px;font-size:17px}
+.quick-tile{min-height:104px;justify-content:center;gap:4px}
+.quick-tile b{font-size:21px;letter-spacing:.03em}
+.quick-tile small{font-size:14.5px}
+.arcade-quick h2,.menu-dossier>summary b{font-size:27px}
+.menu-dossier>summary{padding:14px 4px;cursor:pointer}
+.guerra-banner{padding:20px 20px 18px 24px}
+.guerra-banner h3{font-size:32px}
+.guerra-banner p{font-size:16px;line-height:1.5}
+.guerra-actions .btn{min-height:54px;font-size:17px;padding-inline:26px}
+#scr-play .btn:focus-visible,#scr-play summary:focus-visible{outline:3px solid var(--ink-gold);outline-offset:2px}
+@media(max-width:760px){
+  .skirmish-grid .mode-card h3,.guerra-banner h3{font-size:28px}
+  .quick-tile{min-height:88px}
+}
