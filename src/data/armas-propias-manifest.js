@@ -74,7 +74,23 @@ export const ARMAS_PROPIAS_ART={
   "estandar"
  ],
  "csn_contender_sniper_alt": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_dagger_captain_alt": [
   "estandar"
@@ -136,7 +152,23 @@ export const ARMAS_PROPIAS_ART={
   "estandar"
  ],
  "csn_g18auto_sniper_alt": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_g28_captain": [
   "estandar"
@@ -197,7 +229,23 @@ export const ARMAS_PROPIAS_ART={
   "estandar"
  ],
  "csn_kukri_sniper_alt": [
-  "estandar"
+  "estandar",
+  "star1-bronce",
+  "star1-plata",
+  "star1-oro",
+  "star2-bronce",
+  "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
+  "star3-oro",
+  "star4-bronce",
+  "star4-plata",
+  "star4-oro",
+  "star5-bronce",
+  "star5-plata",
+  "star5-oro",
+  "suprema"
  ],
  "csn_lighttomahawk_commando_alt": [
   "estandar"
