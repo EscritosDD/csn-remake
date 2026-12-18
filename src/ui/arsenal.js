@@ -6,10 +6,10 @@ import { scanCardBoxes } from '../viewer/card-stage.js';
 import { $, rolePortraitURL } from './ui-shell.js';
 import { getWorldMode, WORLD_ORIGINAL } from '../data/worlds.js';
 import { CSN_WEAPONS } from '../data/weapons-csn.js';
-import { weaponProgressInfo, weaponTierIndexForLevel, weaponUpgrade } from '../game/weapon-progress.js';
+import { weaponLevelSet, weaponProgressInfo, weaponTierIndexForLevel, weaponTierStartLevel } from '../game/weapon-progress.js';
 import { ARMAS_PROPIAS, armaPropiaArtInfo, armasPropiasForRole } from '../data/armas-propias.js';
 import { ARMAS_PROPIAS_ART } from '../data/armas-propias-manifest.js';
-import { coinsGet, coinsSet } from './barracks.js';
+import { coinsGet } from './barracks.js';
 
 export const CATS=['Todas','Fusiles de asalto','Subfusiles','Ametralladoras','Francotirador','Escopetas','Lanzacohetes','Lanzagranadas','Pistolas','Cuerpo a cuerpo','Consumible'];
 export const ORIGINS=['Todas','Juego original','CSN'];
@@ -57,25 +57,23 @@ function arTierProgressPct(info){
 function arOwnWeaponCardHTML(weapon){
   const info=weaponProgressInfo(weapon.id);
   const art=armaPropiaArtInfo(weapon.id,info.tierIndex);
-  const coins=coinsGet();
   const stars='★'.repeat(info.stars)+'☆'.repeat(5-info.stars);
   const tierName=info.stars+'★ '+info.metalLabel;
   const artBadge=art.hasTierArt?'Skin '+tierName:'Arte estándar';
-  let action='';
-  if(info.nextCost===null){
-    action='<button type="button" class="btn primary own-weapon-upgrade" data-weapon-upgrade="'+arEsc(weapon.id)+'" disabled>Nivel máximo</button>';
-  }else if(coins<info.nextCost){
-    action='<button type="button" class="btn primary own-weapon-upgrade" data-weapon-upgrade="'+arEsc(weapon.id)+'" disabled>Mejorar · 🪙 '+info.nextCost+'</button><span class="own-weapon-missing">Te faltan 🪙 '+(info.nextCost-coins)+'</span>';
-  }else{
-    action='<button type="button" class="btn primary own-weapon-upgrade" data-weapon-upgrade="'+arEsc(weapon.id)+'">Mejorar · 🪙 '+info.nextCost+'</button>';
-  }
+  const action='<div class="own-weapon-dev"><div class="own-weapon-dev-tier">'+
+    '<button type="button" class="btn ghost own-weapon-arrow" data-weapon-tier="-1" data-weapon-id="'+arEsc(weapon.id)+'" aria-label="Rango anterior"'+(info.tierIndex<=0?' disabled':'')+'>◀</button>'+
+    '<span>Rango · '+arEsc(tierName)+'</span>'+
+    '<button type="button" class="btn ghost own-weapon-arrow" data-weapon-tier="1" data-weapon-id="'+arEsc(weapon.id)+'" aria-label="Rango siguiente"'+(info.tierIndex>=15?' disabled':'')+'>▶</button></div>'+
+    '<label class="own-weapon-dev-level"><span>Nivel <b data-weapon-level-label>'+info.level+'</b></span>'+
+    '<input type="range" min="1" max="100" step="1" value="'+info.level+'" data-weapon-level="'+arEsc(weapon.id)+'" aria-label="Nivel manual de '+arEsc(weapon.name)+'"/></label>'+
+    '<span class="own-weapon-dev-note">Desarrollo · el nivel irá con tiempo de juego y las estrellas con duplicados de paquetes</span></div>';
   return '<article class="catalog-card own-weapon-card metal-'+arEsc(info.metal)+'" data-weapon-id="'+arEsc(weapon.id)+'">'+
     '<header><span class="tag own-weapon-role">'+arEsc(weapon.role)+'</span><span class="catalog-count">'+arEsc(weapon.slot)+' · '+arEsc(weapon.cat)+'</span></header>'+
     '<figure class="own-weapon-art"><img src="'+arEsc(art.path)+'" alt="Arte de '+arEsc(weapon.name)+'" loading="lazy" decoding="async"/><figcaption><span>'+arEsc(artBadge)+'</span><b>'+arEsc(tierName)+'</b></figcaption></figure>'+
     '<div class="card-body"><div class="own-weapon-title"><h3>'+arEsc(weapon.name)+'</h3><span class="own-weapon-stars" aria-label="'+info.stars+' estrellas">'+stars+'</span></div>'+
     '<p class="own-weapon-desc">'+arEsc(weapon.desc)+'</p>'+
     '<div class="wstats own-weapon-stats"><div><b>'+weapon.dmg+'</b><span>Daño</span></div><div><b>'+weapon.rng+'</b><span>Alcance</span></div><div><b>'+weapon.cost+' ⚡</b><span>Coste</span></div><div><b>+'+Math.round(info.bonus*100)+' %</b><span>Bonus</span></div></div>'+
-    '<div class="own-weapon-progress"><div class="own-weapon-progress-head"><b>'+arEsc(info.label)+'</b><span>'+(info.nextCost===null?'Peldaño supremo':'Siguiente nivel · 🪙 '+info.nextCost)+'</span></div>'+
+    '<div class="own-weapon-progress"><div class="own-weapon-progress-head"><b>'+arEsc(info.label)+'</b><span>'+(info.nextCost===null?'Peldaño supremo':'Peldaño '+(info.tierIndex+1)+' de 16')+'</span></div>'+
     '<div class="own-weapon-bar" aria-hidden="true"><i style="width:'+arTierProgressPct(info)+'%"></i></div>'+action+'</div></div></article>';
 }
 
@@ -91,7 +89,13 @@ function arBindCards(grid){
   if(lab)lab.onclick=()=>{if(window.__csnGlbLab&&window.__csnGlbLab.open)window.__csnGlbLab.open('weapons');};
   grid.querySelectorAll('[data-au-file]').forEach(button=>{button.onclick=event=>{event.stopPropagation();auWeaponFile(button.dataset.auFile);};});
   grid.querySelectorAll('[data-au-deployable]').forEach(button=>{button.onclick=event=>{event.stopPropagation();auDeployable(button.dataset.auDeployable);};});
-  grid.querySelectorAll('[data-weapon-upgrade]').forEach(button=>{button.onclick=event=>{event.stopPropagation();if(button.disabled)return;const result=weaponUpgrade(button.dataset.weaponUpgrade,{get:coinsGet,set:coinsSet});if(result.ok){const y=window.scrollY;buildArsenal();window.scrollTo(0,y);}};});
+  const arRebuildKeepScroll=()=>{const y=window.scrollY;buildArsenal();window.scrollTo(0,y);};
+  grid.querySelectorAll('[data-weapon-tier]').forEach(button=>{button.onclick=event=>{event.stopPropagation();if(button.disabled)return;const info=weaponProgressInfo(button.dataset.weaponId);if(!info)return;weaponLevelSet(button.dataset.weaponId,weaponTierStartLevel(info.tierIndex+Number(button.dataset.weaponTier)));arRebuildKeepScroll();};});
+  grid.querySelectorAll('[data-weapon-level]').forEach(slider=>{
+    slider.onclick=event=>event.stopPropagation();
+    slider.oninput=()=>{const label=slider.closest('.own-weapon-dev-level')?.querySelector('[data-weapon-level-label]');if(label)label.textContent=slider.value;};
+    slider.onchange=()=>{weaponLevelSet(slider.dataset.weaponLevel,Number(slider.value));arRebuildKeepScroll();};
+  });
   grid.querySelectorAll('.catalog-card').forEach(card=>{
     card.onclick=()=>{
       const box=card.querySelector('[data-card-spec]');

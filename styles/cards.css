@@ -122,6 +122,13 @@ body.inspector-open{overflow:hidden}
 .own-weapon-progress-head span{color:var(--muted);text-align:right}
 .own-weapon-bar{height:8px;overflow:hidden;border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.34)}
 .own-weapon-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--ink-vino-bright),var(--metal),var(--ink-gold))}
-.own-weapon-upgrade{width:100%}
-.own-weapon-missing{display:block;color:var(--ink-caqui);font-size:12px;font-weight:700;text-align:center}
+.own-weapon-dev{display:grid;gap:8px}
+.own-weapon-dev-tier{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.own-weapon-dev-tier span{font-size:12.5px;font-weight:700;color:var(--metal);text-align:center}
+.own-weapon-arrow{min-width:44px;min-height:44px;padding:6px 12px;font-size:15px}
+.own-weapon-arrow:disabled{opacity:.35}
+.own-weapon-dev-level{display:grid;gap:4px;font-size:12.5px;color:var(--muted)}
+.own-weapon-dev-level b{color:var(--metal);font-family:'JetBrains Mono',monospace}
+.own-weapon-dev-level input[type=range]{width:100%;min-height:44px;accent-color:var(--metal);cursor:pointer}
+.own-weapon-dev-note{color:var(--muted);font-size:11.5px;line-height:1.35;text-align:center}
 @media(max-width:700px){.arsenal-grid:has(.own-weapon-card){grid-template-columns:1fr}.own-weapon-desc{min-height:0}.own-weapons-head{align-items:flex-start}}

@@ -57,6 +57,23 @@ export function weaponTierLabelForLevel(level){
   return weaponStarsForLevel(n)+'★ '+WEAPON_METAL_LABELS[weaponMetalForLevel(n)]+' · Nv. '+n;
 }
 
+export function weaponTierStartLevel(tierIndex){
+  const tier=Math.min(15,Math.max(0,Math.floor(Number(tierIndex))||0));
+  for(let level=WEAPON_LEVEL_MIN;level<=WEAPON_LEVEL_MAX;level++){
+    if(weaponTierIndexForLevel(level)===tier)return level;
+  }
+  return WEAPON_LEVEL_MAX;
+}
+
+export function weaponLevelSet(name,level,progress){
+  const key=weaponProgressKey(name);
+  if(!key)return null;
+  const data=progress?weaponProgressParse(progress):weaponProgressLoad();
+  data[key]=clampWeaponLevel(level);
+  const saved=weaponProgressSave(data);
+  return weaponProgressInfo(name,saved);
+}
+
 export function weaponStarBonusForLevel(level){
   return (weaponStarsForLevel(level)-1)*STAR_DMG_STEP;
 }

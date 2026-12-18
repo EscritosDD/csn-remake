@@ -4,7 +4,8 @@ import {
   STAR_DMG_STEP, isCsnWeapon, weaponLevelGet, weaponMetalForLevel,
   weaponProgressInfo, weaponProgressLoad, weaponProgressParse,
   weaponProgressSave, weaponStarBonusForLevel, weaponStarsForLevel,
-  weaponTierIndexForLevel, weaponTierLabelForLevel, weaponUpgrade,
+  weaponLevelSet, weaponTierIndexForLevel, weaponTierLabelForLevel,
+  weaponTierStartLevel, weaponUpgrade,
   weaponUpgradeCost, weaponUpgradeTotalCost
 } from '../src/game/weapon-progress.js';
 
@@ -125,4 +126,18 @@ test('las armas originales no tienen progresión', () => {
   assert.equal(result.ok, false);
   assert.equal(result.reason, 'not-csn');
   assert.equal(balance, 500);
+});
+
+test('controles de desarrollo: salto de rango y nivel manual sin monedas', () => {
+  for (let tier = 0; tier <= 15; tier++) {
+    assert.equal(weaponTierIndexForLevel(weaponTierStartLevel(tier)), tier);
+  }
+  assert.equal(weaponTierStartLevel(0), 1);
+  assert.equal(weaponTierStartLevel(15), 100);
+  assert.equal(weaponTierStartLevel(-3), 1);
+  assert.equal(weaponTierStartLevel(99), 100);
+  const info = weaponLevelSet(CSN, 57, {});
+  assert.equal(info.level, 57);
+  assert.equal(info.tierIndex, weaponTierIndexForLevel(57));
+  assert.equal(weaponLevelSet('M4A1', 50, {}), null);
 });
