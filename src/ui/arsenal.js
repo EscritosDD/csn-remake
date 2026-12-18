@@ -91,7 +91,7 @@ function arBindCards(grid){
   if(lab)lab.onclick=()=>{if(window.__csnGlbLab&&window.__csnGlbLab.open)window.__csnGlbLab.open('weapons');};
   grid.querySelectorAll('[data-au-file]').forEach(button=>{button.onclick=event=>{event.stopPropagation();auWeaponFile(button.dataset.auFile);};});
   grid.querySelectorAll('[data-au-deployable]').forEach(button=>{button.onclick=event=>{event.stopPropagation();auDeployable(button.dataset.auDeployable);};});
-  grid.querySelectorAll('[data-weapon-upgrade]').forEach(button=>{button.onclick=event=>{event.stopPropagation();if(button.disabled)return;const result=weaponUpgrade(button.dataset.weaponUpgrade,{get:coinsGet,set:coinsSet});if(result.ok)buildArsenal();};});
+  grid.querySelectorAll('[data-weapon-upgrade]').forEach(button=>{button.onclick=event=>{event.stopPropagation();if(button.disabled)return;const result=weaponUpgrade(button.dataset.weaponUpgrade,{get:coinsGet,set:coinsSet});if(result.ok){const y=window.scrollY;buildArsenal();window.scrollTo(0,y);}};});
   grid.querySelectorAll('.catalog-card').forEach(card=>{
     card.onclick=()=>{
       const box=card.querySelector('[data-card-spec]');

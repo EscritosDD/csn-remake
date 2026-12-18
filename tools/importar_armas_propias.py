@@ -33,21 +33,27 @@ def save_art(data, weapon_id, tier):
     return target
 
 
+def import_named(name, data):
+    base = BASE_RE.match(Path(name).name)
+    if base:
+        return [save_art(data, base.group(1).lower(), "estandar")]
+    skin = SKIN_RE.search(Path(name).name)
+    if skin:
+        weapon_id = skin.group(1).lower().replace("-", "_")
+        tier = "suprema" if skin.group(2) is None else f"star{skin.group(2)}-{skin.group(3).lower()}"
+        return [save_art(data, weapon_id, tier)]
+    return []
+
+
 def import_source(source):
-    imported = []
     if source.suffix.lower() == ".zip":
+        imported = []
         with zipfile.ZipFile(source) as archive:
             for name in archive.namelist():
-                match = BASE_RE.match(Path(name).name)
-                if match:
-                    imported.append(save_art(archive.read(name), match.group(1).lower(), "estandar"))
+                if not name.endswith("/"):
+                    imported.extend(import_named(name, archive.read(name)))
         return imported
-    match = SKIN_RE.search(source.name)
-    if match:
-        weapon_id = match.group(1).lower().replace("-", "_")
-        tier = "suprema" if match.group(2) is None else f"star{match.group(2)}-{match.group(3).lower()}"
-        imported.append(save_art(source.read_bytes(), weapon_id, tier))
-    return imported
+    return import_named(source.name, source.read_bytes())
 
 
 def write_manifest():
