@@ -148,6 +148,9 @@ export const ARMAS_PROPIAS_ART={
   "star1-oro",
   "star2-bronce",
   "star2-plata",
+  "star2-oro",
+  "star3-bronce",
+  "star3-plata",
   "suprema"
  ],
  "csn_m240l_artillery": [
