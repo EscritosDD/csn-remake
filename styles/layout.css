@@ -845,3 +845,25 @@ html[data-world="nation"] .btn.primary:active:not(:disabled){box-shadow:none}
 html[data-world="original"] [data-world-nation-only]{display:none!important}
 html[data-world="nation"] [data-world-original-only]{display:none!important}
 @media(max-width:760px){.world-choice-grid{grid-template-columns:1fr}.world-choice{min-height:0}}
+
+/* ===== Pulido portada/modos (18/12/2026) ===== */
+html[data-world="nation"] .arcade-hero{border-bottom:4px solid var(--nation-1)}
+html[data-world="nation"] .arcade-hero-grid{grid-template-columns:minmax(0,1fr)}
+html[data-world="nation"] .arcade-hero.heroOrigen{min-height:0;padding:34px 28px}
+.arcade-hero .kicker{color:var(--ink-caqui);letter-spacing:.14em}
+.arcade-hero-copy p{font-size:16.5px;line-height:1.5;color:color-mix(in srgb,var(--ink) 82%,transparent)}
+.guide-note{padding:8px 14px;margin:10px 0;font-size:13.5px}
+.quick-tile small{opacity:.85}
+.btn.primary.quick-tile small{color:#3a2c00;opacity:.9}
+.quick-tile:hover{border-color:var(--ink-gold)}
+.skirmish-grid{gap:14px}
+.skirmish-grid .mode-card{min-height:0;padding:16px;gap:8px;background:linear-gradient(180deg,var(--surface-2),var(--surface))}
+.skirmish-grid .mode-card:hover{border-color:var(--ink-oliva)}
+.skirmish-grid .mode-art{height:88px;max-height:88px;width:100%;object-fit:contain;object-position:center;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--ink-oliva) 14%,transparent),transparent 72%);border:1px solid var(--line);border-radius:10px;padding:8px}
+.skirmish-grid .mode-card h3{font-size:26px}
+.mode-meta{color:var(--ink-caqui);font:700 12.5px/1.3 'Barlow Condensed';letter-spacing:.08em;text-transform:uppercase}
+.skirmish-grid .mode-card .btn{width:100%;margin-top:2px}
+.guerra-banner .tag{color:var(--ink-caqui);border-color:var(--ink-vino-bright)}
+.guerra-banner .countdown{color:var(--ink-gold)}
+.menu-dossier>summary small{color:var(--muted)}
+@media(max-width:760px){.arcade-quick-grid{grid-template-columns:1fr}.skirmish-grid{grid-template-columns:1fr}.guerra-banner{grid-template-columns:1fr}.guerra-actions{align-items:stretch}}

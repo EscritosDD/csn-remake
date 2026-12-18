@@ -89,8 +89,14 @@
       <div class="heroFondo" style="background-image:url('assets/maps/skirmish03_top.jpg')"></div>
       <div class="heroVelo"></div>
       <div class="heroContenido arcade-hero-grid">
-        <div class="arcade-hero-copy">
-          <span class="kicker">Urban Tactical Arcade · Splatoon Pop</span>
+        <div class="arcade-hero-copy" data-world-nation-only>
+          <span class="kicker">Ejercicio Nación · Liga de naciones</span>
+          <h1>Doce naciones, <em>un tablero</em></h1>
+          <p>Tu escuadra, tu bandera y un arsenal propio que crece contigo: nivel con tiempo de juego y estrellas con los duplicados de tus paquetes.</p>
+          <div class="arcade-hero-chips"><span>12 naciones</span><span>105 armas propias</span><span>922 skins</span></div>
+        </div>
+        <div class="arcade-hero-copy" data-world-original-only>
+          <span class="kicker">Táctica por turnos · Operación Londres</span>
           <h1>Táctica de barrio, <em>color a tope</em></h1>
           <p>Dos escuadras, cobertura direccional y armas reales sobre un tablero que se mueve. Entra en 3D al instante o sigue la operación.</p>
           <div class="arcade-hero-chips"><span>13 tableros</span><span>109 misiones</span><span>40 clips IPA</span></div>
@@ -113,7 +119,7 @@
 
     <div id="menuArea">
       <div class="menu-topline">
-        <div class="guide-note" id="modeGuide"><b>Paso 3 de 5.</b> Despliega al instante, abre la campaña o elige un formato. El Cuartel siempre tiene vuelta atrás.</div>
+        <div class="guide-note" id="modeGuide">Despliega al instante o elige un formato. El Cuartel siempre tiene vuelta atrás.</div>
       </div>
 
       <section class="arcade-quick panel" aria-label="Despliegue inmediato">
@@ -121,7 +127,7 @@
         <div class="arcade-quick-grid">
           <button class="btn primary big quick-tile" id="mnuQuick" type="button"><b>▶ PARTIDA RÁPIDA 3D</b><small>Baliza 4 contra 4 en el Almacén</small></button>
           <button class="btn big quick-tile" id="heroSkirmishBtn" type="button"><b>SKIRMISH LONDRES 3D</b><small>Calles de Skirmish_03 sin configurar</small></button>
-          <button class="btn big quick-tile" id="mnuBarracks" type="button"><b>CUARTEL</b><small>Tropas, skins, arsenal y monedas</small></button>
+          <button class="btn big quick-tile" id="mnuBarracks" type="button"><b>CUARTEL</b><small>Tropas, skins y arsenal</small></button>
         </div>
       </section>
 
@@ -136,31 +142,31 @@
       <div id="demoSlotPlay" hidden></div>
 
       <details class="menu-section menu-dossier" id="menuModes" open>
-        <summary><span class="tag amber">Modos</span><b>Elige operación</b><small>4 formatos · campaña incluida</small></summary>
+        <summary><span class="tag amber">Modos</span><b>Elige operación</b><small>4 formatos</small></summary>
         <div class="grid3 mode-grid skirmish-grid">
           <div class="mode-card" data-modecard="eliminacion">
             <img class="mode-art" src="assets/ui/modo_eliminacion.png" alt="Dos escuadras frente a frente"/>
             <span class="tag amber">Clásico</span><h3>Eliminación</h3>
             <p>Gana quien derribe a toda la escuadra rival.</p>
-            <button class="btn primary" data-start="eliminacion">Configurar partida</button>
+            <div class="mode-meta">4 contra 4 · IA o 2 jugadores</div><button class="btn olive" data-start="eliminacion">Configurar partida</button>
           </div>
           <div class="mode-card" data-modecard="baliza">
             <img class="mode-art" src="assets/ui/modo_baliza.png" alt="Baliza de señal central"/>
             <span class="tag amber">Original</span><h3>Captura de baliza</h3>
             <p>Aguanta 5 turnos la zona central o elimina al rival.</p>
-            <button class="btn primary" data-start="baliza">Configurar partida</button>
+            <div class="mode-meta">4 contra 4 · el clásico del original</div><button class="btn olive" data-start="baliza">Configurar partida</button>
           </div>
           <div class="mode-card" data-modecard="dominacion">
             <img class="mode-art" src="assets/ui/modo_dominacion.png" alt="Soldados en tres zonas"/>
             <span class="tag amber">3 zonas</span><h3>Dominación</h3>
             <p>Depósito, Centro y Muelle. Primero a 10 puntos.</p>
-            <button class="btn primary" data-start="dominacion">Configurar partida</button>
+            <div class="mode-meta">4 contra 4 · 3 zonas, primero a 10</div><button class="btn olive" data-start="dominacion">Configurar partida</button>
           </div>
           <div class="mode-card" data-modecard="escolta">
             <img class="mode-art" src="assets/ui/modo_escolta.png" alt="Escuadra escoltando un dron"/>
             <span class="tag amber">Asimétrico</span><h3>Escolta del dron</h3>
             <p>Guía el dron hasta la extracción antes de 15 rondas.</p>
-            <button class="btn primary" data-start="escolta">Configurar partida</button>
+            <div class="mode-meta">Asimétrico · escolta contra defensa</div><button class="btn olive" data-start="escolta">Configurar partida</button>
           </div>
         </div>
         <div class="guerra-banner mode-card" id="guerraCard" data-world-nation-only>
