@@ -4,6 +4,7 @@ import { sculptedWeaponUnit, ownCastEntry } from '../data/cast.js';
 import { mat3, box3, makeContactShadow3, nationTintColor, camoTexture, emblemTexture, soldierColors3, toonGrad3 } from './scene.js';
 import { TEAM_A_HEX, TEAM_B_HEX, TEAM_B, SELECT_LIME_HEX } from './env.js';
 import { makeGunAnchor, attachRealGun } from './assets-weapons.js';
+import { attachNationGunTint } from './nation-gun.js';
 import { REAL, bodySpecForUnit } from './assets-real.js';
 import { MESHY_MODELS, validatedRigBoneInverses, sameRigBoneOrder } from './assets-meshy.js';
 import { worldRotationsFromLocal } from './clips.js';
@@ -135,7 +136,7 @@ export function makeRealSoldier3(un){
   tilt.add(mesh);
   const sculpted=sculptedWeaponUnit(un);
   const gun=makeGunAnchor(un);gun.position.set(0.14,0.62,-0.02);gun.visible=!sculpted;g.add(gun);
-  if(!sculpted)attachRealGun(un,gun);
+  if(!sculpted){attachRealGun(un,gun);attachNationGunTint(un,gun);}
   /* Mochila de rol, construida en código a la espalda (el frente del grupo
      es +X, por donde sale el arma): es lo que distingue a cada rol de un
      vistazo sobre la misma malla del IPA, igual que el arma de su rol. */

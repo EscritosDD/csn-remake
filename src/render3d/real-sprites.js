@@ -11,7 +11,7 @@ export const REAL_SPRITES={renderer:null,scene:null,camera:null,failed:false,cac
 
 export const REAL_SPRITE_FEET=0.77;
 
-export function realSpriteKey(un){return un.role+'|'+un.weapon+'|'+un.skin+'|'+(un.skin==='nacion'&&un.nation?un.nation.id:'std')+'|'+(un.charKey||un.name||'')+'|'+(un.charTexture||'')+'|'+(un.charMesh||'');}
+export function realSpriteKey(un){return un.role+'|'+un.weapon+'|'+(un.weaponTier==null?'':un.weaponTier)+'|'+un.skin+'|'+(un.skin==='nacion'&&un.nation?un.nation.id:'std')+'|'+(un.charKey||un.name||'')+'|'+(un.charTexture||'')+'|'+(un.charMesh||'');}
 
 export function realSpriteUnit(role,weapon,skin,nation,char){
   const r=ROLES[role];if(!r)return null;

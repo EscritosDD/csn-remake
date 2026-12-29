@@ -1,6 +1,7 @@
 import { box3, mat3 } from './scene.js';
 import { WEAPONS } from '../data/weapons.js';
 import { roleLook } from '../data/roles.js';
+import { isNationWeaponId, nationWeaponTierTint } from '../data/nation-weapons.js';
 
 export function makeGunProp3(un){
   /* El arma del original es la mitad de la silueta (70-80 % de la altura
@@ -9,7 +10,8 @@ export function makeGunProp3(un){
      munición o corredera según la familia. */
   const wcat=WEAPONS[un.weapon].cat;
   const gun=new THREE.Group();
-  const steel='#26282c',dark='#1b1d20',wood='#7a4a22',gripC='#33363b',metal='#4a4e55';
+  const tint=isNationWeaponId(un.weapon)?nationWeaponTierTint(un.weaponMetal||'bronce'):null;
+  const steel=tint?tint.color:'#26282c',dark='#1b1d20',wood='#7a4a22',gripC='#33363b',metal=tint?tint.color:'#4a4e55';
   const piece=(len,wid,hi,col,x,y,z,r)=>gun.add(box3(len,wid,hi,col||steel,x,y||0,z||0,r==null?0.5:r));
   let gl;
   if(wcat==='Lanzacohetes'){
@@ -66,6 +68,11 @@ export function makeGunProp3(un){
     if(un.weapon==='Barrett M82')piece(0.055,0.07,0.07,metal,gl+0.01,0,0);
     const lens=new THREE.Mesh(new THREE.SphereGeometry(0.022,10,10),new THREE.MeshBasicMaterial({color:0x8fd8ff}));
     lens.position.set(gl*0.45,0.065,0.032);gun.add(lens);
+  } else if(wcat==='Cuerpo a cuerpo'){
+    gl=0.52;
+    piece(gl,0.035,0.07,metal,gl*0.5,0.02,0,0.35);
+    piece(0.14,0.045,0.045,wood,0,-0.01,0,0.7);
+    piece(0.03,0.09,0.05,dark,gl*0.14,0,0);
   } else { /* Fusiles de asalto y carabinas */
     gl=0.68;
     piece(gl,0.06,0.06,steel,gl*0.5,0,0);
@@ -110,6 +117,7 @@ export function makeGunProp3(un){
   else if(wcat==='Subfusiles')gun.userData.grip={x:gl*0.22,y:-0.055,scale:gunScale};
   else if(wcat==='Ametralladoras')gun.userData.grip={x:gl*0.16,y:-0.055,scale:gunScale};
   else if(wcat==='Francotirador')gun.userData.grip={x:gl*0.18,y:-0.055,scale:gunScale};
+  else if(wcat==='Cuerpo a cuerpo')gun.userData.grip={x:0.02,y:-0.04,scale:gunScale};
   else gun.userData.grip={x:gl*0.28,y:-0.065,scale:gunScale};
   return gun;
 }

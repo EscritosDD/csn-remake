@@ -6,6 +6,7 @@ import { MEM_STORE, lsGet, lsSet, lsRemove, rngState, setTurnSeed, rng, isWeeken
 import { NATIONS, NATION_ART, SKINS } from './data/nations.js';
 import { WEAPONS, PISTOL, WEAPON_SFX, DMR_WEAPONS } from './data/weapons.js';
 import { CSN_WEAPON_MESH_FILE } from './data/weapons-csn.js';
+import { NATION_WEAPON_MESH_FILE } from './data/nation-weapons.js';
 import { originalWeaponProfile } from './render3d/assets-weapons.js';
 import { BODIES, ROLES, ROLE_NAMES, DEFAULT_SQUADS, ROLE_LOOK, roleLook, gameplayModelPresentation, ROLE_PORTRAIT, VOICE_FILES } from './data/roles.js';
 import { CHARACTERS, CHARACTER_ABILITIES, ABILITY_OBJECTS, CAST_TEXTURE_FILE, CHAR_ABILITY_ACTIONS, CHAR_VOICE, MESHY_CAST, OWN_CAST, ORIG_CAST, sculptedWeaponUnit } from './data/cast.js';
@@ -22,7 +23,7 @@ import { activeOriginalMission } from './ui/ui-shell.js';
 import { wireCampaignUI, renderTutorialStep, hideTutorialStep, tutorialHint, renderCampaignRadio, showMissionBriefing } from './ui/campaign-ui.js';
 import { configureTutorial, startTutorial as startTutorialFlow, skipTutorial, replayTutorial, tutorialAdvance, tutorialEvent, tutorialCheck, isTutorialActive, tutorialStep, tutorialIndex, LS_TUTORIAL } from './game/tutorial.js';
 "use strict";
-Object.assign(WEAPON_MESH_FILE,CSN_WEAPON_MESH_FILE);
+Object.assign(WEAPON_MESH_FILE,CSN_WEAPON_MESH_FILE,NATION_WEAPON_MESH_FILE);
 import { WORLD_ORIGINAL, WORLD_NATION, getWorldMode } from './data/worlds.js';
 import { enterWorld, loadWorldMode } from './ui/index.js';
 let flowStep='world';

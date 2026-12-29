@@ -13,6 +13,7 @@ export * from './asset-cache.js';
 export * from './gltf-loader.js';
 export * from './gun-pose.js';
 export * from './gun.js';
+export * from './nation-gun.js';
 export * from './real-sprites.js';
 export * from './retarget.js';
 export * from './scene.js';
