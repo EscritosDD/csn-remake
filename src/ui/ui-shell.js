@@ -11,6 +11,8 @@ import { STEP_META, AUX_LABELS, AUX_HINTS } from '../data/ui-copy.js';
 import { lsGet, lsSet } from '../core/storage.js';
 import { LS_WORLD, WORLD_ORIGINAL, WORLD_NATION, getWorldMode, setWorldMode, isNationWorld } from '../data/worlds.js';
 import { loadNationLiveState, nationLiveChipText } from '../game/nation-live.js';
+import { nationAiWeaponForRole, nationLoadoutSet, nationLoadoutWeapon, nationWeaponsForRole } from '../data/nation-weapons.js';
+import { weaponProgressInfo } from '../game/weapon-progress.js';
 import { REAL } from '../render3d/assets-real.js';
 import { weaponCoverURL } from '../render3d/assets-weapons.js';
 import { realSpriteUnit, renderRealSprite } from '../render3d/real-sprites.js';
@@ -469,31 +471,36 @@ export function squadRows(containerId,team){
   const origOnly=!!mission;
   const fixed=mission?(team==='A'?mission.playerRoster:mission.enemyRoster):null;
   const progress=loadCampaign();
+  const nation=isNationWorld()&&!origOnly;
+  const aiRival=team==='B'&&setup.opp==='ia';
+  const weaponFor=r=>nation?(aiRival?nationAiWeaponForRole(r):nationLoadoutWeapon(team,r)):ROLES[r].weapons[0];
   for(let i=0;i<setup.fmt;i++){
     const fixedDef=fixed&&fixed[i];
     const role=fixedDef?fixedDef.role:def[i];
-    const weapon=fixedDef?fixedDef.weapon:ROLES[role].weapons[0];
+    const weapon=fixedDef?fixedDef.weapon:weaponFor(role);
     const bonus=team==='A'&&setup.mode==='campana'?(progress.vet[i]||0):0;
     const skin=team==='A'?(myNation?setup.skinA:'estandar'):(setup.opp==='local'?setup.skinB:'estandar');
     const row=document.createElement('div');row.className='squad-row';
-    row.innerHTML=squadCardMarkup({team,i,role,weapon,fixedDef,origOnly,skin,bonusHp:bonus*25,bonusEnergy:bonus,ROLES,BODIES,WEAPONS,ROLE_NAMES,portraitURL:rolePortraitURL,weaponURL:weaponCoverURL});
+    row.innerHTML=squadCardMarkup({team,i,role,weapon,fixedDef,origOnly,skin,weaponTierIndex:nation&&aiRival?0:null,bonusHp:bonus*25,bonusEnergy:bonus,ROLES,BODIES,WEAPONS,ROLE_NAMES,portraitURL:rolePortraitURL,weaponURL:weaponCoverURL});
     el.appendChild(row);
     const rsel=row.querySelector('[data-kind="role"]');
     const wsel=row.querySelector('[data-kind="weapon"]');
     const csel=row.querySelector('[data-kind="char"]');
     let opts=[];
-    const paint=()=>updateSquadCard(row,{role:rsel.value||role,weapon:wsel.value||weapon,fixedDef,skin,bonusHp:bonus*25,bonusEnergy:bonus,chars:opts,characterKey,ROLES,BODIES,WEAPONS,portraitURL:rolePortraitURL,weaponURL:weaponCoverURL});
+    const paint=()=>updateSquadCard(row,{role:rsel.value||role,weapon:wsel.value||weapon,fixedDef,skin,weaponTierIndex:nation&&aiRival?0:null,bonusHp:bonus*25,bonusEnergy:bonus,chars:opts,characterKey,ROLES,BODIES,WEAPONS,portraitURL:rolePortraitURL,weaponURL:weaponCoverURL});
     const fill=()=>{
       const r=rsel.value||role;
       const chosen=fixedDef?rosterKey(fixedDef.charName):(setup.squadChars[team]&&setup.squadChars[team][i])||'';
-      const picked=fillSquadSelects(row,{role:r,weapon,fixedDef,fixedCharKey:fixedDef?rosterKey(fixedDef.charName):'',chars:charsForRole(r,origOnly),characterKey,ROLES,selectedCharKey:chosen});
+      const weaponOptions=nation&&!fixedDef?nationWeaponsForRole(r).map(w=>({value:w.id,label:aiRival?w.name:w.name+' · '+weaponProgressInfo(w.id).label})):null;
+      const picked=fillSquadSelects(row,{role:r,weapon,fixedDef,weaponOptions,selectedWeapon:fixedDef?fixedDef.weapon:weaponFor(r),fixedCharKey:fixedDef?rosterKey(fixedDef.charName):'',chars:charsForRole(r,origOnly),characterKey,ROLES,selectedCharKey:chosen});
+      if(nation&&aiRival)wsel.disabled=true;
       opts=picked.chars;
       if(!setup.squadChars[team])setup.squadChars[team]={};
       setup.squadChars[team][i]=picked.charKey;
       paint();
     };
     csel.onchange=()=>{if(!setup.squadChars[team])setup.squadChars[team]={};setup.squadChars[team][i]=csel.value;paint();};
-    wsel.onchange=paint;
+    wsel.onchange=()=>{if(nation&&!fixedDef&&!aiRival)nationLoadoutSet(team,rsel.value||role,wsel.value);paint();};
     rsel.onchange=fill;fill();
   }
 }

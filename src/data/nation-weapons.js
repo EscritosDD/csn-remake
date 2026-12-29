@@ -202,3 +202,11 @@ export function nationLoadoutSet(team,role,id){
   nationLoadoutSave(data);
   return id;
 }
+
+export function weaponTierLabelForIndex(tierIndex){
+  const tier=Math.max(0,Math.min(15,Math.floor(Number(tierIndex))||0));
+  if(tier>=15)return '5★ Soberano';
+  const stars=Math.floor(tier/3)+1;
+  const metal=['Bronce','Plata','Oro'][tier%3];
+  return stars+'★ '+metal;
+}

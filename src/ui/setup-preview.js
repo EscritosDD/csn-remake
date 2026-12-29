@@ -1,5 +1,20 @@
 import { getWorldMode, WORLD_ORIGINAL } from '../data/worlds.js';
 import { CSN_WEAPONS } from '../data/weapons-csn.js';
+import { armaPropiaArtInfo } from '../data/armas-propias.js';
+import { isNationWeaponId, weaponDisplayName, weaponTierLabelForIndex } from '../data/nation-weapons.js';
+import { weaponProgressInfo } from '../game/weapon-progress.js';
+
+function previewWeaponBits(weapon,opts){
+  if(isNationWeaponId(weapon)){
+    const fixedTier=opts.weaponTierIndex!=null?opts.weaponTierIndex:null;
+    const info=fixedTier==null?weaponProgressInfo(weapon):null;
+    const tierIndex=fixedTier==null?(info?info.tierIndex:0):fixedTier;
+    const art=armaPropiaArtInfo(weapon,tierIndex);
+    return {name:weaponDisplayName(weapon),cover:art.path,art:true,
+      tier:weaponTierLabelForIndex(tierIndex)+(info?' · Nv. '+info.level:'')+(info&&info.bonus>0?' · +'+Math.round(info.bonus*100)+' %':'')};
+  }
+  return {name:weaponDisplayName(weapon),cover:opts.weaponURL?opts.weaponURL(weapon):'',art:false,tier:''};
+}
 
 export function mapPreviewURL(mapId,defs,geo){
   const def=defs&&defs[mapId]||null;
@@ -20,14 +35,15 @@ export function squadCardMarkup(opts){
   const moveCost=body.moveCost||2;
   const locked=opts.fixedDef?'disabled':'';
   const portrait=opts.portraitURL?opts.portraitURL(role,opts.fixedDef||opts.char,opts.skin):'';
-  const cover=opts.weaponURL?opts.weaponURL(weapon):'';
+  const bits=previewWeaponBits(weapon,opts);
+  const cover=bits.cover;
   return '<div class="squad-card" data-slot="'+previewEsc(opts.i)+'" data-team="'+previewEsc(opts.team)+'">'+
     '<div class="sq-card-head"><span class="slot-num">'+(opts.i+1)+'</span>'+
     '<img class="sq-ico" src="'+previewEsc(portrait||'assets/ui/retrato_capitan.png')+'" alt=""/>'+
     '<div class="sq-id"><b class="sq-role">'+previewEsc(role)+'</b><span class="sq-char">'+previewEsc(opts.fixedDef&&opts.fixedDef.charName||(opts.char&&opts.char.name)||'')+'</span>'+
     '<small class="sq-body">'+previewEsc(body.name||'')+' · '+hp+' PV · '+energy+' ⚡</small></div></div>'+
-    '<div class="sq-weapon">'+(cover?'<img class="sq-weapon-cover" src="'+previewEsc(cover)+'" alt=""/>':'')+
-    '<div><b class="sq-weapon-name">'+previewEsc(weapon)+'</b><span class="sq-weapon-stats">⚡ '+(w.cost==null?'—':w.cost)+' · 💥 '+(w.dmg==null?'—':w.dmg)+' · 🎯 '+(w.rng==null?'—':w.rng)+'</span></div></div>'+
+    '<div class="sq-weapon"><img class="sq-weapon-cover'+(bits.art?' sq-weapon-art':'')+'" src="'+previewEsc(cover||'')+'" alt=""'+(cover?'':' hidden')+'/>'+
+    '<div><b class="sq-weapon-name">'+previewEsc(bits.name)+'</b><span class="sq-weapon-stats">⚡ '+(w.cost==null?'—':w.cost)+' · 💥 '+(w.dmg==null?'—':w.dmg)+' · 🎯 '+(w.rng==null?'—':w.rng)+(bits.tier?' · '+previewEsc(bits.tier):'')+'</span></div></div>'+
     '<div class="sq-bars"><div><span>PV</span><i class="sq-bar sq-bar-hp"><b style="width:'+Math.min(100,hp/3)+ '%"></b></i><em class="sq-hp">'+hp+'</em></div>'+
     '<div><span>⚡</span><i class="sq-bar sq-bar-en"><b style="width:'+Math.min(100,energy/18*100)+'%"></b></i><em class="sq-en">'+energy+'</em></div>'+
     '<div><span>MOV</span><i class="sq-bar sq-bar-mv"><b style="width:'+(moveCost/3*100)+'%"></b></i><em class="sq-mv">'+moveCost+' ⚡</em></div></div>'+
@@ -45,9 +61,11 @@ export function fillSquadSelects(row,opts){
   const option=(value,label)=>'<option value="'+previewEsc(value)+'">'+previewEsc(label)+'</option>';
   if(rsel)rsel.innerHTML=roles.map(r=>option(r,r)).join('');
   if(rsel)rsel.value=role;
-  const weapons=opts.fixedDef?[opts.fixedDef.weapon]:((((opts.ROLES||{})[role]||{}).weapons||[]).filter(w=>getWorldMode()!==WORLD_ORIGINAL||!CSN_WEAPONS[w]));
-  const weapon=weapons.includes(opts.weapon)?opts.weapon:(weapons[0]||'');
-  if(wsel)wsel.innerHTML=weapons.map(w=>option(w,w)).join('');
+  const weaponOptions=opts.weaponOptions&&opts.weaponOptions.length?opts.weaponOptions:null;
+  const weapons=weaponOptions?weaponOptions.map(o=>o.value):(opts.fixedDef?[opts.fixedDef.weapon]:((((opts.ROLES||{})[role]||{}).weapons||[]).filter(w=>getWorldMode()!==WORLD_ORIGINAL||!CSN_WEAPONS[w])));
+  const wanted=opts.selectedWeapon||opts.weapon;
+  const weapon=weapons.includes(wanted)?wanted:(weapons[0]||'');
+  if(wsel)wsel.innerHTML=weaponOptions?weaponOptions.map(o=>option(o.value,o.label)).join(''):weapons.map(w=>option(w,w)).join('');
   if(wsel)wsel.value=weapon;
   const chars=(opts.chars||[]).map(c=>({key:opts.characterKey(c),name:c.name,ref:c}));
   const charOptions=opts.fixedDef&&opts.fixedCharKey?[{key:opts.fixedCharKey,name:opts.fixedDef.charName||opts.fixedDef.role,ref:null}]:chars;
@@ -76,15 +94,16 @@ export function updateSquadCard(row,opts){
   set('.sq-role',role);
   set('.sq-char',opts.fixedDef&&opts.fixedDef.charName||(char&&char.name)||'');
   set('.sq-body',(body.name||'')+' · '+hp+' PV · '+energy+' ⚡');
-  set('.sq-weapon-name',weapon);
-  set('.sq-weapon-stats','⚡ '+(w.cost==null?'—':w.cost)+' · 💥 '+(w.dmg==null?'—':w.dmg)+' · 🎯 '+(w.rng==null?'—':w.rng));
+  const bits=previewWeaponBits(weapon,opts);
+  set('.sq-weapon-name',bits.name);
+  set('.sq-weapon-stats','⚡ '+(w.cost==null?'—':w.cost)+' · 💥 '+(w.dmg==null?'—':w.dmg)+' · 🎯 '+(w.rng==null?'—':w.rng)+(bits.tier?' · '+bits.tier:''));
   set('.sq-hp',hp);
   set('.sq-en',energy);
   set('.sq-mv',(body.moveCost||2)+' ⚡');
   const portrait=row.querySelector('.sq-ico');
   if(portrait)portrait.src=opts.portraitURL?opts.portraitURL(role,char||opts.fixedDef,opts.skin)||'assets/ui/retrato_capitan.png':'assets/ui/retrato_capitan.png';
   const cover=row.querySelector('.sq-weapon-cover');
-  if(cover&&opts.weaponURL)cover.src=opts.weaponURL(weapon)||'';
+  if(cover){cover.src=bits.cover||'';cover.hidden=!bits.cover;cover.classList.toggle('sq-weapon-art',!!bits.art);}
   const hpBar=row.querySelector('.sq-bar-hp b'),enBar=row.querySelector('.sq-bar-en b'),mvBar=row.querySelector('.sq-bar-mv b');
   if(hpBar)hpBar.style.width=Math.min(100,hp/3)+'%';
   if(enBar)enBar.style.width=Math.min(100,energy/18*100)+'%';

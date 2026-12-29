@@ -11,6 +11,9 @@ import { tutorialCheck, tutorialEvent } from '../game/tutorial.js';
 import { ARTY_COST, ARTY_DMG, ARTY_RANGE, BEES_COST, BEES_DMG, BEES_RANGE, BEES_TURNS, COVER_COST, CRATE_COST, GAS_COST, GAS_DMG, GAS_TURNS, MOLOTOV_COST, MOLOTOV_DMG, MOLOTOV_TURNS, ORB_COST, ORB_DMG, ORB_RANGE, SHIELD_COST, SWEEP_COST, SWEEP_RANGE, TELE_COST, TELE_RANGE, TOOL_COST, TOOL_HEAL, TOOL_RANGE, TRANQ_COST, TRANQ_RANGE, TRUNK_COST, TRUNK_DMG, WATER_COST, WATER_PUSH, WATER_RANGE, useShield, useToolkit } from '../game/gadgets.js';
 import { $, DOM_MAX_ROUNDS, DOM_TARGET, ESCORT_GUIDES_PER_ROUND, ESCORT_MAX_ROUNDS, domControl, domZones, effMode, escortExt, flagHTML, emblemHTML, portraitKey, rolePortraitURL, setStep, syncPlayingViewport, toast } from './ui-shell.js';
 import { vitalsMarkup } from './arcade-hud.js';
+import { armaPropiaArtInfo } from '../data/armas-propias.js';
+import { isNationWeaponId, weaponDisplayName, weaponTierLabelForIndex } from '../data/nation-weapons.js';
+import { weaponProgressInfo } from '../game/weapon-progress.js';
 
 const MODE_LABELS={eliminacion:'Eliminación',dominacion:'Dominación',escolta:'Escolta del dron',guerra:'Guerra de Naciones',tutorial:'Instrucción de Dave',campana:'Campaña',baliza:'Baliza'};
 const roundLabelText=g=>{const m=effMode(g);return 'R'+g.round+(m==='dominacion'?'/'+DOM_MAX_ROUNDS:m==='escolta'?'/'+ESCORT_MAX_ROUNDS:'')+' · '+g.map.name+' · '+(MODE_LABELS[m]||m)+(g.mode==='campana'?' '+(g.campaignMission+1):'');};
@@ -59,9 +62,14 @@ export function updateUI(){
   const ab=hudAbility(u);
   const abBg=u.team==='A'?'assets/ui/orig/CharAbility_background_blue.png':'assets/ui/orig/CharAbility_background_red.png';
   const abChip='<span class="ab-chip" style="background-image:url(\''+abBg+'\')" title="'+ab.d+'">'+(ab.icon?'<img class="ab-ico" src="assets/ui/ability/'+ab.icon+'.png" alt=""/>':'')+ab.n+'</span>';
+  const ownWeapon=isNationWeaponId(u.weapon);
+  const ownInfo=ownWeapon?weaponProgressInfo(u.weapon):null;
+  const ownTier=ownWeapon?(u.weaponTier!=null?u.weaponTier:(ownInfo?ownInfo.tierIndex:0)):null;
+  const ownArt=ownWeapon?armaPropiaArtInfo(u.weapon,ownTier):null;
+  const ownTierLabel=ownWeapon?weaponTierLabelForIndex(ownTier):'';
   const wpMesh=(typeof WEAPON_MESH_FILE!=='undefined'?WEAPON_MESH_FILE[u.weapon]:null);
-  const wpCover=wpMesh&&typeof WEAPON_COVER_BY_FILE!=='undefined'&&WEAPON_COVER_BY_FILE[wpMesh]?'<img class="wp-cover" src="assets/weapons/covers/'+WEAPON_COVER_BY_FILE[wpMesh]+'.png" alt=""/>':'';
-  const wpOrig=wpMesh&&typeof WEAPONS_ORIGINAL!=='undefined'&&WEAPONS_ORIGINAL[wpMesh]?WEAPONS_ORIGINAL[wpMesh].name:null;
+  const wpCover=ownWeapon?'<img class="wp-cover wp-art" src="'+ownArt.path+'" alt="Arte de '+weaponDisplayName(u.weapon)+'"/>':(wpMesh&&typeof WEAPON_COVER_BY_FILE!=='undefined'&&WEAPON_COVER_BY_FILE[wpMesh]?'<img class="wp-cover" src="assets/weapons/covers/'+WEAPON_COVER_BY_FILE[wpMesh]+'.png" alt=""/>':'');
+  const wpOrig=!ownWeapon&&wpMesh&&typeof WEAPONS_ORIGINAL!=='undefined'&&WEAPONS_ORIGINAL[wpMesh]?WEAPONS_ORIGINAL[wpMesh].name:null;
   let tileCov=0;[[1,0],[-1,0],[0,1],[0,-1]].forEach(dd=>{const o=obAt(u.x+dd[0],u.y+dd[1]);if(!o)return;const lv=o.type==='wall'||o.type==='shelf'?3:(o.type==='crate'?(o.hp>o.maxHp/2?2:1):0);if(lv>tileCov)tileCov=lv;});
   const covIco=tileCov>0?'<img class="cov-ico" src="assets/ui/orig/hud_icon_emote_cover'+(tileCov*25)+'.png" alt=""/>':'';
   const covTxt=tileCov>0?' · '+covIco+' Cobertura '+tileCov+' (−'+[0,12,25,40][tileCov]+'%)':'';
@@ -125,7 +133,7 @@ export function updateUI(){
   syncPlayingViewport();
   document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
     const act=b.dataset.act;
-    if(act==='shoot'){G.actionMode='shoot';toast('Toca a un enemigo en alcance para disparar con '+u.weapon+'. Pasa el cursor sobre él para ver la puntería.');}
+    if(act==='shoot'){G.actionMode='shoot';toast('Toca a un enemigo en alcance para disparar con '+weaponDisplayName(u.weapon)+'. Pasa el cursor sobre él para ver la puntería.');}
     if(act==='pistol'){G.actionMode='pistol';toast('Toca a un enemigo a 3 casillas o menos para disparar la M9.');}
     if(act==='grenade'){G.actionMode='grenade';tutorialEvent('grenade',{armed:true});toast('Toca la casilla destino de la M67 (máx. 3 casillas).');}
     if(act==='smoke'){G.actionMode='smoke';toast('Toca la casilla centro de la cortina M18 (máx. 4 casillas): tapará esa casilla y las 4 adyacentes durante 2 rondas.');}
@@ -152,5 +160,5 @@ export function updateUI(){
     if(act==='guide'){G.actionMode='drone';toast('Toca una casilla libre pegada al dron para moverlo ahí: cuesta 2 ⚡ de '+u.role+' y cuenta como uno de los '+ESCORT_GUIDES_PER_ROUND+' guiados de la ronda.');}
     updateUI();draw();
   });
-  $('#weaponInfo').innerHTML=(wpCover?'<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">'+wpCover+'<span><b style="color:var(--ink)">'+u.weapon+'</b>'+(wpOrig?' <span class="sub">· original: '+wpOrig+'</span>':'')+'</span></div>':'')+'<b style="color:var(--ink)">'+u.weapon+'</b> · '+w.cat+'<br>'+w.real+'<br><span style="color:var(--ink)">En el juego:</span> '+w.dmg+' daño · alcance '+w.rng+' casillas · '+w.cost+' ⚡. '+w.note+'<br><br>'+(BODIES&&BODIES[u.body]?BODIES[u.body].name:u.body)+' · ('+(u.x+1)+','+(u.y+1)+')'+(inBeacon(u.x,u.y)?' · en la baliza':'')+(u.overwatch?' · en vigilancia':'')+covTxt;
+  $('#weaponInfo').innerHTML=(wpCover?'<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">'+wpCover+'<span><b style="color:var(--ink)">'+weaponDisplayName(u.weapon)+'</b>'+(wpOrig?' <span class="sub">· original: '+wpOrig+'</span>':'')+(ownWeapon?' <span class="sub">· '+ownTierLabel+(ownArt.hasTierArt?'':' · arte estándar')+'</span>':'')+'</span></div>':'')+'<b style="color:var(--ink)">'+weaponDisplayName(u.weapon)+'</b> · '+w.cat+'<br>'+w.real+'<br><span style="color:var(--ink)">En el juego:</span> '+w.dmg+' daño · alcance '+w.rng+' casillas · '+w.cost+' ⚡. '+w.note+(ownWeapon?'<br><span style="color:var(--ink)">Peldaño:</span> '+ownTierLabel+(u.team==='A'?(u.weaponStarDmg>0?' · bonus de estrella +'+Math.round(u.weaponStarDmg*100)+' % de daño aplicado':' · sin bonus de estrella en esta partida'):''):'')+'<br><br>'+(BODIES&&BODIES[u.body]?BODIES[u.body].name:u.body)+' · ('+(u.x+1)+','+(u.y+1)+')'+(inBeacon(u.x,u.y)?' · en la baliza':'')+(u.overwatch?' · en vigilancia':'')+covTxt;
 }

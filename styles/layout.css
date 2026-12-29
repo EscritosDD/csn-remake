@@ -284,6 +284,8 @@ body{background-image:radial-gradient(1100px 500px at 50% -80px, rgba(242,178,52
 .ab-chip img.ab-ico{width:22px;height:22px;margin:0;border-radius:5px;vertical-align:middle}
 
 .wp-cover{width:34px;height:34px;vertical-align:middle;margin-right:6px;border-radius:4px}
+.wp-art{width:72px;height:44px;object-fit:cover;border-radius:6px}
+.sq-weapon-art{object-fit:cover;border-radius:6px}
 
 .cov-ico{width:18px;height:18px;vertical-align:-4px;margin:0 2px}
 
