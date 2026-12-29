@@ -145,7 +145,19 @@ export function nationWeaponsForRole(role){
   return armasPropiasForRole(role);
 }
 
+export const NATION_DEFAULT_WEAPON={
+  'Francotirador':'csn_tac50_sniper',
+  'Artillero':'csn_m249_saw',
+  'Espía':'csn_vityaz_spy',
+  'Médico':'csn_g36c_medic',
+  'Ingeniero':'csn_spas12_engineer',
+  'Comando':'csn_m4_carbine',
+  'Capitán':'csn_hk417_officer'
+};
+
 export function defaultNationWeaponForRole(role){
+  const chosen=NATION_DEFAULT_WEAPON[role];
+  if(chosen&&ARMAS_PROPIAS_BY_ID[chosen]&&ARMAS_PROPIAS_BY_ID[chosen].role===role)return chosen;
   const list=armasPropiasForRole(role);
   const main=list.find(weapon=>weapon.slot==='Principal');
   return main?main.id:(list[0]?list[0].id:null);
