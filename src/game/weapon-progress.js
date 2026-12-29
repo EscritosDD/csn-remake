@@ -78,6 +78,17 @@ export function weaponStarBonusForLevel(level){
   return (weaponStarsForLevel(level)-1)*STAR_DMG_STEP;
 }
 
+export function weaponStarBonusApplies(gate){
+  if(!gate||gate.team!=='A'||!gate.nationWorld)return false;
+  if(gate.mode==='guerra'||gate.mode==='campana'||gate.mode==='tutorial'||gate.isTutorial)return false;
+  return isCsnWeapon(gate.weapon);
+}
+
+export function weaponStarBonusForUnit(gate,progress){
+  if(!weaponStarBonusApplies(gate))return 0;
+  return weaponStarBonusForLevel(weaponLevelGet(gate.weapon,progress));
+}
+
 export function weaponUpgradeCost(level){
   const n=clampWeaponLevel(level);
   if(n>=WEAPON_LEVEL_MAX)return null;

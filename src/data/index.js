@@ -7,3 +7,4 @@ export * from './map-pieces.js';
 export * from './ui-copy.js';
 export * from './story.js';
 export * from './armas-propias.js';
+export * from './nation-weapons.js';

@@ -9,7 +9,8 @@ import { CLIPLIB } from '../render3d/clips.js';
 import { REAL, ensureSquadBodies } from '../render3d/assets-real.js';
 import { planSpawns } from './board.js';
 import { isNationWorld } from '../data/worlds.js';
-import { isCsnWeapon, weaponLevelGet, weaponStarBonusForLevel } from './weapon-progress.js';
+import { weaponProgressInfo, weaponStarBonusForUnit } from './weapon-progress.js';
+import { isNationWeaponId, weaponDisplayName } from '../data/nation-weapons.js';
 import { loadNationLiveState, nationLiveAppliedEffect, nationLiveAppliesToMatch, nationLiveLogText } from './nation-live.js';
 
 export const SPAWNS_A=[{x:0,y:3},{x:0,y:5},{x:1,y:6},{x:0,y:7},{x:0,y:6}];
@@ -80,11 +81,15 @@ export function makeUnit(team,def,i,nation,skin,slots){
   if(team==='A'&&setup.mode==='campana'){const c=loadCampaign();vetLevel=(c.vet&&c.vet[i])||0;if(vetLevel>0){maxHp+=vetLevel*25;hp=maxHp;maxEnergy+=vetLevel;energy=maxEnergy;}}
   /* Dificultad de la IA: solo la escuadra rival cuando juega la máquina */
   if(team==='B'&&setup.opp==='ia'){if(setup.difficulty==='veterano'){maxEnergy+=1;energy=maxEnergy;}else if(setup.difficulty==='elite'){maxEnergy+=2;energy=maxEnergy;maxHp+=25;hp=maxHp;}}
-  const weaponStarDmg=(team==='A'&&isNationWorld()&&setup.mode!=='guerra'&&setup.mode!=='campana'&&setup.mode!=='tutorial'&&!setup.isTutorial&&isCsnWeapon(def.weapon))?weaponStarBonusForLevel(weaponLevelGet(def.weapon)):0;
+  const weaponStarDmg=weaponStarBonusForUnit({team:team,nationWorld:isNationWorld(),mode:setup.mode,isTutorial:!!setup.isTutorial,weapon:def.weapon});
+  const ownWeapon=isNationWeaponId(def.weapon);
+  const ownInfo=ownWeapon&&(team==='A'||setup.opp==='local')?weaponProgressInfo(def.weapon):null;
+  const weaponTier=ownWeapon?(ownInfo?ownInfo.tierIndex:0):null;
+  const weaponMetal=ownWeapon?(ownInfo?ownInfo.metal:'bronce'):null;
   const liveGate={nationWorld:isNationWorld(),mode:setup.mode,isTutorial:!!setup.isTutorial};
   const live=nationLiveAppliesToMatch(liveGate)?nationLiveAppliedEffect(loadNationLiveState(),nation&&nation.id,liveGate):null;
   if(live&&live.trait==='moral'&&live.effect){hp=Math.max(1,hp+live.effect);maxHp=Math.max(1,maxHp+live.effect);}
-  const u={id:++uid,team,role:def.role,name:ch?ch.name:def.role,charKey:characterKey(ch),charName:ch?ch.name:def.role,charBio:ch?ch.bio:'',charTexture:ch&&ch.texture?ch.texture:'',charMesh:ch&&ch.mesh?ch.mesh:'',charAbilities:charAbilitiesFor(ch),weapon:def.weapon,weaponStarDmg:weaponStarDmg,skin:skin||'nacion',x:sp.x,y:sp.y,dx:sp.x,dy:sp.y,hp:hp,maxHp:maxHp,
+  const u={id:++uid,team,role:def.role,name:ch?ch.name:def.role,charKey:characterKey(ch),charName:ch?ch.name:def.role,charBio:ch?ch.bio:'',charTexture:ch&&ch.texture?ch.texture:'',charMesh:ch&&ch.mesh?ch.mesh:'',charAbilities:charAbilitiesFor(ch),weapon:def.weapon,weaponStarDmg:weaponStarDmg,weaponTier:weaponTier,weaponMetal:weaponMetal,skin:skin||'nacion',x:sp.x,y:sp.y,dx:sp.x,dy:sp.y,hp:hp,maxHp:maxHp,
     energy:energy,maxEnergy:maxEnergy,alive:true,invisible:false,invisTurns:0,suppressed:false,stunned:false,stunFresh:false,vetLevel:vetLevel,slotIndex:i,
     grenades:def.role==='Comando'?2:1,flashes:def.role==='Comando'?2:0,smokes:def.role==='Espía'?2:0,mines:def.role==='Ingeniero'?2:0,covers:def.role==='Ingeniero'?2:0,gases:def.role==='Artillero'?2:0,sweeps:def.role==='Espía'?1:0,molotovs:def.role==='Artillero'?2:0,crates:def.role==='Médico'?2:0,teleports:def.role==='Espía'?1:0,shields:def.role==='Comando'?1:0,arty:def.role==='Artillero'?2:0,trunks:0,bees:def.role==='Espía'?1:0,tranqs:def.role==='Espía'?1:0,water:def.role==='Comando'?2:0,toolkits:def.role==='Ingeniero'?2:0,orbitals:def.role==='Artillero'?1:0,heals:2,revives:1,captainUsed:false,movedThisTurn:false,
     specialUsedTurn:false,onceUsed:false,nation,hasShot:false,
@@ -148,7 +153,11 @@ export function selectUnit(u){if(!u)return;G.selected=u;G.actionMode='move';if(u
 export function spendEnergy(u,n){u.energy-=n;}
 
 export function fireClipFor(weaponName){
-  const cat=(WEAPONS[weaponName]||{}).cat;
+  const w=WEAPONS[weaponName]||{};
+  const cat=w.cat;
+  if(weaponName==='csn_vulcan_minigun')return 'fireMini';
+  if(w.nation&&cat==='Pistolas')return w.dmg>=34?'fire1hHeavy':'fire1h';
+  if(w.nation&&cat==='Francotirador')return w.dmg<55?'fire2h':'fireHeavy';
   if(weaponName==='M1911'||weaponName==='Desert Eagle')return 'fire1hHeavy';
   if(weaponName==='MP7'||weaponName==='UMP45'||weaponName==='KRISS Vector')return 'fire1hBurst';
   if(cat==='Subfusiles')return 'fireBurst';
@@ -185,7 +194,7 @@ export function damage(target,dmg,srcLabel,srcTeam){
   if(delayed)target._pendingHit={t:FX.t,amt:target._hitAmt,kind:kind,death:false};
   else target._hitT=FX.t;
   /* Impacto seco del original (bala), solo en dano no explosivo. */
-  if(!expl&&(!CLIPLIB.ready||window.__noClips||REDUCED_MOTION||VIEW_MODE!=='3d')){try{auPlay('sfx/weapons/bullet_hit_0'+(1+Math.floor(Math.random()*2))+'.mp3',0.25);}catch(e){}}
+  if(!expl&&!isNationWorld()&&(!CLIPLIB.ready||window.__noClips||REDUCED_MOTION||VIEW_MODE!=='3d')){try{auPlay('sfx/weapons/bullet_hit_0'+(1+Math.floor(Math.random()*2))+'.mp3',0.25);}catch(e){}}
   if(target.hp<=0&&target._deathT==null){
     if(delayed&&target._pendingHit)target._pendingHit.death=true;
     else{target._deathT=FX.t;target._deathKind=kind;}
@@ -197,7 +206,7 @@ export function damage(target,dmg,srcLabel,srcTeam){
 }
 
 export function explodeBarrel(b,srcLabel,srcTeam){
-  try{auPlay('sfx/weapons/cluster_explode.mp3',0.6);}catch(e){}
+  if(!isNationWorld())try{auPlay('sfx/weapons/cluster_explode.mp3',0.6);}catch(e){}
   if(!b.alive)return;b.alive=false;G.lastMoveUndo=null;FX.shake=11;sfx('boom');fxBurst(b.x,b.y,22,'#ffb03a');fxFloat(b.x,b.y,'💥','#ffe1a8');if(typeof fx3Explosion==='function')fx3Explosion(b.x,b.y,'expl');
   log('💥 ¡Barril explotado por '+srcLabel+'! 70 de daño en las casillas adyacentes.');
   G.units.filter(u=>u.alive&&cheb(u,b)<=1).forEach(u=>damage(u,70,'La explosión del barril',srcTeam));
@@ -225,7 +234,7 @@ export function applyShotDamage(shooter){
         if(!dx&&!dy)continue;const nx=target.x+dx,ny=target.y+dy;
         if(nx<0||ny<0||nx>=W||ny>=H)continue;
         if(blocked(nx,ny)||G.units.some(o=>o!==target&&o.alive&&o.x===nx&&o.y===ny))continue;
-        target.x=nx;target.y=ny;target.dx=nx;target.dy=ny;log('💥 El empujón de '+weaponName+' desplaza a '+target.role+' a ('+(nx+1)+','+(ny+1)+').');checkMines(target);break;
+        target.x=nx;target.y=ny;target.dx=nx;target.dy=ny;log('💥 El empujón de '+weaponDisplayName(weaponName)+' desplaza a '+target.role+' a ('+(nx+1)+','+(ny+1)+').');checkMines(target);break;
       }
     }
     if(crit&&target.x!=null)fxFloat(target.x,target.y-0.25,'¡CRÍTICO!','#ffd94d');
@@ -234,12 +243,12 @@ export function applyShotDamage(shooter){
        rocketlauncher_fire y el impacto lleva su propio sonido del
        original. Los lanzagranadas no lo necesitan: su cluster_explode
        ya suena al disparar. */
-    if(w.aoe&&w.cat==='Lanzacohetes'&&target.x!=null)try{auPlay('sfx/weapons/launcher_explode.mp3',0.55);}catch(e){}
+    if(w.aoe&&w.cat==='Lanzacohetes'&&target.x!=null&&!isNationWorld())try{auPlay('sfx/weapons/launcher_explode.mp3',0.55);}catch(e){}
     if(w.aoe&&target.role){G.units.filter(u=>u.alive&&u!==target&&cheb(u,target)<=1).forEach(u=>damage(u,Math.round(dmg*0.45),shooter.role+' · salpicadura',shooter.team));if(G.drone&&G.drone.alive&&target!==G.drone&&cheb(G.drone,target)<=1)damage(G.drone,Math.round(dmg*0.45),shooter.role+' · salpicadura',shooter.team);explodeNear(target,shooter.team);}
     if(w.supp&&target.alive&&!target.isDrone){target.suppressed=true;log(target.role+' queda suprimido: −2 de energía en su siguiente turno.');}
   } else if(!shot.hit&&target&&target.x!=null){
     fxFloat(target.x,target.y,'FALLO','#b8c2b0');
-    log(shooter.role+' ('+shooter.team+') dispara con '+weaponName+(opts.isReturn?' (respuesta)':'')+' y <b>falla</b> ('+p+'% de acierto).');
+    log(shooter.role+' ('+shooter.team+') dispara con '+weaponDisplayName(weaponName)+(opts.isReturn?' (respuesta)':'')+' y <b>falla</b> ('+p+'% de acierto).');
   }
   if(target&&target._visualDelayUntil!=null&&(!shot.hit||!target.alive))target._visualDelayUntil=null;
   /* Fuego de respuesta: todas las armas lo llevan activado en el original.
@@ -268,8 +277,8 @@ export function tryShoot(shooter,target,weaponName,multiplier,opts){
   if(G&&target&&target.x!=null)G._camFocus={x:target.x,y:target.y,until:Date.now()+2600};
   const w=WEAPONS[weaponName];
   const freeCost=!!opts.freeCost;
-  if(!freeCost&&shooter.energy<w.cost){toast('Energía insuficiente: '+weaponName+' cuesta '+w.cost+' ⚡.');return false;}
-  if(w.once&&shooter.onceUsed){toast(weaponName+' ya se gastó: es de un solo uso por partida.');return false;}
+  if(!freeCost&&shooter.energy<w.cost){toast('Energía insuficiente: '+weaponDisplayName(weaponName)+' cuesta '+w.cost+' ⚡.');return false;}
+  if(w.once&&shooter.onceUsed){toast(weaponDisplayName(weaponName)+' ya se gastó: es de un solo uso por partida.');return false;}
   let p=hitChance(shooter,target,w);
   /* La penalización solo se aplica a un tiro posible: aplicarla sobre
      un p de 0 lo resucitaba a un 5 % mínimo, y el fuego de respuesta y
@@ -291,7 +300,7 @@ export function tryShoot(shooter,target,weaponName,multiplier,opts){
   if(roll<p){
     hit=true;
     dmg=w.dmg;
-    if(weaponName==='Remington 870'||weaponName==='Benelli M4'){dmg=cheb(shooter,target)<=1?w.dmg:Math.round(w.dmg*0.45);}
+    if(weaponName==='Remington 870'||weaponName==='Benelli M4'||(w.nation&&w.cat==='Escopetas')){dmg=cheb(shooter,target)<=1?w.dmg:Math.round(w.dmg*0.45);}
     dmg=dmg*falloffFactor(shooter,target,w);
     dmg=dmg*(0.85+rng()*0.3);
     if(rng()<0.15){dmg=dmg*1.5;crit=true;}
@@ -301,7 +310,7 @@ export function tryShoot(shooter,target,weaponName,multiplier,opts){
     if(shooter.weaponStarDmg&&weaponName===shooter.weapon)dmg=dmg*(1+shooter.weaponStarDmg);
     if(shooter.liveDmg)dmg=dmg*(1+shooter.liveDmg);
     dmg=Math.max(1,Math.round(dmg));
-    label=shooter.role+' ('+shooter.team+') con '+weaponName+(crit?' · ¡CRÍTICO ×1,5!':'')+(opts.isReturn?' · fuego de respuesta':'')+(opts.isOverwatch?' · vigilancia':'');
+    label=shooter.role+' ('+shooter.team+') con '+weaponDisplayName(weaponName)+(crit?' · ¡CRÍTICO ×1,5!':'')+(opts.isReturn?' · fuego de respuesta':'')+(opts.isOverwatch?' · vigilancia':'');
   }
   shooter._pendingShot={target:target,w:w,weaponName:weaponName,dmg:dmg,hit:hit,crit:crit,label:label,opts:opts,p:p};
   if(deferredFire&&shooter._shootTarget)shooter._resolveShot=()=>applyShotDamage(shooter);
@@ -372,7 +381,7 @@ export function pickupLoot(u){
 export function explodeNear(pos,srcTeam){const b=G.map.barrels.find(x=>x.alive&&cheb(x,pos)<=1);if(b)explodeBarrel(b,'la salpicadura',srcTeam);}
 
 export function throwGrenade(u,x,y){
-  try{auPlay('sfx/weapons/grenade_throw_01.mp3',0.5);}catch(e){}
+  if(!isNationWorld())try{auPlay('sfx/weapons/grenade_throw_01.mp3',0.5);}catch(e){}
   if(u.grenades<=0){toast('Sin granadas M67.');return;}
   if(u.energy<2){toast('La granada cuesta 2 de energía.');return;}
   if(cheb(u,{x,y})>3){toast('La M67 se lanza a 3 casillas como máximo.');return;}
