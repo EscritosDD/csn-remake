@@ -1,6 +1,8 @@
 import { HAS_THREE } from './env.js';
 import { WEAPONS } from '../data/weapons.js';
 import { shortestArc } from '../core-and-audio.js';
+import { isNationWorld } from '../data/worlds.js';
+import { auNationHit } from '../audio/sound.js';
 
 export const CLIPLIB={ready:false,pack:null};
 
@@ -82,7 +84,7 @@ export function clipEventFeedback(un,ud,key,clip,e,ct,t){
     acted=true;
   } else if(f==='PlayHit'||f==='PlayPain'||f==='PlayBulletBy'){
     ud._hitPulse=1;
-    if(f==='PlayHit'){try{auPlay('sfx/weapons/bullet_hit_0'+(1+Math.floor(Math.random()*2))+'.mp3',0.25);}catch(e){}}
+    if(f==='PlayHit'){if(isNationWorld())auNationHit();else try{auPlay('sfx/weapons/bullet_hit_0'+(1+Math.floor(Math.random()*2))+'.mp3',0.25);}catch(e){}}
     acted=true;
   } else if(f==='PlayBodyFall'||f==='PlayDeath'||f==='PlayWeaponDrop'){
     ud._deathPulse=1;

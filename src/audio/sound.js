@@ -5,6 +5,8 @@ import { CHAR_VOICE } from '../data/cast.js';
 import { DEPLOYABLES } from '../data/deployables.js';
 import { VOICE_FILES } from '../data/roles.js';
 import { originalWeaponProfile } from '../render3d/assets-weapons.js';
+import { isNationWorld } from '../data/worlds.js';
+import { isNationWeaponId, nationWeaponSoundProfile } from '../data/nation-weapons.js';
 
 
 export const LS_SOUND='radsoldiers_sound';
@@ -75,8 +77,66 @@ export function auPlay(path,vol,loop){
   }catch(e){return null;}
 }
 
+function nationNoiseAt(ac,t0,dur,vol,filterFrom,filterTo){
+  const len=Math.max(1,(ac.sampleRate*dur)|0);
+  const buf=ac.createBuffer(1,len,ac.sampleRate);
+  const data=buf.getChannelData(0);
+  for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.6);
+  const src=ac.createBufferSource();src.buffer=buf;
+  const filter=ac.createBiquadFilter();filter.type='lowpass';
+  filter.frequency.setValueAtTime(filterFrom,t0);
+  filter.frequency.exponentialRampToValueAtTime(Math.max(50,filterTo),t0+dur);
+  const gain=ac.createGain();
+  gain.gain.setValueAtTime(vol,t0);
+  gain.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  src.connect(filter);filter.connect(gain);gain.connect(ac.destination);
+  src.start(t0);src.stop(t0+dur+0.02);
+}
+
+function nationThumpAt(ac,t0,freq,dur,vol){
+  const osc=ac.createOscillator(),gain=ac.createGain();
+  osc.type='sine';
+  osc.frequency.setValueAtTime(freq,t0);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(35,freq*0.45),t0+dur);
+  gain.gain.setValueAtTime(vol,t0);
+  gain.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  osc.connect(gain);gain.connect(ac.destination);
+  osc.start(t0);osc.stop(t0+dur+0.02);
+}
+
+export function auNationWeapon(cat,weaponName){
+  if(!soundOn)return null;
+  const ac=audioCtx();if(!ac)return null;
+  try{
+    const profile=nationWeaponSoundProfile(cat,weaponName);
+    const t0=ac.currentTime+0.01;
+    for(let shot=0;shot<profile.shots;shot++){
+      const at=t0+shot*profile.spacing;
+      const jitter=0.96+Math.random()*0.08;
+      nationNoiseAt(ac,at,profile.noiseDur,profile.noiseVol,profile.filterFrom*profile.pitch*jitter,profile.filterTo*profile.pitch);
+      nationThumpAt(ac,at,profile.thumpFreq*profile.pitch*jitter,profile.thumpDur,profile.thumpVol);
+    }
+    if(profile.cat==='Lanzacohetes')nationNoiseAt(ac,t0+0.08,0.55,0.10,1400,140);
+    if(profile.cat==='Lanzagranadas')nationThumpAt(ac,t0+0.16,70,0.30,0.14);
+    return profile;
+  }catch(e){return null;}
+}
+
+export function auNationHit(){
+  if(!soundOn)return null;
+  const ac=audioCtx();if(!ac)return null;
+  try{
+    const t0=ac.currentTime+0.01;
+    nationNoiseAt(ac,t0,0.09,0.10,2800,500);
+    nationThumpAt(ac,t0,150,0.08,0.05);
+    return true;
+  }catch(e){return null;}
+}
+
 export function auWeapon(cat,weaponName){
+  if(isNationWeaponId(weaponName)||isNationWorld())return auNationWeapon(cat,weaponName);
   const f=weaponSfxFile(cat,weaponName);if(f)auPlay('sfx/weapons/'+f,f.endsWith('.wav')?0.35:0.45);
+  return null;
 }
 
 export function auWeaponFile(file){

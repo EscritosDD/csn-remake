@@ -1,6 +1,6 @@
 import { BODIES, ROLES, ROLE_NAMES, roleLook } from '../data/roles.js';
 import { WEAPONS_ORIGINAL } from '../render3d/assets-weapons.js';
-import { auWeaponFile, auDeployable } from '../audio/sound.js';
+import { auWeaponFile, auDeployable, auNationWeapon } from '../audio/sound.js';
 import { DEPLOYABLES } from '../data/deployables.js';
 import { scanCardBoxes } from '../viewer/card-stage.js';
 import { $, rolePortraitURL, toast } from './ui-shell.js';
@@ -74,7 +74,7 @@ function arOwnWeaponCardHTML(weapon){
     '<div class="card-body"><div class="own-weapon-title"><h3>'+arEsc(weapon.name)+'</h3><span class="own-weapon-stars" aria-label="'+info.stars+' estrellas">'+stars+'</span></div>'+
     '<p class="own-weapon-desc">'+arEsc(weapon.desc)+'</p>'+
     '<div class="wstats own-weapon-stats"><div><b>'+weapon.dmg+'</b><span>Daño</span></div><div><b>'+weapon.rng+'</b><span>Alcance</span></div><div><b>'+weapon.cost+' ⚡</b><span>Coste</span></div><div><b>+'+Math.round(info.bonus*100)+' %</b><span>Bonus</span></div></div>'+
-    '<div class="card-actions"><button type="button" class="btn ghost" data-equip-nation="'+arEsc(weapon.id)+'" data-equip-role="'+arEsc(weapon.role)+'">'+(nationLoadoutWeapon('A',weapon.role)===weapon.id?'Equipada en tu escuadra':'Equipar en mi escuadra')+'</button></div>'+
+    '<div class="card-actions"><button type="button" class="btn ghost" data-au-nation="'+arEsc(weapon.id)+'">Escuchar sonido</button><button type="button" class="btn ghost" data-equip-nation="'+arEsc(weapon.id)+'" data-equip-role="'+arEsc(weapon.role)+'">'+(nationLoadoutWeapon('A',weapon.role)===weapon.id?'Equipada en tu escuadra':'Equipar en mi escuadra')+'</button></div>'+
     '<div class="own-weapon-progress"><div class="own-weapon-progress-head"><b>'+arEsc(info.label)+'</b><span>'+(info.nextCost===null?'Peldaño supremo':'Peldaño '+(info.tierIndex+1)+' de 16')+'</span></div>'+
     '<div class="own-weapon-bar" aria-hidden="true"><i style="width:'+arTierProgressPct(info)+'%"></i></div>'+action+'</div></div></article>';
 }
@@ -92,6 +92,7 @@ function arBindCards(grid){
   grid.querySelectorAll('[data-au-file]').forEach(button=>{button.onclick=event=>{event.stopPropagation();auWeaponFile(button.dataset.auFile);};});
   grid.querySelectorAll('[data-au-deployable]').forEach(button=>{button.onclick=event=>{event.stopPropagation();auDeployable(button.dataset.auDeployable);};});
   const arRebuildKeepScroll=()=>{const y=window.scrollY;buildArsenal();window.scrollTo(0,y);};
+  grid.querySelectorAll('[data-au-nation]').forEach(button=>{button.onclick=event=>{event.stopPropagation();auNationWeapon(null,button.dataset.auNation);};});
   grid.querySelectorAll('[data-equip-nation]').forEach(button=>{button.onclick=event=>{event.stopPropagation();const id=nationLoadoutSet('A',button.dataset.equipRole,button.dataset.equipNation);if(id){toast('Arma equipada para '+button.dataset.equipRole+' en el configurador de Nación.');arRebuildKeepScroll();}};});
   grid.querySelectorAll('[data-weapon-tier]').forEach(button=>{button.onclick=event=>{event.stopPropagation();if(button.disabled)return;const info=weaponProgressInfo(button.dataset.weaponId);if(!info)return;weaponLevelSet(button.dataset.weaponId,weaponTierStartLevel(info.tierIndex+Number(button.dataset.weaponTier)));arRebuildKeepScroll();};});
   grid.querySelectorAll('[data-weapon-level]').forEach(slider=>{

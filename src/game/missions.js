@@ -3,6 +3,7 @@ import { WEAPONS } from '../data/weapons.js';
 import { cheb, dist, angleToFacing } from '../core/geometry.js';
 import { lsGet, lsSet } from '../core/storage.js';
 import { sfx, auPlay } from '../core-and-audio.js';
+import { isNationWorld } from '../data/worlds.js';
 import { fx3Explosion, fx3Shot } from '../render3d/fx3d.js';
 import { DOM_TARGET, DOM_MAX_ROUNDS, ESCORT_MAX_ROUNDS, ESCORT_GUIDES_PER_ROUND, LS_NATION, LS_WINS, LS_GAMES, LS_CAMPAIGN, loadCampaign, saveCampaign, effMode, domControl, domZones, isExtraction, openSetup, renderCampaignPanel, renderNationChip } from '../ui/ui-shell.js';
 import { resultMarkup } from '../ui/arcade-hud.js';
@@ -16,7 +17,7 @@ export function mineAt(x,y){return (G&&G.mines||[]).find(m=>m.x===x&&m.y===y)||n
 export function viewerTeam(){if(!G)return 'A';return G.opp==='local'?G.turn:'A';}
 
 export function placeMine(u,x,y){
-  try{auPlay('sfx/abilities/landmine_place.mp3',0.5);}catch(e){}
+  if(!isNationWorld())try{auPlay('sfx/abilities/landmine_place.mp3',0.5);}catch(e){}
   if(u.role!=='Ingeniero'&&!hasCharAction(u,'mine')){toast('La Claymore M18A1 no está disponible para este personaje.');return;}
   if((u.mines||0)<=0){toast('Sin Claymores: el Ingeniero lleva 2 por partida.');return;}
   if(u.energy<MINE_COST){toast('Colocar la Claymore cuesta '+MINE_COST+' ⚡.');return;}
@@ -41,7 +42,7 @@ export function checkMines(u){
   if(!m||m.team===u.team)return;
   G.lastMoveUndo=null;
   G.mines=G.mines.filter(mm=>mm!==m);
-  FX.shake=9;try{auPlay('sfx/weapons/landmine_explode.mp3',0.6);}catch(e){}fxBurst(u.x,u.y,16,'#ffb03a');fxFloat(u.x,u.y,'💥','#ffe1a8');if(typeof fx3Explosion==='function')fx3Explosion(u.x,u.y,'expl');
+  FX.shake=9;if(!isNationWorld())try{auPlay('sfx/weapons/landmine_explode.mp3',0.6);}catch(e){}fxBurst(u.x,u.y,16,'#ffb03a');fxFloat(u.x,u.y,'💥','#ffe1a8');if(typeof fx3Explosion==='function')fx3Explosion(u.x,u.y,'expl');
   log('💥 ¡'+u.role+' ('+u.team+') pisa la Claymore M18A1 colocada en ('+(u.x+1)+','+(u.y+1)+')! La mina se consume en la explosión.');
   damage(u,MINE_DMG,'La explosión de la Claymore M18A1',m.team);
   checkWin();
@@ -175,7 +176,7 @@ export function useSpecial(u,target){
 }
 
 export function deployTurret(u,x,y,type){
-  try{auPlay('sfx/abilities/ability_beep.mp3',0.5);}catch(e){}
+  if(!isNationWorld())try{auPlay('sfx/abilities/ability_beep.mp3',0.5);}catch(e){}
   type=type||'m2';
   if(u.energy<5){toast('Desplegar la torreta cuesta 5 ⚡ (un turno casi entero).');return;}
   if(dist(u,{x,y})!==1||blocked(x,y)){toast('La torreta va en una casilla adyacente libre.');return;}

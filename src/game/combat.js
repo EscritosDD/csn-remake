@@ -4,7 +4,7 @@ import { WEAPONS, PISTOL } from '../data/weapons.js';
 import { CHARACTERS, CHARACTER_ABILITIES, CHAR_ABILITY_ACTIONS } from '../data/cast.js';
 import { MAP_DEFS, CAMPAIGN_MISSIONS, TUTORIAL_MISSION } from '../data/maps.js';
 import { cheb, shortestArc } from '../core/geometry.js';
-import { sfx, auVoice } from '../core-and-audio.js';
+import { sfx, auVoice, auNationHit } from '../core-and-audio.js';
 import { CLIPLIB } from '../render3d/clips.js';
 import { REAL, ensureSquadBodies } from '../render3d/assets-real.js';
 import { planSpawns } from './board.js';
@@ -194,7 +194,7 @@ export function damage(target,dmg,srcLabel,srcTeam){
   if(delayed)target._pendingHit={t:FX.t,amt:target._hitAmt,kind:kind,death:false};
   else target._hitT=FX.t;
   /* Impacto seco del original (bala), solo en dano no explosivo. */
-  if(!expl&&!isNationWorld()&&(!CLIPLIB.ready||window.__noClips||REDUCED_MOTION||VIEW_MODE!=='3d')){try{auPlay('sfx/weapons/bullet_hit_0'+(1+Math.floor(Math.random()*2))+'.mp3',0.25);}catch(e){}}
+  if(!expl&&(!CLIPLIB.ready||window.__noClips||REDUCED_MOTION||VIEW_MODE!=='3d')){if(isNationWorld())auNationHit();else try{auPlay('sfx/weapons/bullet_hit_0'+(1+Math.floor(Math.random()*2))+'.mp3',0.25);}catch(e){}}
   if(target.hp<=0&&target._deathT==null){
     if(delayed&&target._pendingHit)target._pendingHit.death=true;
     else{target._deathT=FX.t;target._deathKind=kind;}

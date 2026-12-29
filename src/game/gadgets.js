@@ -1,5 +1,6 @@
 import { cheb } from '../core/geometry.js';
 import { sfx, auPlay } from '../core-and-audio.js';
+import { isNationWorld } from '../data/worlds.js';
 import { fx3Explosion, fx3Proj } from '../render3d/fx3d.js';
 import { barrelAt, blocked, inBeacon, smokeAt } from './board.js';
 import { damage, explodeBarrel, playOnce, spendEnergy, hasCharAction, checkOverwatch, log, pickupLoot } from './combat.js';
@@ -7,7 +8,7 @@ import { damage, explodeBarrel, playOnce, spendEnergy, hasCharAction, checkOverw
 export const COVER_COST=3, GAS_COST=3, GAS_DMG=12, GAS_TURNS=2, SWEEP_COST=2, SWEEP_RANGE=3;
 
 export function placeCover(u,x,y){
-  try{auPlay('sfx/abilities/drop_cover.mp3',0.55);}catch(e){}
+  if(!isNationWorld())try{auPlay('sfx/abilities/drop_cover.mp3',0.55);}catch(e){}
   if(u.role!=='Ingeniero'&&!hasCharAction(u,'cover')){toast('La cobertura desplegable no está disponible para este personaje.');return;}
   if((u.covers||0)<=0){toast('Sin coberturas: el Ingeniero lleva 2 por partida.');return;}
   if(u.energy<COVER_COST){toast('La cobertura cuesta '+COVER_COST+' ⚡.');return;}
@@ -49,7 +50,7 @@ export function sweepDetect(u,x,y){
 export const ORB_COST=4, ORB_DMG=80, ORB_RANGE=6;
 
 export function fireOrbital(u,x,y){
-  try{auPlay('sfx/weapons/strike_laser_a.mp3',0.6);}catch(e){}
+  if(!isNationWorld())try{auPlay('sfx/weapons/strike_laser_a.mp3',0.6);}catch(e){}
   if(u.role!=='Artillero'&&!hasCharAction(u,'orbital')){toast('El láser orbital no está disponible para este personaje.');return;}
   if((u.orbitals||0)<=0){toast('Sin cargas orbitales: el Artillero lleva 1 por partida.');return;}
   if(u.energy<ORB_COST){toast('El láser orbital cuesta '+ORB_COST+' ⚡.');return;}
@@ -125,7 +126,7 @@ export function useShield(u){
 }
 
 export function fireArtillery(u,x,y){
-  try{auPlay('sfx/weapons/strike_artillery_a.mp3',0.6);}catch(e){}
+  if(!isNationWorld())try{auPlay('sfx/weapons/strike_artillery_a.mp3',0.6);}catch(e){}
   if(u.role!=='Artillero'&&!hasCharAction(u,'arty')){toast('La artillería no está disponible para este personaje.');return;}
   if((u.arty||0)<=0){toast('Sin cargas de artillería: el Artillero lleva 2 por partida.');return;}
   if(u.energy<ARTY_COST){toast('La artillería cuesta '+ARTY_COST+' ⚡.');return;}
@@ -144,7 +145,7 @@ export function fireArtillery(u,x,y){
 }
 
 export function throwTrunk(u,x,y){
-  try{auPlay('sfx/weapons/axe_swing_01.mp3',0.6);}catch(e){}
+  if(!isNationWorld())try{auPlay('sfx/weapons/axe_swing_01.mp3',0.6);}catch(e){}
   if(u.role!=='Artillero'&&!hasCharAction(u,'trunk')){toast('El Trunkquilizer no está disponible para este personaje.');return;}
   if((u.trunks||0)<=0){toast('Sin cargas de Trunkquilizer: Tree Mendez lleva 1 por partida.');return;}
   if(u.energy<TRUNK_COST){toast('El Trunkquilizer cuesta '+TRUNK_COST+' ⚡.');return;}
@@ -180,7 +181,7 @@ export function throwBees(u,target){
 export const MOLOTOV_COST=3, MOLOTOV_DMG=15, MOLOTOV_TURNS=2, CRATE_COST=3, TELE_COST=3, TELE_RANGE=4;
 
 export function throwMolotov(u,x,y){
-  try{auPlay('sfx/weapons/grenade_throw_01.mp3',0.5);}catch(e){}
+  if(!isNationWorld())try{auPlay('sfx/weapons/grenade_throw_01.mp3',0.5);}catch(e){}
   if(u.role!=='Artillero'&&!hasCharAction(u,'molotov')){toast('El cóctel molotov no está disponible para este personaje.');return;}
   if((u.molotovs||0)<=0){toast('Sin molotovs: el Artillero lleva 2 por partida.');return;}
   if(u.energy<MOLOTOV_COST){toast('El molotov cuesta '+MOLOTOV_COST+' ⚡.');return;}
