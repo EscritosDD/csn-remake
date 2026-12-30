@@ -66,17 +66,18 @@ test('LOD del patrón dentro de presupuesto de triángulos, peso y texturas', ()
   }
 });
 
-test('rig propio del patrón con 20 huesos, bind identidad y sin cruce de piernas', () => {
+test('rig propio del patrón con 24 huesos, bind identidad y sin cruce de piernas', () => {
   const expected = ['Bip001', 'Bip001 Pelvis', 'Bip001 Spine', 'Bip001 Spine1', 'Bip001 Neck', 'Bip001 Head',
     'Bip001 L Clavicle', 'Bip001 L UpperArm', 'Bip001 L Forearm', 'Bip001 L Hand',
     'Bip001 R Clavicle', 'Bip001 R UpperArm', 'Bip001 R Forearm', 'Bip001 R Hand',
     'Bip001 L Thigh', 'Bip001 L Calf', 'Bip001 L Foot',
-    'Bip001 R Thigh', 'Bip001 R Calf', 'Bip001 R Foot'];
+    'Bip001 R Thigh', 'Bip001 R Calf', 'Bip001 R Foot',
+    'Bip001 L Fingers', 'Bip001 R Fingers', 'Bip001 L Index', 'Bip001 R Index'];
   for (const name of ['francotirador-alto', 'francotirador-partida']) {
     const { header } = readPack(name);
     assert.deepEqual(header.rig.bones.map(bone => bone.name), expected, name);
     assert.deepEqual(header.rig.skinBones, expected.map((_, index) => index), name);
-    assert.equal(header.rig.boneInverses.length, 20, name);
+    assert.equal(header.rig.boneInverses.length, 24, name);
     for (const inverse of header.rig.boneInverses) assert.equal(inverse.length, 16, name);
     assert.ok(header.streams.skinIndex && header.streams.skinWeight, name + ' sin skinning');
     assert.ok(Math.abs(header.bounds.max[2] - 1.14) < 0.01, name + ' altura de soldado: ' + header.bounds.max[2]);
@@ -90,6 +91,20 @@ test('rig propio del patrón con 20 huesos, bind identidad y sin cruce de pierna
   }
 });
 
+test('calibración de la Barrett medida sobre su malla', () => {
+  for (const name of ['arma-alto', 'arma-partida']) {
+    const { header } = readPack(name);
+    const cal = header.calibration;
+    assert.ok(Math.abs(cal.grip.x - -0.045 * 0.72) < 0.001, name + ' empuñadura x');
+    assert.ok(Math.abs(cal.grip.y - -0.095 * 0.72) < 0.001, name + ' empuñadura y');
+    assert.ok(Math.abs(cal.support.x - 0.215 * 0.72) < 0.001, name + ' apoyo x');
+    assert.ok(Math.abs(cal.support.y - -0.122 * 0.72) < 0.001, name + ' apoyo y');
+    assert.ok(Math.abs(cal.butt.x - -0.276 * 0.72) < 0.001, name + ' culata x');
+    assert.ok(Math.abs(cal.scope.x - -0.075 * 0.72) < 0.001, name + ' ocular x');
+    assert.ok(Math.abs(cal.scope.y - 0.082 * 0.72) < 0.001, name + ' ocular y');
+  }
+});
+
 test('movimiento propio del patrón sin clips del original y piernas separadas', async () => {
   const motion = await import('../src/render3d/pattern-motion.js');
   const src = fs.readFileSync(path.join(ROOT, 'src/render3d/pattern-motion.js'), 'utf8');
@@ -99,14 +114,14 @@ test('movimiento propio del patrón sin clips del original y piernas separadas',
       ['throw', 0.5, 0], ['interact', 0.42, 0], ['victory', 0.5, 0], ['turn', 0, 0.25]]) {
     const fk = motion.patternFk(motion.patternPose(state, t, phase, 1));
     const footL = fk.pos[16], footR = fk.pos[19];
-    assert.ok(footL[0] > 0.05, state + ' pie izquierdo en su lado: ' + footL[0]);
-    assert.ok(footR[0] < -0.05, state + ' pie derecho en su lado: ' + footR[0]);
-    assert.ok(footL[0] - footR[0] > 0.15, state + ' separación de pies');
-    assert.ok(footL[2] > -0.02 && footR[2] > -0.02, state + ' pies sobre el suelo');
+    const sep = Math.hypot(footL[0] - footR[0], footL[1] - footR[1]);
+    assert.ok(sep > 0.14, state + ' separación de pies ' + sep.toFixed(3));
+    assert.ok(footL[2] > 0.03 && footR[2] > 0.03, state + ' huesos de pie sobre la suela');
   }
-  const idle = motion.patternFk(motion.patternPose('idle', 1, 0, 1));
-  assert.ok(idle.pos[13][1] < -0.1 && idle.pos[13][2] > 0.78, 'mano derecha en el agarre');
-  assert.ok(idle.pos[9][1] < -0.24 && idle.pos[9][2] > 0.76, 'mano izquierda en el apoyo');
+  const idlePose = motion.patternPose('idle', 1, 0, 1);
+  const idle = motion.patternFk(idlePose);
+  assert.ok(idle.pos[16][0] > 0.08 && idle.pos[19][0] < -0.03, 'postura de tiro: pies separados por lado');
+  assert.ok(idle.pos[16][1] < idle.pos[19][1] - 0.1, 'postura de tiro: izquierdo adelantado');
   const walkA = motion.patternFk(motion.patternPose('walk', 0, 0.25, 1));
   const walkB = motion.patternFk(motion.patternPose('walk', 0, 0.75, 1));
   assert.ok(walkA.pos[16][1] < walkA.pos[19][1] - 0.2, 'marcha: izquierda adelantada');
@@ -146,8 +161,41 @@ test('visor y tarjetas muestran el patrón en LOD alto y partida usa LOD reducid
   assert.match(html, /roughnessMap:model\.ormTex/);
   assert.match(html, /PATTERN_MODELS\['francotirador-partida'\]/);
   assert.match(html, /attachPatternGun\(un,gun,'partida'\)/);
-  assert.match(html, /Antimaterial Barrett M82-Air · 5 estrellas · nivel 100/);
+  assert.match(html, /Antimaterial Barrett M82-Air · Modelo patrón 5 estrellas · nivel 100/);
+  assert.match(html, /Visor 3D · Modelo patrón 5 estrellas · nivel 100/, 'banner 3D en tarjeta y detalle');
+  assert.match(html, /data-weapon-3d-slot hidden/, 'tarjeta: 3D plegado tras el banner');
+  assert.match(html, /data-wd-3d-slot hidden/, 'detalle: 3D plegado tras el banner');
+  assert.match(html, /Tu registro: Nv\./, 'colección rotula tu registro aparte del modelo');
+  assert.match(html, /PATTERN_VIEW_SPIN_Y/, 'ángulo inicial de apoyo en el visor');
   assert.match(html, /Cuerpo patrón de Nación en LOD alto/);
   assert.match(html, /MeshoptDecoder/);
   assert.doesNotMatch(html, /personajes_propios|MESHY_CAST|loadMeshyModel/);
+});
+
+test('equipamiento medido: culata, mira y contacto en reposo, marcha y tiro', async () => {
+  const motion = await import('../src/render3d/pattern-motion.js');
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  for (const [state, t, phase] of [['idle', 0.9, 0], ['walk', 0, 0.25], ['fire', 0.32, 0]]) {
+    const pose = motion.patternPose(state, t, phase, 1);
+    const fk = motion.patternFk(pose);
+    assert.ok(dist(pose.palmR, pose.gun.grip) < 0.02, state + ' palma-empuñadura');
+    assert.ok(dist(pose.palmL, pose.gun.support) < 0.02, state + ' palma-guardamanos');
+    assert.ok(dist(pose.gun.butt, fk.pos[11]) < 0.07, state + ' culata junto al hombro derecho');
+  }
+  for (const [state, t] of [['idle', 0.9], ['fire', 0.1], ['fire', 0.32]]) {
+    const pose = motion.patternPose(state, t, 0, 1);
+    const rel = pose.eye.map((v, i) => v - pose.gun.scope[i]);
+    const relief = rel[0] * pose.gun.dir[0] + rel[1] * pose.gun.dir[1] + rel[2] * pose.gun.dir[2];
+    const axisDist = Math.hypot(rel[0] - pose.gun.dir[0] * relief,
+      rel[1] - pose.gun.dir[1] * relief, rel[2] - pose.gun.dir[2] * relief);
+    assert.ok(axisDist < 0.02, state + ' ojo en el eje de la mira: ' + axisDist.toFixed(3));
+    assert.ok(Math.abs(relief) < 0.02, state + ' ojo a la altura del ocular: ' + relief.toFixed(3));
+  }
+  const idle = motion.patternPose('idle', 0.9, 0, 1);
+  const walk = motion.patternPose('walk', 0, 0.25, 1);
+  const fire = motion.patternPose('fire', 0.32, 0, 1);
+  assert.ok(walk.gun.dir[2] < -0.12, 'marcha: boca baja en avance táctico');
+  assert.ok(fire.gun.dir[2] > idle.gun.dir[2] + 0.04, 'tiro: la boca sube con el retroceso');
+  assert.ok(fire.gun.butt[1] > idle.gun.butt[1], 'tiro: la culata presiona el hombro');
+  assert.equal(motion.PATTERN_VIEW_SPIN_Y, -2.35);
 });

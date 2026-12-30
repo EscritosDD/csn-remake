@@ -16,13 +16,18 @@ del juego original:
   con V = (-z, -x, y), determinante +1. El transform anterior era un
   espejo (det -1) que cruzaba izquierda y derecha respecto a los
   landmarks del rig: la pierna izquierda pesaba sobre el hueso derecho.
-- Rig: 20 huesos con nombres Bip001 (interfaz que exige gun-pose.js,
+- Rig: 24 huesos con nombres Bip001 (interfaz que exige gun-pose.js,
   bloqueado) pero proporciones medidas sobre este modelo, pose de
   reposo = pose A de la fuente (sin repose a la pose del original),
   orientación identidad en bind y skinning con puerta lateral: ningún
-  vértice de una pierna o brazo recibe peso del lado contrario.
-- Arma: origen en el agarre medido sobre la geometría (antes el
-  desplazamiento tenía el signo cambiado y el origen caía en el cañón).
+  vértice de una pierna o brazo recibe peso del lado contrario. Los
+  cuatro huesos extra (dedos e índice de cada mano, 30/12/2026) solo
+  pesan sobre la mano distal para cerrarla sobre la empuñadura y el
+  guardamanos; la mano fuente viene abierta y sin ellos no agarra.
+- Arma: calibración medida sobre la geometría (empuñadura, apoyo del
+  guardamanos, culata y ocular de la mira), no estimada: la anterior
+  ponía el agarre 0,045 de longitud por delante de la empuñadura real
+  y el apoyo dentro del guardamanos.
 
 Dependencias (fuera del repo): venv 3D con numpy/Pillow/meshoptimizer
 (python, solo codificación) y paquete JS meshoptimizer para simplificar
@@ -181,11 +186,18 @@ BONES = [
     ('Bip001 R Thigh', 1, (-0.085, 0.0, 0.530)),
     ('Bip001 R Calf', 17, (-0.090, 0.0, 0.300)),
     ('Bip001 R Foot', 18, (-0.085, -0.010, 0.075)),
+    # Dedos e índice (30/12/2026): nudillo medido sobre la mano distal.
+    # La dirección de dedos en bind es lateral-frente-abajo y el índice
+    # es la franja frontal de la mano, la del pulgar.
+    ('Bip001 L Fingers', 9, (0.463, -0.001, 0.658)),
+    ('Bip001 R Fingers', 13, (-0.463, -0.001, 0.658)),
+    ('Bip001 L Index', 9, (0.460, -0.020, 0.660)),
+    ('Bip001 R Index', 13, (-0.460, -0.020, 0.660)),
 ]
-LEFT_LIMB = {6, 7, 8, 9, 14, 15, 16}
-RIGHT_LIMB = {10, 11, 12, 13, 17, 18, 19}
+LEFT_LIMB = {6, 7, 8, 9, 14, 15, 16, 20, 22}
+RIGHT_LIMB = {10, 11, 12, 13, 17, 18, 19, 21, 23}
 LEG = {14, 15, 16, 17, 18, 19}
-ARM = {6, 7, 8, 9, 10, 11, 12, 13}
+ARM = {6, 7, 8, 9, 10, 11, 12, 13, 20, 21, 22, 23}
 
 
 def seg_dist(P, A, B):
@@ -197,7 +209,7 @@ def seg_dist(P, A, B):
 def skin_weights(V, F):
     P = [np.array(b[2], dtype=float) for b in BONES]
     n = len(V)
-    D = np.empty((n, 20))
+    D = np.empty((n, len(BONES)))
     for i, (_, parent, _) in enumerate(BONES):
         A, B = (P[0], P[1]) if parent < 0 else (P[parent], P[i])
         D[:, i] = seg_dist(V, A, B)
@@ -217,6 +229,9 @@ def skin_weights(V, F):
     W[V[:, 2] < 0.80, 5] = 0
     W[V[:, 2] > 0.30, 16] = 0
     W[V[:, 2] > 0.30, 19] = 0
+    # Dedos e índice no pesan por distancia: su peso se asigna tras el
+    # suavizado, solo en la mano distal (ver abajo).
+    W[:, 20:24] = 0
 
     def top4(Wm):
         idx = np.argpartition(-Wm, 4, axis=1)[:, :4]
@@ -241,6 +256,35 @@ def skin_weights(V, F):
         np.add.at(cnt, E[:, 0], 1)
         np.add.at(cnt, E[:, 1], 1)
         W4 = top4((0.5 * W4 + 0.5 * acc / np.maximum(cnt, 1)[:, None]) * gate)
+    # Peso de dedos e índice: roba a la mano según avance distal.
+    # Dirección de dedos en bind y nudillo medidos sobre la malla;
+    # el índice es la franja frontal (y negativa, lado del pulgar).
+    def smoothstep(a, b, x):
+        t = np.clip((x - a) / (b - a), 0, 1)
+        return t * t * (3 - 2 * t)
+    for side, hand, fingers, index in ((1, 9, 20, 22), (-1, 13, 21, 23)):
+        wrist = np.array(BONES[hand][2], dtype=float)
+        fdir = np.array([side * 0.88, -0.41, -0.28])
+        fdir /= np.linalg.norm(fdir)
+        knuckle = wrist + fdir * 0.026
+        rel = V - knuckle
+        proj = rel @ fdir
+        lat = np.linalg.norm(rel - np.outer(proj, fdir), axis=1)
+        region = ((side * V[:, 0] > 0.415) & (V[:, 2] < 0.72)
+                  & (np.abs(V[:, 1]) < 0.075) & (proj > -0.014)
+                  & (lat < 0.05))
+        # El pulgar (medial, frontal y bajo) no se cierra con los dedos.
+        thumb = (side * V[:, 0] < 0.458) & (V[:, 1] < -0.024) & (V[:, 2] < 0.67)
+        k = (smoothstep(-0.008, 0.024, proj)
+             * (1 - smoothstep(0.032, 0.05, lat)))
+        k = np.where(region & ~thumb, k, 0.0)
+        # Índice: franja frontal distal, con transición por y.
+        ki = k * smoothstep(-0.006, -0.026, V[:, 1]) * smoothstep(0.445, 0.465, side * V[:, 0])
+        kf = k * (1 - smoothstep(-0.006, -0.026, V[:, 1]) * 0.85)
+        for bone, amount in ((fingers, kf * 0.92), (index, ki * 0.92)):
+            take = np.clip(amount, 0, 0.92)
+            W4 *= (1 - take)[:, None]
+            W4[:, bone] += take
     stats = {
         'crossSideWeight': float(max(
             W4[V[:, 0] > 0.012][:, list(RIGHT_LIMB)].max(initial=0),
@@ -270,7 +314,7 @@ def rig_header(stats):
         m = np.eye(4)
         m[:3, 3] = -np.array(pos)
         inverses.append([round(float(x), 6) for x in m.reshape(-1)])
-    return {'bones': bones, 'skinBones': list(range(20)),
+    return {'bones': bones, 'skinBones': list(range(len(BONES))),
             'boneInverses': inverses, 'skinStats': {
                 k: round(v, 6) for k, v in stats.items()}}
 
@@ -394,9 +438,14 @@ def body_lod(name, tris, color_size, orm_size, normal_size, src):
 
 def weapon_lod(name, tris, color_size, orm_size, normal_size, src):
     pos, nrm, uv, idx, images = src
-    # Longitud en +x (boca +x), arriba +z, origen en el agarre medido:
-    # empuñadura en z_fuente=0.22, apoyo en z_fuente=-0.08, eje del
-    # cañón en y_fuente=0.042. Longitud total normalizada a 1.
+    # Longitud en +x (boca +x), arriba +z, eje del cañón en
+    # y_fuente=0.042. Longitud total normalizada a 1. Anatomía medida
+    # sobre la malla normalizada (30/12/2026, secciones por x):
+    # culata x=-0.276 (z de -0.101 a 0.023), empuñadura centrada en
+    # x=-0.045 bajando a z=-0.148, gatillo x~0, cargador x 0.04-0.16,
+    # guardamanos x 0.16-0.32 con fondo z=-0.113, apoyo de palma en
+    # x=0.215 sobre el tubo, bípode x 0.32-0.40, ocular de mira x=-0.075 con eje
+    # z=0.082. La calibración anterior ponía el agarre en x=0.
     length = pos[:, 2].max() - pos[:, 2].min()
     s = 1.0 / length
     V = np.stack([-pos[:, 2] * s + 0.22 * s, -pos[:, 0] * s,
@@ -413,9 +462,14 @@ def weapon_lod(name, tris, color_size, orm_size, normal_size, src):
     header = {'kind': 'weapon',
               'calibration': {
                   'scale': scale, 'targetLength': scale,
-                  'grip': {'x': 0.0, 'y': round(-0.092 * scale, 4)},
-                  'support': {'x': round(0.25 * scale, 4),
-                              'y': round(-0.082 * scale, 4), 'z': 0.0},
+                  'grip': {'x': round(-0.045 * scale, 4),
+                           'y': round(-0.095 * scale, 4)},
+                  'support': {'x': round(0.215 * scale, 4),
+                              'y': round(-0.122 * scale, 4), 'z': 0.0},
+                  'butt': {'x': round(-0.276 * scale, 4),
+                           'y': round(-0.039 * scale, 4)},
+                  'scope': {'x': round(-0.075 * scale, 4),
+                            'y': round(0.082 * scale, 4)},
                   'muzzlePos': [round(float(Vn[:, 0].max()), 5), 0, 0],
                   'sourceBounds': {
                       'min': [round(float(x), 5) for x in Vn.min(0)],

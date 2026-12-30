@@ -8,6 +8,7 @@ import { helpTipMarkup } from '../ui/help-tip.js';
 import { isNationWorld } from '../data/worlds.js';
 import { ROLES } from '../data/roles.js';
 import { kitText } from '../data/nation-kit.js';
+import { PATTERN_VIEW_SPIN_Y } from '../render3d/pattern-motion.js';
 
 const insEsc=value=>String(value==null?'':value).replace(/[&<>"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[char]));
 let insRoot=null;
@@ -54,14 +55,14 @@ function insSkinLabel(skin,index){
 }
 
 function insWeaponOptions(current){
-  if(isNationWorld())return '<optgroup label="CSN patrón"><option value="csn_m82_barrett" selected>Antimaterial Barrett M82-Air · 5 estrellas · nivel 100</option></optgroup>';
+  if(isNationWorld())return '<optgroup label="CSN patrón"><option value="csn_m82_barrett" selected>Antimaterial Barrett M82-Air · Modelo patrón 5 estrellas · nivel 100</option></optgroup>';
   const groups=new Map();
   (insViewer()&&insViewer().getWeaponFiles()||[]).forEach(file=>{
     const cat=(WEAPONS_ORIGINAL[file]||{}).cat||'Otros';
     if(!groups.has(cat))groups.set(cat,[]);
     groups.get(cat).push(file);
   });
-  const patternOption='<optgroup label="CSN patrón"><option value="csn_m82_barrett"'+(current==='csn_m82_barrett'?' selected':'')+'>Antimaterial Barrett M82-Air · 5 estrellas · nivel 100</option></optgroup>';
+  const patternOption='<optgroup label="CSN patrón"><option value="csn_m82_barrett"'+(current==='csn_m82_barrett'?' selected':'')+'>Antimaterial Barrett M82-Air · Modelo patrón 5 estrellas · nivel 100</option></optgroup>';
   return '<option value="">Sin arma (solo personaje)</option>'+patternOption+[...groups.entries()].map(([cat,files])=>
     '<optgroup label="'+insEsc(cat)+'">'+files.map(file=>'<option value="'+insEsc(file)+'"'+(file===current?' selected':'')+'>'+insEsc((WEAPONS_ORIGINAL[file]||{}).name||file)+'</option>').join('')+'</optgroup>').join('');
 }
@@ -90,7 +91,7 @@ function insRolePanel(spec,entry){
   if(isNationWorld()){
     const roleInfo=ROLES[entry.role]||{};
     return '<div class="inspector-tags has-help">'+helpTipMarkup('personaje: '+(entry.label||entry.name||''),(entry.bio||'')+' Cuerpo patrón de Nación en LOD alto con la Antimaterial Barrett M82-Air.')+'<span class="tag">Nación · patrón Tripo</span><span class="tag">'+insEsc(entry.role||'Sin rol')+'</span></div>'+
-      '<h3>Arma de representación</h3><p class="note sub"><b>Antimaterial Barrett M82-Air</b> · 5 estrellas · nivel 100. En testeo las siete tropas comparten cuerpo y arma; el rol se lee por el rótulo y el color de función.</p>'+
+      '<h3>Arma de representación</h3><p class="note sub"><b>Antimaterial Barrett M82-Air</b> · Modelo patrón 5 estrellas · nivel 100. En testeo las siete tropas comparten cuerpo y arma; el rol se lee por el rótulo y el color de función.</p>'+
       '<h3>Especial del rol</h3><div class="inspector-abilities"><p class="note sub"><b>'+insEsc(kitText(roleInfo.special||''))+'</b> · '+insEsc(kitText(roleInfo.sdesc||''))+'</p></div>';
   }
   const weaponBlock=''+
@@ -105,7 +106,7 @@ function insWeaponPanel(spec){
   const csn=spec.csn||null;
   const profile=originalWeaponProfile(spec.file)||{};
   const stats=csn?'<div class="wstats"><div><b>'+insEsc(csn.dmg)+'</b><span>Daño</span></div><div><b>'+insEsc(csn.rng)+'</b><span>Casillas</span></div><div><b>'+insEsc(csn.cost)+' ⚡</b><span>Coste</span></div></div>':'';
-  const data=spec.pattern?'<p class="note sub">Daño 100 · Alcance 10 · Coste 5 ⚡ · 5 estrellas · nivel 100</p>':csn?stats:
+  const data=spec.pattern?'<p class="note sub">Daño 100 · Alcance 10 · Coste 5 ⚡ · Modelo patrón 5 estrellas · nivel 100</p>':csn?stats:
     '<p class="note sub">'+insEsc((info.dims||[]).join(' × '))+' m · '+insEsc(info.verts||'?')+' vértices</p>';
   return '<div class="inspector-tags has-help">'+helpTipMarkup('arma: '+(info.name||spec.label||''),spec.pattern?'Arma patrón de Nación en LOD alto: rifle de precisión con bípode y óptica.':csn?('Ficha real: '+(csn.real||'')+' Roles: '+(csn.roles||'')+'. Modelo 3D CSN pendiente · '+(csn.note||'')):((info.note||'')+' '+(info.cat||'Arma')+' · '+(info.roles||'Sin asignación específica')+'. '+(info.uses&&info.uses.join(', ')||'Sin equivalente CSN')+'. Presentación 3D del arma de referencia'+(profile.actionLabel?' · '+profile.actionLabel:'')+'.'))+'<span class="tag'+(csn||spec.pattern?'':' amber')+'">'+(spec.pattern?'CSN patrón':csn?'CSN':'Archivo original')+'</span><span class="tag">'+insEsc(info.cat||(csn&&csn.cat)||'Francotirador')+'</span></div>'+data;
 }
@@ -269,7 +270,7 @@ function insBind(){
   });
   document.querySelectorAll('[data-inspector-zoom]').forEach(button=>{button.onclick=()=>{setStageZoom(stageZoom()+(+button.dataset.inspectorZoom||0),false);renderStage();};});
   const reset=document.getElementById('inspectorReset');
-  if(reset)reset.onclick=()=>{const stage=getCardStage();if(stage)stage.spin.rotation.set(0,-0.55,0);setStageZoom(1,false);renderStage();};
+  if(reset)reset.onclick=()=>{const stage=getCardStage();if(stage)stage.spin.rotation.set(0,insCurrent&&insCurrent.pattern?PATTERN_VIEW_SPIN_Y:-0.55,0);setStageZoom(1,false);renderStage();};
   if(insAuto)insAuto.onclick=()=>{
     const viewer=insViewer();const next=!(viewer&&viewer.state&&viewer.state.inspectorAutoSpin);
     if(viewer&&viewer.state)viewer.state.inspectorAutoSpin=next;

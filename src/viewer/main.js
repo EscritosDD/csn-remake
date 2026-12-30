@@ -10,7 +10,7 @@ import { originalWeaponProfile, WEAPONS_ORIGINAL, weaponFileForRef, positionGunF
 import { DEPLOYABLES } from '../data/deployables.js';
 import { auWeaponFile, auVoice } from '../core-and-audio.js';
 import { PATTERN_CAST } from '../data/cast.js'; import { loadPatternModel, makePatternGunHolder, attachPatternViewerGun, patternMaterial, PATTERN_WEAPON_ID } from '../render3d/assets-pattern.js';
-import { posePatternViewer, posePatternStatic, fitPatternGun, PATTERN_FIRE_MS } from '../render3d/pattern-motion.js';
+import { posePatternViewer, posePatternStatic, fitPatternGun, PATTERN_FIRE_MS, PATTERN_VIEW_SPIN_Y } from '../render3d/pattern-motion.js';
 import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_OVERRIDE, VIEWER_BODY_ROLE, VIEWER_CARD_PRESENTATION, createBodyLoader } from './body-loader.js';
 (function(){ installHelpTips(); const stage=document.getElementById('viewerCanvas'); if(!stage||typeof THREE==='undefined')return;
   const status=document.getElementById('viewerStatus'); const zoomControl=document.getElementById('viewerZoom'); const texturePreview=document.getElementById('viewerTexture');
@@ -120,7 +120,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
     if(viewer.rimLight)viewer.rimLight.intensity=0; viewer.idleClipKey=model.userData.idleClipKey||(viewer.weapon?idleForWeapon(viewer.weapon):'idle2h');
     if(viewer.gripActor&&viewer.gripActor.userData.gun)
       fitViewerGun(viewer.gripActor);
-    viewer.spin.rotation.set(viewer.kind==='weapons'?0.25:0,-0.55,0); const platformRadius=Math.max(0.35,Math.max(size.x,size.z)*0.72);
+    viewer.spin.rotation.set(viewer.kind==='weapons'?0.25:0,model.userData&&model.userData.pattern?PATTERN_VIEW_SPIN_Y:-0.55,0); const platformRadius=Math.max(0.35,Math.max(size.x,size.z)*0.72);
     viewer.platform.scale.set(platformRadius,platformRadius,1); viewer.platform.position.y=bounds.min.y-center.y-0.02; resize();
     viewer.baseDistance=Math.min(6,fitViewerDistance(size,viewer.camera.fov,viewer.camera.aspect)); setStageBaseDistance(viewer.baseDistance); updateCamera(); renderStage(); refreshTexturePreview();
     setStatus('',false); }; function refreshList(){
@@ -161,7 +161,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
     if(list){list.innerHTML='';entries.forEach(entry=>{const button=document.createElement('button');button.type='button';button.textContent=entry.label;button.classList.toggle('on',viewer.name===entry.key);button.onclick=()=>selectModel(viewer.kind,entry.key);list.appendChild(button);});}
   }; function showModelInfo(kind,key){
     const entry=kind==='roles'?viewerCharacters.find(item=>item.key===key):kind==='props'?viewerPropFiles.find(item=>item.key===key)
-      :key===PATTERN_WEAPON_ID?{label:'Antimaterial Barrett M82-Air · 5 estrellas · nivel 100',name:'Antimaterial Barrett M82-Air',file:key,orig:null,pattern:true}
+      :key===PATTERN_WEAPON_ID?{label:'Antimaterial Barrett M82-Air · Modelo patrón 5 estrellas · nivel 100',name:'Antimaterial Barrett M82-Air',file:key,orig:null,pattern:true}
       :viewerWeaponFiles.includes(key)?{label:(WEAPONS_ORIGINAL[key]||{}).name||key,name:(WEAPONS_ORIGINAL[key]||{}).name||key,file:key,orig:WEAPONS_ORIGINAL[key]||null}:null;
     if(!entry)throw new Error('El modelo seleccionado no pertenece al catálogo del visor.');
     const nameEl=document.getElementById('viewerName'),descEl=document.getElementById('viewerDescription'),assetEl=document.getElementById('viewerAssetInfo');
@@ -434,7 +434,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
   }};
   try{window.__csnCardEngine=cardEngine;window.__csnViewer.fire=fireSpec;}catch(error){}
   setCardModelBuilder(buildCardModel);
-  setCardPresentation(spec=>{const entry=spec&&entryFor(spec);return entry?VIEWER_CARD_PRESENTATION[entry.name]||null:null;});
+  setCardPresentation(spec=>{const entry=spec&&entryFor(spec);if(entry&&entry.pattern)return {spinX:0.04,spinY:PATTERN_VIEW_SPIN_Y,elevation:0.14,fillRatio:0.80};return entry?VIEWER_CARD_PRESENTATION[entry.name]||null:null;});
   setCardRestPose(model=>{
     if(!model)return;
     if(model.userData&&model.userData.pattern)posePatternStatic(model);

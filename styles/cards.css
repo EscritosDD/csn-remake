@@ -446,6 +446,10 @@ html[data-world="nation"] .barrack-sel,html[data-world="nation"] .barrack-info .
 .own-weapon-detail h2{margin:0}
 .own-weapon-detail .weapon-fn-tag{justify-self:start}
 .own-weapon-3d{min-height:260px;border:1px solid var(--line-accent);border-radius:12px}
+.weapon-3d-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:10px 14px;border:2px solid var(--line-accent);border-radius:12px;background:linear-gradient(90deg,var(--bg-elev),var(--surface));color:var(--ink);font-size:18px;font-weight:700;text-align:left;cursor:pointer}
+.weapon-3d-banner b{flex:none;color:var(--ink-gold);letter-spacing:.04em;text-transform:uppercase}
+.weapon-3d-slot{display:grid;gap:8px}
+.weapon-3d-slot[hidden]{display:none}
 .own-weapon-3d-note{margin:0;color:var(--ink-caqui);font-size:18px;text-align:center}
 .own-weapon-real{margin:0;padding:10px 12px;border-left:4px solid var(--ink-oliva);background:var(--bg-elev);font-size:18px;line-height:1.45}
 .own-weapon-dev{position:relative;display:grid;gap:12px;padding:16px;border:2px dashed var(--ink-gold);border-radius:12px;background:var(--bg-elev);color:var(--ink);font-size:18px;line-height:1.45}

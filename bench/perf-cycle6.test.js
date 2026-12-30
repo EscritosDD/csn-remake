@@ -83,27 +83,38 @@ test('ciclo 6: anillo de energía instanciado y liberación sin tocar compartido
 
 test('ciclo 6: manos del patrón en el arma y estados sin arrastrar el rifle', async () => {
   const motion = await import('../src/render3d/pattern-motion.js');
-  const sub = (a, b) => a.map((v, i) => v - b[i]);
-  const add = (a, b) => a.map((v, i) => v + b[i]);
-  const palm = (p, w, f) => { const d = sub(p[w], p[f]); const l = Math.hypot(...d); return add(p[w], d.map(v => v / l * 0.075)); };
-  for (const [state, t, phase] of [['idle', 1, 0], ['walk', 0, 0.25], ['fire', 0.32, 0]]) {
-    const p = motion.patternFk(motion.patternPose(state, t, phase, 1)).pos;
-    const rp = palm(p, 13, 12), lp = palm(p, 9, 8);
-    const want = add(rp, [0, -0.18, -0.059 + 0.0662]);
-    const err = Math.hypot(...sub(lp, want));
-    assert.ok(err < 0.06, state + ': palma de apoyo a ' + err.toFixed(3) + ' del guardamanos');
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  /* Contacto medido sobre el marco del arma (30/12/2026): palma
+     derecha a la empuñadura y palma izquierda al guardamanos en
+     reposo, marcha, giro y tiro, no solo en reposo. */
+  for (const [state, t, phase] of [['idle', 1, 0], ['walk', 0, 0], ['walk', 0, 0.25],
+      ['walk', 0, 0.5], ['walk', 0, 0.75], ['turn', 0, 0.25], ['fire', 0.1, 0],
+      ['fire', 0.32, 0], ['fire', 0.45, 0]]) {
+    const pose = motion.patternPose(state, t, phase, 1);
+    assert.ok(dist(pose.palmR, pose.gun.grip) < 0.02,
+      state + ': palma derecha a ' + dist(pose.palmR, pose.gun.grip).toFixed(3) + ' de la empuñadura');
+    assert.ok(dist(pose.palmL, pose.gun.support) < 0.02,
+      state + ': palma izquierda a ' + dist(pose.palmL, pose.gun.support).toFixed(3) + ' del guardamanos');
+    const elbowR = pose.elbowAngleR * 180 / Math.PI;
+    const elbowL = pose.elbowAngleL * 180 / Math.PI;
+    assert.ok(elbowR > 45 && elbowR < 95, state + ': codo derecho plausible ' + elbowR.toFixed(0));
+    assert.ok(elbowL > 95 && elbowL < 145, state + ': codo izquierdo plausible ' + elbowL.toFixed(0));
   }
   const throwPose = motion.patternFk(motion.patternPose('throw', 0.4, 0, 1)).pos;
   assert.ok(throwPose[9][2] > 1.0, 'lanza con la izquierda');
-  assert.ok(throwPose[13][2] < 0.9 && throwPose[13][1] < -0.1, 'la derecha no suelta la empuñadura');
+  const throwGun = motion.patternPose('throw', 0.4, 0, 1);
+  assert.ok(dist(throwGun.palmR, throwGun.gun.grip) < 0.02, 'la derecha no suelta la empuñadura al lanzar');
   const deploy = motion.patternFk(motion.patternPose('deploy', 0.42, 0, 1)).pos;
   assert.ok(deploy[9][2] < 0.55, 'la izquierda trabaja abajo');
-  assert.ok(deploy[13][2] > 0.45 && deploy[13][2] < 0.75, 'la derecha baja el rifle sin soltarlo');
+  const deployGun = motion.patternPose('deploy', 0.42, 0, 1);
+  assert.ok(dist(deployGun.palmR, deployGun.gun.grip) < 0.02, 'la derecha baja el rifle sin soltarlo');
   const victory = motion.patternFk(motion.patternPose('victory', 0.5, 0, 1)).pos;
-  assert.ok(victory[9][2] > 1.05 && victory[13][2] < 0.85, 'victoria: izquierda arriba, rifle bajo');
+  assert.ok(victory[9][2] > 1.05, 'victoria: izquierda arriba');
+  const victoryGun = motion.patternPose('victory', 0.5, 0, 1);
+  assert.ok(dist(victoryGun.palmR, victoryGun.gun.grip) < 0.02, 'victoria: rifle sujeto con la derecha');
   const src = read('src/render3d/pattern-motion.js');
-  assert.match(src, /gripState=!ud\._patternState\|\|\['idle','walk','turn','fire'\]/);
-  assert.match(src, /_patternState==='death'\)origin\.y=Math\.min\(origin\.y,0\.07\)/);
+  assert.match(src, /patternGunFrame/);
+  assert.match(src, /_patternFrameCur/);
 });
 
 test('ciclo 6: peso de arranque, fogonazo y panel coherente', async () => {

@@ -234,7 +234,7 @@ test('Tropas arranca con el arma por defecto del personaje y el Inspector no her
   assert.ok(inspector.includes("kind:'roles',key:entry.key,skinIndex:0,weapon:'',"));
   assert.match(inspector, /insStage\.addEventListener\('pointerdown'/);
   assert.match(inspector, /insStage\.addEventListener\('pointermove'/);
-  assert.ok(inspector.includes('stage.spin.rotation.set(0,-0.55,0);'));
+  assert.ok(inspector.includes('insCurrent.pattern?PATTERN_VIEW_SPIN_Y:-0.55'), 'reset al ángulo inicial del patrón');
   assert.match(indexHtml, /id="inspectorAuto"/);
   assert.match(viewer, /if\(!viewer\.inspectorOpen\|\|viewer\.inspectorAutoSpin\)viewer\.spin\.rotation\.y\+=dt\*0\.22/);
 });

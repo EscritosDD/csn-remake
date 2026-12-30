@@ -150,7 +150,7 @@ export function makePatternGunHolder(model){
   holder.scale.setScalar(cal.scale||0.72);
   holder.rotation.x=-Math.PI/2;
   holder.userData={file:PATTERN_WEAPON_ID,meta:null,calibration:cal,pivot:[0,0,0],
-    rot:{x:0,y:0,z:0},grip:cal.grip||{x:0,y:0},support:cal.support||null,
+    rot:{x:0,y:0,z:0},grip:cal.grip||{x:0,y:0},support:cal.support||null,butt:cal.butt||null,scope:cal.scope||null,
     texReady:Promise.resolve(model.tex),pattern:true};
   return holder;
 }
@@ -172,6 +172,8 @@ export function attachPatternGun(un,gun,lod){
     gun.userData.file=PATTERN_WEAPON_ID;
     gun.userData.grip=holder.userData.grip;
     gun.userData.support=holder.userData.support;
+    gun.userData.butt=holder.userData.butt;
+    gun.userData.scope=holder.userData.scope;
     gun.userData.calibration=holder.userData.calibration;
     if(gun.userData.flash)positionGunFlash(gun,holder,'Francotirador');
   };
@@ -190,6 +192,8 @@ export async function attachPatternViewerGun(model,entry,makeGunAnchor,fitViewer
   group.add(holder);
   group.userData.grip=holder.userData.grip;
   group.userData.support=holder.userData.support;
+  group.userData.butt=holder.userData.butt;
+  group.userData.scope=holder.userData.scope;
   positionGunFlash(group,holder,group.userData.cat);
   group.userData.file=PATTERN_WEAPON_ID;
   group.userData.meta=null;

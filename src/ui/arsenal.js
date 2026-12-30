@@ -59,8 +59,11 @@ export function ownWeaponCardMarkup(weapon){
     '<header><span class="tag own-weapon-role">'+arEsc(weapon.role)+'</span><span class="catalog-count">'+arEsc(weapon.slot)+'</span></header>'+
     '<figure class="own-weapon-art"><img src="'+arEsc(art.thumbPath)+'" width="480" height="359" alt="Arte de '+arEsc(weapon.name)+'" loading="lazy" decoding="async"/><figcaption><b>'+arEsc(tierName)+'</b>'+(art.hasTierArt?'':'<span>Arte estándar</span>')+'</figcaption></figure>'+
     '<div class="card-body">'+weaponFunctionTagMarkup(weapon.id)+
-    '<div class="own-weapon-title"><h3>'+arEsc(weapon.name)+'</h3><span class="own-weapon-stars" role="img" aria-label="'+info.stars+' estrellas">'+stars+'</span></div>'+
-    '<p class="own-weapon-line">Nv. <b>'+info.level+'</b> · <span class="own-weapon-seal-inline '+(info.owned?'is-owned':'is-missing')+'">'+(info.owned?'Registrada':'Sin registrar')+'</span></p>'+
+    '<div class="own-weapon-title"><h3>'+arEsc(weapon.name)+'</h3><span class="own-weapon-stars" role="img" aria-label="Tu registro: '+info.stars+' estrellas">'+stars+'</span></div>'+
+    '<p class="own-weapon-line">Tu registro: Nv. <b>'+info.level+'</b> · <span class="own-weapon-seal-inline '+(info.owned?'is-owned':'is-missing')+'">'+(info.owned?'Registrada':'Sin registrar')+'</span></p>'+
+    (weapon.id==='csn_m82_barrett'
+      ?'<button type="button" class="weapon-3d-banner" data-weapon-3d-banner aria-expanded="false"><span>Visor 3D · Modelo patrón 5 estrellas · nivel 100</span><b>Abrir</b></button><div class="weapon-3d-slot" data-weapon-3d-slot hidden></div>'
+      :'')+
     '<div class="wstats own-weapon-stats own-weapon-stats-3"><div><b>'+weapon.dmg+'</b><span>Daño</span></div><div><b>'+weapon.rng+'</b><span>Alcance</span></div><div><b>'+weapon.cost+' ⚡</b><span>Coste</span></div></div>'+
     '<div class="own-weapon-progress"><div class="own-weapon-bar" role="img" aria-label="Progreso al siguiente nivel: '+info.progressPct+' por ciento"><i style="width:'+info.progressPct+'%"></i></div></div>'+
     '<div class="card-actions"><button type="button" class="btn primary" data-weapon-detail="'+arEsc(weapon.id)+'" aria-label="Abrir '+arEsc(weapon.name)+'">Abrir</button>'+
@@ -100,6 +103,22 @@ function arBindCards(grid){
   const arRebuildKeepScroll=()=>{const y=window.scrollY;buildArsenal();window.scrollTo(0,y);};
   grid.querySelectorAll('[data-equip-nation]').forEach(button=>{button.onclick=event=>{event.stopPropagation();const id=nationLoadoutSet('A',button.dataset.equipRole,button.dataset.equipNation);if(id){toast('Arma equipada para '+button.dataset.equipRole+' en el configurador de Nación.');arRebuildKeepScroll();}};});
   grid.querySelectorAll('[data-weapon-detail]').forEach(button=>{button.onclick=event=>{event.stopPropagation();const weapon=ARMAS_PROPIAS.find(w=>w.id===button.dataset.weaponDetail);if(weapon)openOwnWeaponDetail(weapon,arRebuildKeepScroll);};});
+  /* Visor 3D como banner plegado (orden de Dani, 30/12/2026): el
+     3D no se despliega junto al arte 2D hasta pulsar el banner, y
+     la caja 3D ni existe en el DOM hasta ese momento. */
+  grid.querySelectorAll('[data-weapon-3d-banner]').forEach(button=>{button.onclick=event=>{
+    event.stopPropagation();
+    const slot=button.parentElement.querySelector('[data-weapon-3d-slot]');
+    if(!slot)return;
+    const open=slot.hidden;
+    if(open&&!slot.firstChild){
+      slot.innerHTML=arCard3dBox({kind:'weapons',key:'csn_m82_barrett',file:'csn_m82_barrett',label:'Antimaterial Barrett M82-Air · Modelo patrón 5 estrellas · nivel 100',pattern:true,inspect:true},'Antimaterial Barrett M82-Air');
+    }
+    slot.hidden=!open;
+    button.setAttribute('aria-expanded',String(open));
+    button.querySelector('b').textContent=open?'Cerrar':'Abrir';
+    if(open)arScan();
+  };});
   grid.querySelectorAll('[data-collection-role]').forEach(button=>{button.onclick=()=>{arsNationFilterTouched=true;arsFilter=button.dataset.collectionRole;buildArsenal();};});
   grid.querySelectorAll('[data-pack-open]').forEach(button=>{button.onclick=event=>{event.stopPropagation();if(!button.disabled)openPackFlow(button.dataset.packOpen,arRebuildKeepScroll);};});
   grid.querySelectorAll('[data-pack-resume]').forEach(button=>{button.onclick=event=>{event.stopPropagation();resumePackFlow(arRebuildKeepScroll);};});

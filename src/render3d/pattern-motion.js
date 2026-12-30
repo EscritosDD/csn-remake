@@ -1,16 +1,20 @@
 import { clipPulse, fireWeaponFeedback, releasePendingVisualHit, _hitWhite } from './clips.js';
 import { updateEnergySegs3 } from './scene.js';
 
-/* Movimiento propio del patrón Tripo de Nación (frente 2, 30/12/2026).
-   Orden de Dani: el cuerpo nuestro no se fuerza en el esqueleto, la pose
-   ni los clips del juego original. Este módulo es su lógica completa:
-   rig medido sobre el modelo (tools/patron-tripo.py), pose de reposo y
-   apuntado propias, brazos por IK de dos huesos con objetivos de mano
-   calculados para estas proporciones, piernas por FK con separación
-   garantizada y animación por código. Nada aquí lee los clips heredados
-   ni el rig del Archivo original, que conserva su lógica intacta.
-   Espacio del patrón: x lateral (izquierda +), y profundidad (frente -),
-   z arriba. Bind con orientación identidad en los 20 huesos. */
+/* Movimiento propio del patrón Tripo de Nación. Orden de Dani
+   (30/12/2026): el cuerpo nuestro no se fuerza en el esqueleto, la
+   pose ni los clips del original, y el arma debe leerse equipada:
+   culata en el hombro, manos cerradas sobre empuñadura y guardamanos
+   y mira alineada con el ojo, en reposo, movimiento y tiro.
+   Método: manda el marco del arma, medido sobre su malla (culata,
+   empuñadura, apoyo, ocular). La pose coloca ese marco contra el
+   hombro derecho con el torso de perfil y las manos van por IK de
+   dos huesos a la empuñadura y el guardamanos, con muñeca orientada
+   y dedos cerrados por sus huesos propios. Antes el arma seguía a
+   unas palmas estimadas desde la muñeca, con la mano sin orientar,
+   el torso cuadrado y el apoyo fuera del alcance del brazo: de ahí
+   que flotara ante el pecho. Espacio del patrón: x lateral
+   (izquierda +), y profundidad (frente -), z arriba. */
 
 export const PATTERN_BONES=[
   ['Bip001',-1,[0,0,0]],['Bip001 Pelvis',0,[0,0,0.545]],
@@ -22,10 +26,27 @@ export const PATTERN_BONES=[
   ['Bip001 R Forearm',11,[-0.315,0.015,0.735]],['Bip001 R Hand',12,[-0.440,0.010,0.665]],
   ['Bip001 L Thigh',1,[0.085,0,0.530]],['Bip001 L Calf',14,[0.090,0,0.300]],
   ['Bip001 L Foot',15,[0.085,-0.010,0.075]],['Bip001 R Thigh',1,[-0.085,0,0.530]],
-  ['Bip001 R Calf',17,[-0.090,0,0.300]],['Bip001 R Foot',18,[-0.085,-0.010,0.075]]
+  ['Bip001 R Calf',17,[-0.090,0,0.300]],['Bip001 R Foot',18,[-0.085,-0.010,0.075]],
+  ['Bip001 L Fingers',9,[0.463,-0.001,0.658]],['Bip001 R Fingers',13,[-0.463,-0.001,0.658]],
+  ['Bip001 L Index',9,[0.460,-0.020,0.660]],['Bip001 R Index',13,[-0.460,-0.020,0.660]]
 ];
 export const PATTERN_FIRE_MS=320;
+/* Ángulo inicial del visor: tres cuartos desde el lado de apoyo, con
+   la mano del guardamanos, la empuñadura y la mira legibles sin
+   girar. El anterior (-0,55) enseñaba el lado del gatillo con el
+   arma cruzada ante el pecho. */
+export const PATTERN_VIEW_SPIN_Y=-2.35;
 export const PATTERN_ONCE_MS={throw:900,deploy:850,interact:850,pickup:800};
+
+/* Anatomía de la Barrett en coordenadas de su malla normalizada
+   (longitud 1, boca +x, arriba +z, eje del cañón z=0), medida por
+   secciones en tools/patron-tripo.py. Escala a espacio del patrón:
+   holder 0,72 en unidades del modelo y malla del cuerpo a 0,95. */
+export const PATTERN_GUN={
+  scale:0.72/0.95,
+  butt:[-0.276,-0.039],grip:[-0.045,-0.095],support:[0.215,-0.122],
+  scope:[-0.075,0.082],muzzle:[0.724,0]
+};
 
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
 const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
@@ -37,6 +58,7 @@ const norm=a=>mul(a,1/len(a));
 const lerp3=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 const smooth=k=>{k=clamp(k,0,1);return k*k*(3-2*k);};
+const AX=[1,0,0],AY=[0,1,0],AZ=[0,0,1];
 
 function qAxis(axis,ang){
   const s=Math.sin(ang/2);
@@ -63,140 +85,291 @@ function qFromTo(a,b){
   const axis=cross(a,b),s=Math.sqrt((1+d)*2);
   return [axis[0]/s,axis[1]/s,axis[2]/s,s/2];
 }
-const AX=[1,0,0],AY=[0,1,0],AZ=[0,0,1];
+function qFromMat(m){
+  const t=m[0][0]+m[1][1]+m[2][2];
+  if(t>0){
+    const s=Math.sqrt(t+1)*2;
+    return [(m[2][1]-m[1][2])/s,(m[0][2]-m[2][0])/s,(m[1][0]-m[0][1])/s,s/4];
+  }
+  const i=m[0][0]>m[1][1]?(m[0][0]>m[2][2]?0:2):(m[1][1]>m[2][2]?1:2);
+  const j=(i+1)%3,k=(i+2)%3,s=Math.sqrt(1+m[i][i]-m[j][j]-m[k][k])*2;
+  const q=[0,0,0,0];
+  q[i]=s/4;q[j]=(m[j][i]+m[i][j])/s;q[k]=(m[k][i]+m[i][k])/s;q[3]=(m[k][j]-m[j][k])/s;
+  return q;
+}
+/* Orientación de mano: en bind los dedos van lateral-frente-abajo y
+   la palma mira atrás. Se construye el giro que lleva ese marco al
+   marco deseado (dirección de dedos y normal de palma). */
+function handFrameQ(side,fingerDir,palmNormal){
+  const fb=norm([side*0.88,-0.41,-0.28]),pb=[0,1,0];
+  const basis=(f,p)=>{
+    const ff=norm(f),pp=norm(sub(p,mul(ff,dot(p,ff)))),nn=cross(ff,pp);
+    return [ff,pp,nn];
+  };
+  const B=basis(fb,pb),D=basis(fingerDir,palmNormal);
+  const m=[[0,0,0],[0,0,0],[0,0,0]];
+  for(let r=0;r<3;r++)for(let c=0;c<3;c++)
+    m[r][c]=D[0][r]*B[0][c]+D[1][r]*B[1][c]+D[2][r]*B[2][c];
+  return qFromMat(m);
+}
+const fingerCurlAxis=side=>{
+  const fb=norm([side*0.88,-0.41,-0.28]);
+  return norm(cross(fb,[0,1,0]));
+};
 
-/* IK de brazo: objetivo de muñeca en espacio del patrón, codo hacia
-   abajo, fuera y atrás. Devuelve rotaciones locales de brazo y antebrazo. */
-function armIk(side,target){
-  const sIdx=side>0?7:11,eIdx=side>0?8:12,wIdx=side>0?9:13;
-  const S=PATTERN_BONES[sIdx][2],E0=PATTERN_BONES[eIdx][2],W0=PATTERN_BONES[wIdx][2];
-  const l1=len(sub(E0,S)),l2=len(sub(W0,E0));
+/* Marco del arma desde la culata: dir hacia la boca, up del arma y
+   puntos medidos de empuñadura, apoyo, ocular y boca. */
+export function patternGunFrame(butt,pitch,yaw){
+  const q=qMul(qAxis(AZ,yaw||0),qAxis(AX,pitch||0));
+  const dir=qRot(q,[0,-1,0]),up=qRot(q,[0,0,1]),latR=qRot(q,[-1,0,0]);
+  const s=PATTERN_GUN.scale;
+  const origin=sub(sub(butt,mul(dir,PATTERN_GUN.butt[0]*s)),mul(up,PATTERN_GUN.butt[1]*s));
+  const at=p=>add(add(origin,mul(dir,p[0]*s)),mul(up,p[1]*s));
+  return {butt:butt.slice(),origin,dir,up,latR,pitch:pitch||0,yaw:yaw||0,
+    grip:at(PATTERN_GUN.grip),support:at(PATTERN_GUN.support),
+    scope:at(PATTERN_GUN.scope),muzzle:at(PATTERN_GUN.muzzle)};
+}
+
+function fkPartial(rot,root){
+  const pos=[],quat=[];
+  for(let i=0;i<PATTERN_BONES.length;i++){
+    const parent=PATTERN_BONES[i][1],bind=PATTERN_BONES[i][2];
+    const local=rot[i]||[0,0,0,1];
+    if(parent<0){quat[i]=local;pos[i]=add(bind,root);}
+    else{
+      quat[i]=qMul(quat[parent],local);
+      pos[i]=add(pos[parent],qRot(quat[parent],sub(bind,PATTERN_BONES[parent][2])));
+    }
+  }
+  return {pos,quat};
+}
+
+/* IK de brazo con el hombro real tras girar el torso (antes se
+   calculaba contra el hombro en bind y la muñeca caía donde no
+   debía). Objetivo de muñeca, polo de codo y marco de mano en
+   espacio del patrón; devuelve rotaciones locales. */
+function armIk(side,fk,target,pole,fingerDir,palmNormal){
+  const clav=side>0?6:10,upper=side>0?7:11,fore=side>0?8:12,hand=side>0?9:13;
+  const S=fk.pos[upper],E0=PATTERN_BONES[fore][2],W0=PATTERN_BONES[hand][2];
+  const S0=PATTERN_BONES[upper][2];
+  const l1=len(sub(E0,S0)),l2=len(sub(W0,E0));
   let toT=sub(target,S),d=len(toT);
-  const dClamped=clamp(d,Math.abs(l1-l2)+0.02,l1+l2-0.004);
+  const dClamped=clamp(d,0.11,l1+l2-0.016);
   toT=mul(toT,dClamped/d);d=dClamped;
   const dir=mul(toT,1/d);
   const a=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-a*a));
-  const pole=norm([side*0.55,0.60,-1]);
   const poleOrtho=norm(sub(pole,mul(dir,dot(pole,dir))));
   const E=add(add(S,mul(dir,a)),mul(poleOrtho,h));
   const T=add(S,toT);
-  const qUpper=qFromTo(norm(sub(E0,S)),norm(sub(E,S)));
-  const qForeWorld=qFromTo(norm(sub(W0,E0)),norm(sub(T,E)));
-  return {upper:qUpper,fore:qMul(qConj(qUpper),qForeWorld),elbow:E,wrist:T};
-}
-
-function legPose(side,swing,knee,abd){
+  const qUpperW=qFromTo(norm(sub(E0,S0)),norm(sub(E,S)));
+  const qForeW=qFromTo(norm(sub(W0,E0)),norm(sub(T,E)));
+  const qHandW=handFrameQ(side,fingerDir,palmNormal);
   return {
-    thigh:qMul(qAxis(AY,-side*abd),qAxis(AX,swing)),
-    calf:qAxis(AX,knee),
-    foot:qAxis(AX,-(swing+knee)*0.62)
+    upper:qMul(qConj(fk.quat[clav]),qUpperW),
+    fore:qMul(qConj(qUpperW),qForeW),
+    hand:qMul(qConj(qForeW),qHandW),
+    handWorld:qHandW,elbow:E,wrist:T,
+    elbowAngle:Math.acos(clamp(dot(norm(sub(S,E)),norm(sub(T,E))),-1,1))
   };
 }
 
-/* Pose completa por estado. t en segundos dentro del estado, phase es
-   la fase de marcha en ciclos. Todo continuo para poder fundir. */
+function legPose(side,swing,knee,abd,toeYaw,ankle){
+  return {
+    thigh:qMul(qAxis(AZ,toeYaw),qMul(qAxis(AY,-side*abd),qAxis(AX,swing))),
+    calf:qAxis(AX,knee),
+    foot:qMul(qAxis(AZ,toeYaw*0.35),qAxis(AX,ankle))
+  };
+}
+
+/* Pose completa por estado. Reposo, marcha y tiro comparten el mismo
+   agarre sobre el marco del arma; cambia el marco y el cuerpo. */
 export function patternPose(state,t,phase,seed){
   const ph=phase||0,sd=seed||0;
   const rot={};
-  let root=[0,0,0],rootQ=[0,0,0,1];
   const breath=Math.sin(t*1.5+sd*1.7);
-  let lean=0.07+0.018*breath,roll=0.012*Math.sin(t*0.9+sd),yaw=0,headPitch=0.03+0.02*Math.sin(t*1.1+sd);
-  let handR=[-0.115,-0.145,0.860],handL=[-0.040,-0.285,0.915];
-  let legL=legPose(1,0.02,0.05,0.035),legR=legPose(-1,-0.02,0.05,0.035);
-  const bob=0.004*breath;
-  handR[2]+=bob;handL[2]+=bob;
+  /* Base de apuntado: torso de perfil, culata al hombro derecho. */
+  let butt=[-0.102,0.058,0.872+0.002*breath],pitch=0.004*breath,frameYaw=0;
+  let torsoYaw=-0.70,lean=0.04+0.008*breath,roll=0.03;
+  let headYaw=0.32,headPitch=0.20,headRoll=-0.40;
+  let root=[0,0,0.004];
+  let legL=legPose(1,-0.14,0.16,0.080,0.30,0.02);
+  let legR=legPose(-1,0.12,0.14,0.100,-0.55,-0.02);
+  let leftOn=true,rightOn=true,leftFree=null,rightFree=null;
+  let curlL=1.55,curlR=1.70,indexCurl=0.35;
+  let clavL=-0.20,clavR=0.16;
   if(state==='walk'){
     const s=Math.sin(ph*Math.PI*2),c=Math.cos(ph*Math.PI*2);
-    legL=legPose(1,-0.44*s,0.14+0.46*Math.max(0,Math.sin(ph*Math.PI*2-2.1)),0.03);
-    legR=legPose(-1,0.44*s,0.14+0.46*Math.max(0,Math.sin(ph*Math.PI*2+Math.PI-2.1)),0.03);
-    lean=0.13;roll=0.045*c;yaw=0.05*s;
-    root=[0.012*c,0,0.016*Math.abs(c)-0.004];
-    handR=[-0.12,-0.15,0.845+0.012*c];handL=[-0.04,-0.28,0.90-0.012*c];
+    const bob=0.014*Math.abs(c)-0.010;
+    butt=[-0.106,0.056,0.840+bob];
+    pitch=0.15+0.020*s;frameYaw=0.045*s;
+    torsoYaw=-0.62+0.07*s;lean=0.11;roll=0.055*c;
+    headYaw=0.38;headPitch=0.08;headRoll=-0.18;clavL=-0.30;clavR=0.18;
+    root=[0.010*c,0,-0.002+0.012*Math.abs(c)];
+    legL=legPose(1,-0.46*s,0.16+0.52*Math.max(0,Math.sin(ph*Math.PI*2-2.0)),0.035,0.18,
+      0.30*s-0.10*Math.max(0,Math.sin(ph*Math.PI*2-2.0)));
+    legR=legPose(-1,0.46*s,0.16+0.52*Math.max(0,Math.sin(ph*Math.PI*2+Math.PI-2.0)),0.035,-0.30,
+      -0.30*s-0.10*Math.max(0,Math.sin(ph*Math.PI*2+Math.PI-2.0)));
   }else if(state==='turn'){
     const s=Math.sin(ph*Math.PI*2);
-    legL=legPose(1,-0.28*s,0.30,0.05);legR=legPose(-1,0.28*s,0.30,0.05);
-    lean=0.10;roll=0.06;yaw=0.10;root=[0,0,0.008];
+    butt=[-0.110,0.050,0.838];pitch=0.10;frameYaw=0.20*s;
+    torsoYaw=-0.56+0.16*s;lean=0.10;roll=0.05;
+    headYaw=0.44;headPitch=0.10;headRoll=-0.16;
+    root=[0,0,0.002];
+    legL=legPose(1,-0.30*s,0.34,0.05,0.30,0.06);
+    legR=legPose(-1,0.30*s,0.34,0.05,-0.45,0.06);
   }else if(state==='fire'){
-    const e=t<0.32?smooth(t/0.32):Math.exp(-(t-0.32)*5.5);
-    const kick=t<0.32?0:Math.exp(-(t-0.32)*9);
-    lean=0.07+0.05*e-0.10*kick;headPitch=0.03+0.04*e-0.05*kick;
-    handR=[-0.115,-0.145+0.035*kick,0.860+0.012*e+0.018*kick];
-    handL=[-0.040,-0.285+0.030*kick,0.915+0.012*e+0.022*kick];
-    legL=legPose(1,-0.10,0.14,0.055);legR=legPose(-1,0.08,0.12,0.055);
-    root=[0,0.020*kick,-0.006*e];
+    const aim=smooth(clamp(t/0.32,0,1));
+    const kick=t<0.32?0:Math.exp(-(t-0.32)*7.5);
+    butt=[-0.102,0.058+0.010*kick,0.872+0.004*aim];
+    pitch=-0.055*kick+0.004*breath;
+    torsoYaw=-0.72;lean=0.06-0.055*kick;roll=0.03+0.02*kick;
+    headYaw=0.34;headPitch=0.21-0.05*kick;headRoll=-0.41;
+    root=[0,0.012*kick,0.002-0.004*aim];
+    legL=legPose(1,-0.18,0.20,0.07,0.30,0.04);
+    legR=legPose(-1,0.16,0.18,0.09,-0.55,-0.02);
+    curlR=1.80;indexCurl=0.85;
   }else if(state==='hit'){
     const e=Math.sin(Math.PI*clamp(t/0.45,0,1));
-    lean=0.07-0.22*e;roll=0.14*e;headPitch=0.03-0.20*e;
-    handR=[-0.16,-0.10,0.78-0.05*e];handL=[0.10,-0.20,0.78-0.05*e];
-    legL=legPose(1,0.06*e,0.16*e,0.05);legR=legPose(-1,-0.04*e,0.14*e,0.05);
-    root=[0.02*e,0.025*e,-0.01*e];
+    butt=[-0.112,0.048,0.868-0.048*e];pitch=0.22*e;frameYaw=0.14*e;
+    torsoYaw=-0.55;lean=0.10-0.24*e;roll=0.03+0.16*e;
+    headYaw=0.45;headPitch=0.17-0.24*e;headRoll=-0.10;
+    root=[0.018*e,0.022*e,0.016-0.012*e];
+    legL=legPose(1,-0.10,0.26,0.06,0.30,0.08);
+    legR=legPose(-1,0.10,0.24,0.06,-0.50,0.02);
   }else if(state==='death'){
     const e=smooth(clamp(t/0.85,0,1));
-    rootQ=qAxis(AX,-1.38*e);
-    root=[0,0.08*e,0.17*e];
-    lean=0.07*(1-e);headPitch=-0.25*e;
-    handR=lerp3(handR,[-0.34,0.02,0.72],e);
-    handL=lerp3(handL,[0.34,0.02,0.72],e);
-    legL=legPose(1,0.22*e,0.42*e,0.07*e);
-    legR=legPose(-1,0.14*e,0.32*e,0.07*e);
+    butt=[-0.112,0.052,0.848];
+    pitch=0.15;torsoYaw=-0.40*(1-e);lean=0.08*(1-e);roll=0.02;
+    headYaw=0.30*(1-e);headPitch=-0.22*e;headRoll=-0.08;
+    root=[0,0.085*e,0.165*e];
+    rot[0]=qAxis(AX,-1.38*e);
+    legL=legPose(1,0.20*e,0.40*e,0.07*e,0.2*e,0.1*e);
+    legR=legPose(-1,0.12*e,0.30*e,0.07*e,-0.3*e,0.1*e);
+    leftOn=false;curlL=0.30;curlR=0.55;
+    leftFree={wrist:lerp3([0,0,0],[0.34,0.03,0.70],e),
+      fingers:[0.55,-0.25,-0.80],palm:[0,1,0.2]};
   }else if(state==='throw'){
-    /* Lanza con la izquierda y la derecha no suelta la empuñadura:
-       antes el rifle seguía a la mano que lanzaba y se agitaba. */
     const p=clamp(t/0.9,0,1);
-    const back=[0.30,0.06,1.04],rel=[0.04,-0.36,0.99];
-    handL=p<0.45?lerp3(handL,back,smooth(p/0.45))
+    butt=[-0.132,0.035,0.720];pitch=0.34;frameYaw=0.06;
+    torsoYaw=-0.42+0.22*Math.sin(Math.PI*p);lean=0.08;roll=0.04;
+    headYaw=0.34;headPitch=0.06;headRoll=-0.06;
+    root=[0,0,0.010];
+    legL=legPose(1,-0.18,0.22,0.05,0.30,0.04);
+    legR=legPose(-1,0.14,0.20,0.05,-0.50,-0.02);
+    leftOn=false;curlL=0.25;
+    const back=[0.30,0.08,1.05],rel=[0.05,-0.38,1.00],rest=[-0.02,-0.30,0.80];
+    const wrist=p<0.45?lerp3(rest,back,smooth(p/0.45))
       :p<0.62?lerp3(back,rel,smooth((p-0.45)/0.17))
-      :lerp3(rel,[-0.040,-0.285,0.915],smooth((p-0.62)/0.38));
-    handR=[-0.13,-0.17,0.78];
-    lean=0.07-0.10*Math.sin(Math.PI*clamp(p/0.62,0,1))+0.12*smooth(clamp((p-0.45)/0.3,0,1));
-    yaw=0.18*Math.sin(Math.PI*p);
+      :lerp3(rel,rest,smooth((p-0.62)/0.38));
+    leftFree={wrist,fingers:p<0.62?[0.25,0.35,0.90]:[0.1,-0.85,-0.35],palm:[0,1,0]};
   }else if(state==='deploy'||state==='interact'||state==='pickup'){
     const dur=state==='pickup'?0.8:0.85,p=clamp(t/dur,0,1),e=Math.sin(Math.PI*p);
-    /* Una mano trabaja y la otra baja el rifle sin soltarlo: con las
-       dos manos abajo el arma quedaba vertical entre las piernas. */
-    handR=lerp3(handR,[-0.14,-0.20,0.66],e);
-    handL=lerp3(handL,[0.10,-0.32,0.46],e);
-    lean=0.07+0.30*e;headPitch=0.03+0.22*e;
-    legL=legPose(1,-0.12*e,0.24*e,0.05);legR=legPose(-1,0.10*e,0.22*e,0.05);
-    root=[0,0,-0.004*e];
+    butt=[-0.132,0.035,0.848-0.140*e];pitch=0.12+0.42*e;
+    torsoYaw=-0.55;lean=0.10+0.34*e;roll=0.04;
+    headYaw=0.42;headPitch=0.14+0.30*e;headRoll=-0.08;
+    root=[0,0,0.020-0.010*e];
+    legL=legPose(1,-0.16-0.10*e,0.22+0.18*e,0.05,0.30,0.05);
+    legR=legPose(-1,0.14+0.08*e,0.20+0.16*e,0.06,-0.50,0.0);
+    leftOn=e<0.25;curlL=0.35;
+    leftFree={wrist:lerp3([0,0,0],[0.10,-0.34,0.44],e),
+      fingers:[0.15,-0.55,-0.82],palm:[0,0.4,-1]};
   }else if(state==='victory'){
     const bounce=Math.abs(Math.sin(t*3.2+sd));
-    handL=[0.30,-0.04,1.10+0.03*bounce];
-    handR=[-0.15,-0.19,0.72];
-    lean=0.02;headPitch=-0.06;roll=0.05*Math.sin(t*3.2+sd);
-    root=[0,0,0.035*bounce];
-    legL=legPose(1,-0.08,0.12,0.05);legR=legPose(-1,0.08,0.12,0.05);
+    butt=[-0.132,0.035,0.720+0.020*bounce];pitch=0.38;
+    torsoYaw=-0.38;lean=0.03;roll=0.06*Math.sin(t*3.2+sd);
+    headYaw=0.30;headPitch=-0.07;headRoll=-0.04;
+    root=[0,0,-0.006+0.030*bounce];
+    legL=legPose(1,-0.10,0.16,0.05,0.30,0.04);
+    legR=legPose(-1,0.10,0.16,0.05,-0.50,0.0);
+    leftOn=false;curlL=0.20;
+    leftFree={wrist:[0.31,-0.05,1.12+0.03*bounce],
+      fingers:[0.35,-0.15,0.92],palm:[0,-1,0.1]};
   }
-  rot[0]=rootQ;
-  rot[1]=qMul(qAxis(AZ,roll),qAxis(AX,lean*0.35));
-  rot[2]=qMul(qAxis(AZ,yaw*0.5),qAxis(AX,lean*0.35));
-  rot[3]=qMul(qAxis(AZ,yaw*0.5),qAxis(AX,lean*0.30));
-  rot[4]=qAxis(AX,headPitch*0.4);
-  rot[5]=qMul(qAxis(AZ,-yaw*0.6),qAxis(AX,headPitch*0.6));
-  const ikL=armIk(1,handL),ikR=armIk(-1,handR);
-  rot[6]=qAxis(AY,-0.07);rot[7]=ikL.upper;rot[8]=ikL.fore;rot[9]=[0,0,0,1];
-  rot[10]=qAxis(AY,0.07);rot[11]=ikR.upper;rot[12]=ikR.fore;rot[13]=[0,0,0,1];
+  if(!rot[0])rot[0]=[0,0,0,1];
+  const torsoQ=f=>qMul(qAxis(AZ,torsoYaw*f),
+    qMul(qAxis(AX,lean*f),qAxis(AY,roll*f)));
+  rot[1]=torsoQ(0.34);rot[2]=torsoQ(0.33);rot[3]=torsoQ(0.33);
+  const headQ=f=>qMul(qAxis(AZ,headYaw*f),
+    qMul(qAxis(AX,headPitch*f),qAxis(AY,headRoll*f)));
+  rot[4]=headQ(0.45);rot[5]=headQ(0.55);
+  rot[6]=qAxis(AZ,clavL);rot[10]=qAxis(AZ,clavR);
   rot[14]=legL.thigh;rot[15]=legL.calf;rot[16]=legL.foot;
   rot[17]=legR.thigh;rot[18]=legR.calf;rot[19]=legR.foot;
-  return {rot,root,handL:ikL.wrist,handR:ikR.wrist,elbowL:ikL.elbow,elbowR:ikR.elbow};
+  const fk=fkPartial(rot,root);
+  const gun=patternGunFrame(butt,pitch,frameYaw);
+  if(state==='death'){
+    /* El rifle cae al suelo junto al cuerpo, no queda en el aire
+       girando con él. */
+    const e=smooth(clamp(t/0.85,0,1));
+    const ground=patternGunFrame([-0.30,0.16,0.055],0.03,0.55);
+    for(const key of ['butt','origin','grip','support','scope','muzzle'])
+      gun[key]=lerp3(gun[key],ground[key],e);
+    gun.dir=norm(lerp3(gun.dir,ground.dir,e));
+    gun.up=norm(lerp3(gun.up,ground.up,e));
+    gun.latR=norm(cross(gun.dir,gun.up));
+    gun.up=norm(cross(gun.latR,gun.dir));
+    rightOn=e<0.55;
+    rightFree={wrist:lerp3(gun.grip,[-0.36,0.10,0.42],smooth(clamp((e-0.4)/0.6,0,1))),
+      fingers:[-0.55,-0.25,-0.80],palm:[0,1,0.2]};
+  }
+  /* Muñecas resueltas desde el contacto de palma: la palma derecha
+     contra la cara trasera-derecha de la empuñadura y la izquierda
+     bajo el guardamanos. El desplazamiento muñeca-palma sale del
+     marco de mano deseado, no de una constante a ojo. */
+  const fingersR=rightOn
+    ?norm(add(add(mul(gun.latR,-0.98),mul(gun.dir,0.28)),mul(gun.up,-0.14)))
+    :rightFree.fingers;
+  const palmR=rightOn
+    ?norm(add(add(mul(gun.latR,-0.55),mul(gun.dir,0.75)),mul(gun.up,0.20)))
+    :rightFree.palm;
+  const fingersL=leftOn
+    ?norm(add(add(mul(gun.latR,0.62),mul(gun.up,0.68)),mul(gun.dir,0.22)))
+    :leftFree.fingers;
+  const palmL=leftOn
+    ?norm(add(add(mul(gun.up,0.82),mul(gun.latR,-0.42)),mul(gun.dir,0.10)))
+    :leftFree.palm;
+  const palmOffset=(fingers,palm)=>{
+    const f=norm(fingers),p=norm(sub(palm,mul(f,dot(palm,f))));
+    return add(mul(f,0.028),mul(p,0.012));
+  };
+  const contactR=add(add(gun.grip,mul(gun.latR,0.010)),mul(gun.dir,-0.004));
+  const contactL=add(add(gun.support,mul(gun.up,0.004)),mul(gun.latR,-0.008));
+  const wristR=rightOn?sub(contactR,palmOffset(fingersR,palmR)):rightFree.wrist;
+  const wristL=leftOn?sub(contactL,palmOffset(fingersL,palmL)):leftFree.wrist;
+  const ikR=armIk(-1,fk,wristR,
+    norm(add(add(mul(gun.latR,0.55),[0,0.45,0]),[0,0,-1])),fingersR,palmR);
+  const ikL=armIk(1,fk,wristL,
+    norm(add(add(mul(gun.latR,-0.38),[0,0.30,0]),[0,0,-1])),fingersL,palmL);
+  rot[7]=ikL.upper;rot[8]=ikL.fore;rot[9]=ikL.hand;
+  rot[11]=ikR.upper;rot[12]=ikR.fore;rot[13]=ikR.hand;
+  rot[20]=qAxis(fingerCurlAxis(1),curlL);
+  rot[21]=qAxis(fingerCurlAxis(-1),curlR);
+  rot[22]=qAxis(fingerCurlAxis(1),curlL*0.92);
+  if(rightOn){
+    const indexWorld=handFrameQ(-1,
+      norm(add(mul(gun.dir,0.94),mul(gun.up,-0.30))),
+      norm(add(mul(gun.latR,0.85),mul(gun.up,0.35))));
+    rot[23]=qMul(qConj(ikR.handWorld),qMul(indexWorld,
+      qAxis(fingerCurlAxis(-1),indexCurl*0.4)));
+  }else rot[23]=qAxis(fingerCurlAxis(-1),curlR*0.8);
+  const palmCenter=(ik,side)=>{
+    const fb=norm([side*0.88,-0.41,-0.28]);
+    const pb=norm(sub([0,1,0],mul(fb,fb[1])));
+    return add(ik.wrist,qRot(ik.handWorld,add(mul(fb,0.028),mul(pb,0.012))));
+  };
+  const fkAll=fkPartial(rot,root);
+  const eye=add(fkAll.pos[5],qRot(fkAll.quat[5],[-0.035,-0.10,0.045]));
+  return {rot,root,gun,eye,
+    handL:ikL.wrist,handR:ikR.wrist,elbowL:ikL.elbow,elbowR:ikR.elbow,
+    elbowAngleL:ikL.elbowAngle,elbowAngleR:ikR.elbowAngle,
+    palmL:palmCenter(ikL,1),palmR:palmCenter(ikR,-1),
+    leftOn,rightOn};
 }
 
 /* Cinemática directa pura para tests y verificación sin navegador. */
 export function patternFk(pose){
-  const worldQ=[],worldP=[];
-  for(let i=0;i<PATTERN_BONES.length;i++){
-    const parent=PATTERN_BONES[i][1],bind=PATTERN_BONES[i][2];
-    const local=pose.rot[i]||[0,0,0,1];
-    if(parent<0){
-      worldQ[i]=local;
-      worldP[i]=add(bind,pose.root||[0,0,0]);
-    }else{
-      worldQ[i]=qMul(worldQ[parent],local);
-      const offset=sub(bind,PATTERN_BONES[parent][2]);
-      worldP[i]=add(worldP[parent],qRot(worldQ[parent],offset));
-    }
-  }
-  return {pos:worldP,quat:worldQ};
+  const fk=fkPartial(pose.rot,pose.root||[0,0,0]);
+  return {pos:fk.pos,quat:fk.quat};
 }
 
 function applyPose(ud,pose,k){
@@ -210,60 +383,44 @@ function applyPose(ud,pose,k){
   ud._patternRoot.lerp(new THREE.Vector3(pose.root[0],pose.root[1],pose.root[2]),k);
   const base=ud.bindPos[0];
   ud.bones[0].position.set(base.x+ud._patternRoot.x,base.y+ud._patternRoot.y,base.z+ud._patternRoot.z);
+  const g=pose.gun,cur=ud._patternFrameCur;
+  if(!cur||k>=1){
+    ud._patternFrameCur={origin:g.origin.slice(),dir:g.dir.slice(),
+      up:g.up.slice(),latR:g.latR.slice()};
+  }else{
+    cur.origin=lerp3(cur.origin,g.origin,k);
+    cur.dir=norm(lerp3(cur.dir,g.dir,k));
+    cur.up=norm(lerp3(cur.up,g.up,k));
+    cur.latR=norm(cross(cur.dir,cur.up));
+    cur.up=norm(cross(cur.latR,cur.dir));
+  }
 }
 
-/* Agarre calculado sobre este cuerpo: palmas desde muñeca y dirección
-   del antebrazo, arma hacia el frente del grupo con el apoyo bajo el
-   guardamanos. No usa la calibración ni los sockets del original. */
+/* El arma se coloca por su marco medido, transformado desde el
+   espacio del patrón (malla del cuerpo) al padre del grupo del arma:
+   igual en visor de tarjeta, detalle de Armería y partida. */
 export function fitPatternGun(grp){
   if(typeof THREE==='undefined')return false;
   const ud=grp&&grp.userData;
-  if(!ud||!ud.gun||!ud.bones||!ud.byName)return false;
+  if(!ud||!ud.gun||!ud.mesh3)return false;
   const parent=ud.gun.parent;
   if(!parent)return false;
+  if(!ud._patternFrameCur)applyPose(ud,patternPose('idle',0.9,0,1),1);
   grp.updateWorldMatrix(true,true);
-  const palm=(handName,foreName)=>{
-    const hand=ud.bones[ud.byName[handName]],fore=ud.bones[ud.byName[foreName]];
-    if(!hand||!fore)return null;
-    const hp=new THREE.Vector3().setFromMatrixPosition(hand.matrixWorld);
-    const fp=new THREE.Vector3().setFromMatrixPosition(fore.matrixWorld);
-    const scale=new THREE.Vector3().setFromMatrixScale(hand.matrixWorld).x||1;
-    const dir=hp.clone().sub(fp).normalize();
-    return hp.addScaledVector(dir,0.075*scale);
-  };
-  const rPalm=palm('Bip001 R Hand','Bip001 R Forearm');
-  const lPalm=palm('Bip001 L Hand','Bip001 L Forearm');
-  if(!rPalm)return false;
-  const rLocal=parent.worldToLocal(rPalm.clone());
-  const grip=(ud.gun.userData&&ud.gun.userData.grip)||{x:0,y:0};
-  const kick=ud._firePulse||0;
-  const pitch=0.035*kick-(ud._patternPitch||0);
-  const dir=new THREE.Vector3(Math.cos(pitch),Math.sin(pitch),0);
-  const up=new THREE.Vector3(-Math.sin(pitch),Math.cos(pitch),0);
-  let origin=rLocal.clone().addScaledVector(dir,-(grip.x||0)).addScaledVector(up,-(grip.y||0));
-  origin.addScaledVector(dir,-0.05*kick);
-  /* La corrección por la mano de apoyo solo vale con las dos manos en
-     el arma. En lanzamiento, despliegue, victoria, impacto y muerte
-     esa mano está en otra cosa y arrastraba el rifle fuera de la
-     empuñadura (hasta 29 cm en muerte, medido en el ciclo 6). */
-  const gripState=!ud._patternState||['idle','walk','turn','fire'].includes(ud._patternState);
-  if(lPalm&&gripState){
-    const lLocal=parent.worldToLocal(lPalm.clone());
-    const support=(ud.gun.userData&&ud.gun.userData.support)||null;
-    if(support){
-      const want=origin.clone().addScaledVector(dir,support.x||0)
-        .addScaledVector(up,support.y||0);
-      want.z+=support.z||0;
-      const err=lLocal.clone().sub(want);
-      origin.addScaledVector(err,0.35);
-    }
-  }
-  if(ud._patternState==='death')origin.y=Math.min(origin.y,0.07);
-  const zAxis=new THREE.Vector3().crossVectors(dir,up).normalize();
-  const yAxis=new THREE.Vector3().crossVectors(zAxis,dir).normalize();
-  const m=new THREE.Matrix4().makeBasis(dir,yAxis,zAxis);
+  const frame=ud._patternFrameCur;
+  const toParent=new THREE.Matrix4().copy(parent.matrixWorld).invert()
+    .multiply(ud.mesh3.matrixWorld);
+  const origin=new THREE.Vector3(...frame.origin).applyMatrix4(toParent);
+  const rotM=new THREE.Matrix3().setFromMatrix4(toParent);
+  const dir=new THREE.Vector3(...frame.dir).applyMatrix3(rotM).normalize();
+  const up=new THREE.Vector3(...frame.up).applyMatrix3(rotM).normalize();
+  const latR=new THREE.Vector3().crossVectors(dir,up).normalize();
+  const upOrtho=new THREE.Vector3().crossVectors(latR,dir).normalize();
+  const m=new THREE.Matrix4().makeBasis(dir,upOrtho,latR);
   ud.gun.position.copy(origin);
   ud.gun.quaternion.setFromRotationMatrix(m);
+  const unit=new THREE.Vector3(1,0,0).applyMatrix3(rotM).length();
+  ud.gun.scale.setScalar(unit/0.95);
   return true;
 }
 
@@ -348,6 +505,7 @@ export function posePatternViewer(model,t,fireElapsed){
   const pose=patternPose(firing?'fire':'idle',firing?fireElapsed:t,0,1);
   applyPose(ud,pose,0.5);
   ud._clipKey='pattern:'+(firing?'fire':'idle');
+  ud._patternState=firing?'fire':'idle';
   model.updateMatrixWorld(true);
   fitPatternGun(model);
   return true;
@@ -357,6 +515,7 @@ export function posePatternStatic(grp){
   const ud=grp&&grp.userData;
   if(!ud||!ud.bones)return false;
   applyPose(ud,patternPose('idle',0.9,0,1),1);
+  ud._patternState='idle';
   grp.updateMatrixWorld(true);
   fitPatternGun(grp);
   return true;

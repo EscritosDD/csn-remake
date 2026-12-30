@@ -40,15 +40,15 @@ export function ownWeaponDetailMarkup(weapon,preview){
   const backup=weaponDevBackup(weapon.id);
   const isBarrett=weapon.id==='csn_m82_barrett';
   const help=weapon.desc+' El nivel sube con turnos activos con el arma equipada contra la IA; la estrella, con tecnologías duplicadas de paquetes.'+
-    (isBarrett?' El modelo 3D es la Antimaterial Barrett M82-Air del patrón Tripo, en LOD alto; el arte 2D cambia con el peldaño que explores.':'');
+    (isBarrett?' El modelo 3D es la Antimaterial Barrett M82-Air del patrón Tripo, en LOD alto, representada a 5 estrellas y nivel 100; tu registro guardado es el de la línea «Tu registro» y el arte 2D cambia con el peldaño que explores. El visor 3D va plegado tras su banner para no compactarse con el arte 2D.':'');
   return '<section class="own-weapon-detail metal-'+wdEsc(view.metal)+' has-help" data-weapon-detail-root aria-label="Detalle de '+wdEsc(weapon.name)+'">'+
     helpTipMarkup('arma: '+weapon.name,help)+
     '<p class="pack-kicker">'+wdEsc(weapon.role)+' · '+wdEsc(weapon.slot)+' · '+wdEsc(weapon.cat)+'</p>'+
     '<h2>'+wdEsc(weapon.name)+'</h2>'+weaponFunctionTagMarkup(weapon.id)+
     '<figure class="own-weapon-detail-art"><img data-wd-art src="'+wdEsc(art.path)+'" alt="Arte grande de '+wdEsc(weapon.name)+' en '+wdEsc(view.tierLabel)+'"/>'+
     '<figcaption><b data-wd-tierlabel>'+wdEsc(view.tierLabel)+'</b> <span data-wd-artnote'+(art.hasTierArt?' hidden':'')+'>· arte estándar, sin skin de este peldaño</span></figcaption></figure>'+
-    (isBarrett?'<div class="card-3d-box own-weapon-3d" '+wdSpecAttr({kind:'weapons',key:weapon.id,file:weapon.id,label:'Antimaterial Barrett M82-Air · 5 estrellas · nivel 100',pattern:true,inspect:true})+' aria-label="Modelo 3D de la Antimaterial Barrett M82-Air"><img class="card-3d-thumb is-loading" alt="" hidden/><span class="card-3d-badge">3D</span></div>'+
-      '<p class="own-weapon-3d-note">Modelo 3D patrón · arrastra para girar</p>':'')+
+    (isBarrett?'<button type="button" class="weapon-3d-banner" data-wd-3d-banner aria-expanded="false"><span>Visor 3D · Modelo patrón 5 estrellas · nivel 100</span><b>Abrir</b></button>'+
+      '<div class="weapon-3d-slot" data-wd-3d-slot hidden></div>':'')+
     '<div class="wstats own-weapon-stats"><div><b>'+weapon.dmg+'</b><span>Daño</span></div><div><b>'+weapon.rng+'</b><span>Alcance</span></div><div><b>'+weapon.cost+' ⚡</b><span>Coste</span></div><div><b data-wd-bonus>+'+Math.round(view.bonus*100)+' %</b><span>Bonus</span></div></div>'+
     '<p class="own-weapon-real" data-wd-real>'+wdEsc(wdRealLine(info))+'</p>'+
     '<div class="own-weapon-dev has-help">'+
@@ -85,6 +85,20 @@ export function openOwnWeaponDetail(weapon,onChange){
   if(!root)return false;
   if(typeof scanCardBoxes==='function')scanCardBoxes(document.getElementById('modalBox')||root);
   const q=sel=>root.querySelector(sel);
+  const banner3d=q('[data-wd-3d-banner]');
+  if(banner3d)banner3d.onclick=()=>{
+    const slot=q('[data-wd-3d-slot]');
+    if(!slot)return;
+    const open=slot.hidden;
+    if(open&&!slot.firstChild){
+      slot.innerHTML='<div class="card-3d-box own-weapon-3d" '+wdSpecAttr({kind:'weapons',key:weapon.id,file:weapon.id,label:'Antimaterial Barrett M82-Air · Modelo patrón 5 estrellas · nivel 100',pattern:true,inspect:true})+' aria-label="Modelo 3D de la Antimaterial Barrett M82-Air"><img class="card-3d-thumb is-loading" alt="" hidden/><span class="card-3d-badge">3D</span></div>'+
+        '<p class="own-weapon-3d-note">Modelo patrón 5 estrellas · nivel 100 · toca para ampliar y girar</p>';
+    }
+    slot.hidden=!open;
+    banner3d.setAttribute('aria-expanded',String(open));
+    banner3d.querySelector('b').textContent=open?'Cerrar':'Abrir';
+    if(open&&typeof scanCardBoxes==='function')scanCardBoxes(root);
+  };
   const note=q('[data-wd-note]');
   let applied=false;
   function update(){

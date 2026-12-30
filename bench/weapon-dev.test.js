@@ -122,8 +122,10 @@ test('detalle grande: arte por peldaño, visor 3D solo con modelo y controles ma
   const barrett = ARMAS_PROPIAS[0];
   const detail = ownWeaponDetailMarkup(barrett);
   assert.match(detail, /Desarrollo · vista previa/);
-  assert.match(detail, /data-card-spec=/, 'visor 3D del Barrett en el detalle');
-  assert.match(detail, /Modelo 3D patrón · arrastra para girar/);
+  assert.match(detail, /data-wd-3d-banner[^>]*aria-expanded="false"/, 'visor 3D como banner plegado');
+  assert.match(detail, /Visor 3D · Modelo patrón 5 estrellas · nivel 100/);
+  assert.match(detail, /data-wd-3d-slot hidden/, 'el 3D no viene desplegado con el arte 2D');
+  assert.doesNotMatch(detail, /data-card-spec=/, 'sin caja 3D hasta pulsar el banner');
   assert.equal((detail.match(/<option value=/g) || []).length, 16, '16 peldaños navegables');
   assert.match(detail, /16\/16 · Suprema · 5★ Soberano/);
   assert.match(detail, /data-wd-tier-step="-1"[^>]*>◀</);
@@ -136,7 +138,7 @@ test('detalle grande: arte por peldaño, visor 3D solo con modelo y controles ma
   assert.match(detail, /Vista: peldaño 1 de 16 · 1★ Bronce · Nv\. 1/);
   assert.ok(detail.includes('tu nivel y tu estrella guardados no se tocan'), 'la protección se declara');
   const other = ownWeaponDetailMarkup(ARMAS_PROPIAS[1]);
-  assert.doesNotMatch(other, /data-card-spec=/, 'sin modelo no hay visor 3D');
+  assert.doesNotMatch(other, /data-wd-3d-banner/, 'sin modelo no hay banner 3D');
   const preview = weaponDevPreviewSet(weaponDevPreviewInit('csn_awm_charger'), { tierIndex: 14, level: 75 });
   const explored = ownWeaponDetailMarkup(ARMAS_PROPIAS[1], preview);
   assert.match(explored, /assets\/armas-propias\/csn_awm_charger\/star5-oro\.jpg/, 'el arte 2D sigue al peldaño');
