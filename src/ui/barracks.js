@@ -27,7 +27,7 @@ export function renderAbilityCatalog(){
 export function renderBarracks(){
   const el=document.getElementById('barrContent'),nt=document.getElementById('barrNation');
   if(!el)return;
-  if(nt)nt.innerHTML=myNation?('<b>'+myNation.name+'</b>'+(myNation.pers?' · '+myNation.pers.name:'')+' · 🪙 '+coinsGet()+' · skins: Estándar, Camuflaje, Clase y Nación'):('Sin nación elegida · 🪙 '+coinsGet());
+  if(nt)nt.innerHTML=myNation?('<b>'+myNation.name+'</b>'+(myNation.pers?' · '+myNation.pers.name:'')+' · Monedas: '+coinsGet()+' · skins: Estándar, Camuflaje, Clase y Nación'):('Sin nación elegida · Monedas: '+coinsGet());
   const roles=Object.keys(ROLES);
   const original=getWorldMode()===WORLD_ORIGINAL;
   const castCount=original?ORIG_CAST.filter(c=>c.play).length:(OWN_CAST.length+MESHY_CAST.filter(c=>c.play).length);
@@ -50,7 +50,7 @@ export function renderBarracks(){
   const hero=heroOpts.find(o=>o.name===heroCur)||heroOpts[0];
   const heroWeapon=hero?(hero.defaultWeapon||hero.weapon||''):'';
   const heroBtns=roles.map(r=>'<button type="button" class="barrack-hero-btn'+(r===heroRole?' on':'')+'" data-herorole="'+r+'" aria-label="'+r+'" title="'+r+'">'+r.slice(0,1)+'</button>').join('');
-  const heroHTML=hero?('<section class="panel barrack-hero"><div class="barrack-hero-top"><span class="tag">Cuartel</span><span class="barrack-hero-coins">🪙 '+coinsGet()+'</span></div><img class="barrack-hero-portrait" src="'+(rolePortraitURL(heroRole,hero)||'assets/ui/retrato_capitan.png')+'" alt="Retrato de '+hero.name+'"/><h2 class="barrack-hero-name">'+hero.name+'</h2><p class="sub barrack-hero-role">'+heroRole+' · '+heroBody.name+' · '+(heroWeapon||'sin arma')+'</p><p class="sub tiny barrack-hero-special">'+ROLES[heroRole].special+'</p><div class="barrack-hero-btns" role="group" aria-label="Elegir rol">'+heroBtns+'</div></section>'):'';
+  const heroHTML=hero?('<section class="panel barrack-hero"><div class="barrack-hero-top"><span class="tag">Cuartel</span><span class="barrack-hero-coins">Monedas: '+coinsGet()+'</span></div><img class="barrack-hero-portrait" src="'+(rolePortraitURL(heroRole,hero)||'assets/ui/retrato_capitan.png')+'" alt="Retrato de '+hero.name+'"/><h2 class="barrack-hero-name">'+hero.name+'</h2><p class="sub barrack-hero-role">'+heroRole+' · '+heroBody.name+' · '+(heroWeapon||'sin arma')+'</p><p class="sub tiny barrack-hero-special">'+ROLES[heroRole].special+'</p><div class="barrack-hero-btns" role="group" aria-label="Elegir rol">'+heroBtns+'</div></section>'):'';
   /* Tropas: selector compacto por rol (rejilla de tarjetas). */
   const troops=roles.map(r=>{
     const body=BODIES[ROLES[r].body];
@@ -64,8 +64,8 @@ export function renderBarracks(){
     const source=original?ORIG_CAST:(OWN_CAST.concat(MESHY_CAST));
     const list=source.filter(c=>c.body===body);
     if(!list.length)return '';
-    return '<h3 style="margin:12px 0 4px;font-size:14px">'+(CLASS_LABEL[body]||body)+' <span class="sub" style="font-size:12px">· '+list.length+'</span></h3><div class="grid3">'+
-      list.map(c=>'<div class="panel" style="'+(c.play?'border-color:var(--amber)':'opacity:.75')+'"><b style="font-size:13px">'+(c.own?'★ ':'')+c.name+'</b><p class="sub" style="margin:2px 0 0;font-size:11px">'+c.body+' · '+c.outfit+'</p>'+(c.bio?'<p class="sub" style="margin:3px 0 0;font-size:11px;opacity:.9">'+c.bio+'</p>':'')+(c.play?'<span class="tag amber" style="margin-top:4px">jugable · '+c.role+(c.own?' · propio':'')+'</span>':'<span class="tag" style="margin-top:4px">pendiente</span>')+'</div>').join('')+
+    return '<h3 style="margin:12px 0 4px;font-size:18px">'+(CLASS_LABEL[body]||body)+' <span class="sub" style="font-size:18px">· '+list.length+'</span></h3><div class="grid3">'+
+      list.map(c=>'<div class="panel" style="'+(c.play?'border-color:var(--amber)':'opacity:.75')+'"><b style="font-size:18px">'+(c.own?'★ ':'')+c.name+'</b><p class="sub" style="margin:2px 0 0;font-size:18px">'+c.body+' · '+c.outfit+'</p>'+(c.bio?'<p class="sub" style="margin:3px 0 0;font-size:18px;opacity:.9">'+c.bio+'</p>':'')+(c.play?'<span class="tag amber" style="margin-top:4px">jugable · '+c.role+(c.own?' · propio':'')+'</span>':'<span class="tag" style="margin-top:4px">pendiente</span>')+'</div>').join('')+
       '</div>';
   }).join('');
   el.innerHTML=
@@ -75,7 +75,7 @@ export function renderBarracks(){
     '<details class="more" style="margin-top:12px"><summary>Arsenal · '+weaponCount+' armas '+(original?'por categoría':'propias por rol')+'</summary>'+
       catOrder.map(c=>'<p class="sub" style="margin:6px 0 0"><b>'+c+'</b>: '+byCat[c].join(' · ')+'</p>').join('')+
     '</details>'+
-    '<details class="more" style="margin-top:12px"><summary>Desbloqueos</summary><p class="sub" style="margin:6px 0 0">Skins: <b>Estándar</b>, <b>Camuflaje</b>, <b>Clase</b> y <b>Nación</b> (ninguna tiene pasivas). Monedas: <b>🪙 '+coinsGet()+'</b> (25 por victoria contra la IA; ya no mejoran armas). En Nación, el nivel de cada arma sube con turnos activos y las estrellas con tecnologías duplicadas de paquetes ganados jugando, en la Armería. Armas: todas disponibles al configurar la partida.</p></details>';
+    '<details class="more" style="margin-top:12px"><summary>Desbloqueos</summary><p class="sub" style="margin:6px 0 0">Skins: <b>Estándar</b>, <b>Camuflaje</b>, <b>Clase</b> y <b>Nación</b> (ninguna tiene pasivas). Monedas: <b>'+coinsGet()+'</b> (25 por victoria contra la IA; ya no mejoran armas). En Nación, el nivel de cada arma sube con turnos activos y las estrellas con tecnologías duplicadas de paquetes ganados jugando, en la Armería. Armas: todas disponibles al configurar la partida.</p></details>';
   el.querySelectorAll('[data-herorole]').forEach(btn=>btn.addEventListener('click',()=>{window.__csnBarracksHero=btn.getAttribute('data-herorole');renderBarracks();}));
 }
 
@@ -83,4 +83,4 @@ export function openBarracks(){renderBarracks();showScreen('scr-barracks');}
 
 export function coinsGet(){return Math.max(0,parseInt(lsGet(COINS_KEY)||'500',10)||0);}
 
-export function coinsSet(n){lsSet(COINS_KEY,String(Math.max(0,n)));const t=document.getElementById('coinsTag');if(t)t.textContent='🪙 '+coinsGet();}
+export function coinsSet(n){lsSet(COINS_KEY,String(Math.max(0,n)));const t=document.getElementById('coinsTag');if(t)t.textContent='Monedas: '+coinsGet();}

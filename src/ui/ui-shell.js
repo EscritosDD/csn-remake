@@ -5,7 +5,7 @@ import { CAMPAIGN_MISSIONS, TUTORIAL_MISSION, SKIRMISH_GEO, MAP_DEFS, rosterKey 
 import { NATION_MAP_IDS, nationMapInfo, nationMapModesText } from '../data/nation-maps.js';
 import { renderCampaignRadio, showMissionBriefing, renderCampaignMap } from './campaign-ui.js';
 import { campaignProgressLabel, campaignTallyMarkup, campaignDaveLine } from './campaign-tally.js';
-import { mapPreviewURL, squadCardMarkup, fillSquadSelects, updateSquadCard } from './setup-preview.js';
+import { mapPreviewURL, squadCardMarkup, fillSquadSelects, updateSquadCard, setupSummaryMarkup } from './setup-preview.js';
 import { applyNationTheme } from './nation-theme.js';
 import { charsForRole, characterKey, loadChars, setCHAR_PREFS } from '../game/chars.js';
 import { STEP_META, AUX_LABELS, AUX_HINTS } from '../data/ui-copy.js';
@@ -249,8 +249,8 @@ export function buildNationGrid(){
   NATIONS.forEach(n=>{
     const b=document.createElement('button');b.className='nation-card';b.dataset.id=n.id;b.dataset.dir=n.dir;
     n.colors.forEach((c,i)=>b.style.setProperty('--card-'+(i+1),c));
-    b.innerHTML='<img class="nation-art" src="assets/ui/nacion_'+NATION_ART[n.id]+'.png" alt="Escudo de '+n.name+'"/><span style="display:flex;gap:8px;align-items:center">'+flagArtHTML(n)+emblemHTML(n)+'</span><span>'+n.name+'</span><small style="color:var(--muted);font-weight:500;font-size:12px">'+n.emblemName+'</small>'+(n.pers?'<small style="color:var(--ink);font-weight:600;font-size:12px">'+n.pers.name+' · <span style="color:var(--muted);font-weight:500">'+n.pers.desc+'</span></small>':'')+'<small style="color:var(--muted);font-size:11px">Personalidad solo visual: no altera el equilibrio.</small>';
-    b.onclick=()=>{pickedNation=n;setStep('nation',n.name+' seleccionada · confirma abajo');document.querySelectorAll('.nation-card').forEach(c=>c.classList.toggle('sel',c.dataset.id===n.id));$('#confirmNation').disabled=false;$('#nationPickLabel').innerHTML='Has elegido <b>'+n.name+'</b>. Si confirmas, será tu nación para siempre en este dispositivo.';};
+    b.innerHTML='<img class="nation-art" src="assets/ui/nacion_'+NATION_ART[n.id]+'.png" alt="Escudo de '+n.name+'"/><span style="display:flex;gap:8px;align-items:center">'+flagArtHTML(n)+emblemHTML(n)+'</span><span>'+n.name+'</span><small style="color:var(--muted);font-weight:500;font-size:18px">'+n.emblemName+'</small>'+(n.pers?'<small style="color:var(--ink);font-weight:600;font-size:18px">'+n.pers.name+' · <span style="color:var(--muted);font-weight:500">'+n.pers.desc+'</span></small>':'')+'<small style="color:var(--muted);font-size:18px">Personalidad solo visual: no altera el equilibrio.</small>';
+    b.onclick=()=>{pickedNation=n;setStep('nation',n.name+' seleccionada · confirma abajo');document.querySelectorAll('.nation-card').forEach(c=>{c.classList.toggle('sel',c.dataset.id===n.id);c.setAttribute('aria-pressed',c.dataset.id===n.id?'true':'false');});$('#confirmNation').disabled=false;$('#nationPickLabel').innerHTML='Has elegido <b>'+n.name+'</b>. Si confirmas, será tu nación para siempre en este dispositivo.';};
     grid.appendChild(b);
   });
   $('#confirmNation').onclick=()=>{
@@ -278,9 +278,12 @@ export function renderNationChip(){
   const liveState=isNationWorld()?loadNationLiveState():null;
   const liveTxt=liveState?nationLiveChipText(liveState,myNation.id):'';
   const liveTitle=liveState?(liveState.simulated===false?'Parte diario de naciones vivas: temperatura de las capitales, fuente Open-Meteo':'Parte diario de naciones vivas: respaldo simulado, sin datos reales hoy'):'';
-  const liveHtml=liveTxt?'<span style="color:var(--ink);font-size:14px" title="'+liveTitle+'">· '+liveTxt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</span>':'';
+  const liveHtml=liveTxt?'<span class="nation-chip-live" title="'+liveTitle+'">· '+liveTxt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</span>':'';
   chip.style.display='flex';
-  chip.innerHTML=flagArtHTML(myNation,true)+emblemHTML(myNation)+'<span title="'+(myNation.pers?myNation.pers.name+': '+myNation.pers.desc:'')+'">'+myNation.name+'</span><span class="mono" style="color:var(--amber);font-size:13px" title="Victorias en Guerra de Naciones">★ '+wins+'</span><span class="mono" style="color:var(--ink);font-size:13px" title="Monedas de CSN">🪙 '+coinsGet()+'</span>'+liveHtml;
+  const scoreHtml=isNationWorld()
+    ?'<span class="nation-chip-score">Victorias de Guerra: <b>'+wins+'</b></span>'
+    :'<span class="nation-chip-score">Monedas: <b>'+coinsGet()+'</b></span>';
+  chip.innerHTML=flagArtHTML(myNation,true)+emblemHTML(myNation)+'<span title="'+(myNation.pers?myNation.pers.name+': '+myNation.pers.desc:'')+'">'+myNation.name+'</span>'+scoreHtml+liveHtml;
 }
 
 export function screenStateFor(id,game=G){
@@ -319,7 +322,7 @@ export function showScreen(id){
   const slot=document.getElementById(id==='scr-nation'?'demoSlotNation':(id==='scr-play'?'demoSlotPlay':''));
   if(dp&&slot&&dp.parentNode!==slot)slot.appendChild(dp);
   if(typeof buildDemo==='function')buildDemo();
-  document.querySelectorAll('#mainTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===id.replace('scr-','')));
+  document.querySelectorAll('#mainTabs button').forEach(b=>{const on=b.dataset.tab===id.replace('scr-','');b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   if(id!=='scr-play'||$('#setupArea')?.style.display!=='block')hideCampaignView();
   if(id!=='scr-play'){hideStoryView();hideNationLiveView();}
   if(id==='scr-world'){applyNationTheme(null);setStep('world');}
@@ -419,6 +422,28 @@ export function refreshSetupPreview(){
 }
 
 
+export function refreshSetupSummary(){
+  const el=document.getElementById('setupSummary');if(!el)return;
+  const titles={eliminacion:'Eliminación',baliza:'Captura de baliza',guerra:'Guerra de Naciones',dominacion:'Dominación',campana:'Campaña · Operación Londres',tutorial:'Instrucción de Dave',escolta:'Escolta del dron'};
+  const diffs={recluta:'Recluta',normal:'Normal',veterano:'Veterano',elite:'Élite'};
+  const skins={estandar:'Estándar',camuflaje:'Camuflaje',clase:'Clase',nacion:'Nación'};
+  const squad=[];
+  document.querySelectorAll('#squadA .squad-row').forEach(row=>{
+    const role=row.querySelector('select[data-kind="role"]');
+    const weapon=row.querySelector('select[data-kind="weapon"]');
+    if(role&&weapon)squad.push({role:role.value,weapon:weapon.options[weapon.selectedIndex]?weapon.options[weapon.selectedIndex].textContent.split(' · ')[0]:weapon.value});
+  });
+  el.innerHTML=setupSummaryMarkup({
+    mode:titles[setup.mode]||setup.mode,
+    map:(MAP_DEFS[setup.map]||{}).name||setup.map,
+    format:setup.fmt+' contra '+setup.fmt,
+    rival:setup.mode==='guerra'&&setup.rivalNation?setup.rivalNation.name+' (IA)':setup.opp==='local'?'2 jugadores, mismo dispositivo':'Contra la IA',
+    difficulty:setup.opp==='local'?'Sin IA':'IA '+ (diffs[setup.difficulty]||setup.difficulty),
+    skin:skins[setup.skinA]||setup.skinA,
+    squad:squad
+  });
+}
+
 export function openSetup(mode,missionIdx){
   if(mode==='guerra'&&!myNation){toast('Elige primero tu nación para jugar la Guerra de Naciones.');return;}
   if(mode==='guerra'&&!isWeekend()){toast('Guerra de Naciones solo se juega sábado y domingo.');return;}
@@ -468,6 +493,7 @@ export function openSetup(mode,missionIdx){
   syncSkinSegs();
   refreshSetupPreview();
   buildSquads();
+  refreshSetupSummary();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -520,7 +546,7 @@ export function squadRows(containerId,team){
     const wsel=row.querySelector('[data-kind="weapon"]');
     const csel=row.querySelector('[data-kind="char"]');
     let opts=[];
-    const paint=()=>updateSquadCard(row,{role:rsel.value||role,weapon:wsel.value||weapon,fixedDef,skin,weaponTierIndex:nation&&aiRival?0:null,bonusHp:bonus*25,bonusEnergy:bonus,chars:opts,characterKey,ROLES,BODIES,WEAPONS,portraitURL:rolePortraitURL,weaponURL:weaponCoverURL});
+    const paint=()=>{updateSquadCard(row,{role:rsel.value||role,weapon:wsel.value||weapon,fixedDef,skin,weaponTierIndex:nation&&aiRival?0:null,bonusHp:bonus*25,bonusEnergy:bonus,chars:opts,characterKey,ROLES,BODIES,WEAPONS,portraitURL:rolePortraitURL,weaponURL:weaponCoverURL});refreshSetupSummary();};
     const fill=()=>{
       const r=rsel.value||role;
       const chosen=fixedDef?rosterKey(fixedDef.charName):(setup.squadChars[team]&&setup.squadChars[team][i])||'';
@@ -541,7 +567,7 @@ export function squadRows(containerId,team){
 
 export function buildSquads(){
   syncSkinSegs();
-  $('#squadALabel').innerHTML='Tu escuadra · '+(myNation?myNation.name:'')+' '+ (myNation?flagHTML(myNation):'');
+  $('#squadALabel').innerHTML='6 · Tu escuadra · '+(myNation?myNation.name:'')+' '+ (myNation?flagHTML(myNation):'');
   squadRows('squadA','A');
   const rivalName=setup.mode==='guerra'?setup.rivalNation.name:(setup.opp==='ia'?'la IA':'Jugador 2');
   $('#squadBLabel').textContent='Escuadra rival · '+rivalName;

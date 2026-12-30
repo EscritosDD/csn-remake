@@ -10,7 +10,7 @@ function previewWeaponBits(weapon,opts){
     const info=fixedTier==null?weaponProgressInfo(weapon):null;
     const tierIndex=fixedTier==null?(info?info.tierIndex:0):fixedTier;
     const art=armaPropiaArtInfo(weapon,tierIndex);
-    return {name:weaponDisplayName(weapon),cover:art.path,art:true,
+    return {name:weaponDisplayName(weapon),cover:art.thumbPath,art:true,
       tier:weaponTierLabelForIndex(tierIndex)+(info?' · Nv. '+info.level+' · '+info.title:'')+(info&&info.bonus>0?' · +'+Math.round(info.bonus*100)+' %':'')};
   }
   return {name:weaponDisplayName(weapon),cover:opts.weaponURL?opts.weaponURL(weapon):'',art:false,tier:''};
@@ -43,7 +43,7 @@ export function squadCardMarkup(opts){
     '<div class="sq-id"><b class="sq-role">'+previewEsc(role)+'</b><span class="sq-char">'+previewEsc(opts.fixedDef&&opts.fixedDef.charName||(opts.char&&opts.char.name)||'')+'</span>'+
     '<small class="sq-body">'+previewEsc(body.name||'')+' · '+hp+' PV · '+energy+' ⚡</small></div></div>'+
     '<div class="sq-weapon"><img class="sq-weapon-cover'+(bits.art?' sq-weapon-art':'')+'" src="'+previewEsc(cover||'')+'" alt=""'+(cover?'':' hidden')+'/>'+
-    '<div><b class="sq-weapon-name">'+previewEsc(bits.name)+'</b><span class="sq-weapon-stats">⚡ '+(w.cost==null?'—':w.cost)+' · 💥 '+(w.dmg==null?'—':w.dmg)+' · 🎯 '+(w.rng==null?'—':w.rng)+(bits.tier?' · '+previewEsc(bits.tier):'')+'</span></div></div>'+
+    '<div><b class="sq-weapon-name">'+previewEsc(bits.name)+'</b><span class="sq-weapon-stats">Coste '+(w.cost==null?'—':w.cost)+' ⚡ · Daño '+(w.dmg==null?'—':w.dmg)+' · Alcance '+(w.rng==null?'—':w.rng)+(bits.tier?' · '+previewEsc(bits.tier):'')+'</span></div></div>'+
     '<div class="sq-bars"><div><span>PV</span><i class="sq-bar sq-bar-hp"><b style="width:'+Math.min(100,hp/3)+ '%"></b></i><em class="sq-hp">'+hp+'</em></div>'+
     '<div><span>⚡</span><i class="sq-bar sq-bar-en"><b style="width:'+Math.min(100,energy/18*100)+'%"></b></i><em class="sq-en">'+energy+'</em></div>'+
     '<div><span>MOV</span><i class="sq-bar sq-bar-mv"><b style="width:'+(moveCost/3*100)+'%"></b></i><em class="sq-mv">'+moveCost+' ⚡</em></div></div>'+
@@ -96,7 +96,7 @@ export function updateSquadCard(row,opts){
   set('.sq-body',(body.name||'')+' · '+hp+' PV · '+energy+' ⚡');
   const bits=previewWeaponBits(weapon,opts);
   set('.sq-weapon-name',bits.name);
-  set('.sq-weapon-stats','⚡ '+(w.cost==null?'—':w.cost)+' · 💥 '+(w.dmg==null?'—':w.dmg)+' · 🎯 '+(w.rng==null?'—':w.rng)+(bits.tier?' · '+bits.tier:''));
+  set('.sq-weapon-stats','Coste '+(w.cost==null?'—':w.cost)+' ⚡ · Daño '+(w.dmg==null?'—':w.dmg)+' · Alcance '+(w.rng==null?'—':w.rng)+(bits.tier?' · '+bits.tier:''));
   set('.sq-hp',hp);
   set('.sq-en',energy);
   set('.sq-mv',(body.moveCost||2)+' ⚡');
@@ -110,4 +110,14 @@ export function updateSquadCard(row,opts){
   if(mvBar)mvBar.style.width=((body.moveCost||2)/3*100)+'%';
   row.dataset.role=role;
   row.dataset.weapon=weapon;
+}
+
+export function setupSummaryMarkup(opts){
+  const o=opts||{};
+  const rows=[['Modo',o.mode],['Mapa',o.map],['Formato',o.format],['Rival',o.rival],['Dificultad',o.difficulty],['Skin',o.skin]].filter(r=>r[1]);
+  const squad=Array.isArray(o.squad)?o.squad:[];
+  return '<h3>Resumen antes de desplegar</h3><dl class="setup-summary-rows">'+
+    rows.map(r=>'<div><dt>'+previewEsc(r[0])+'</dt><dd>'+previewEsc(r[1])+'</dd></div>').join('')+'</dl>'+
+    (squad.length?'<p class="setup-summary-squad"><b>Tu escuadra:</b> '+squad.map(s=>previewEsc(s.role)+' con '+previewEsc(s.weapon)).join(' · ')+'.</p>':'')+
+    '<p class="setup-summary-note">Si algo no encaja, cambia el paso que quieras: el resumen se actualiza al momento.</p>';
 }

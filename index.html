@@ -93,7 +93,7 @@
           <span class="kicker">Ejercicio Nación · Liga de naciones</span>
           <h1>Doce naciones, <em>un tablero</em></h1>
           <p>Tu escuadra, tu bandera y un arsenal propio que crece contigo: nivel con tiempo de juego y estrellas con los duplicados de tus paquetes.</p>
-          <div class="arcade-hero-chips"><span>12 naciones</span><span>105 armas propias</span><span>922 skins</span></div>
+          <div class="arcade-hero-chips"><span>12 naciones</span><span>105 armas propias</span><span>1.360 skins</span></div>
         </div>
         <div class="arcade-hero-copy" data-world-original-only>
           <span class="kicker">Táctica por turnos · Operación Londres</span>
@@ -137,7 +137,7 @@
         <button id="mnuExpansions" type="button">Expansiones</button>
         <button id="mnuViewer" type="button">Personajes con visor 3D integrado</button>
         <button id="mnuArmory" type="button">Catálogo de armas y desplegables</button>
-        <span id="coinsTag">🪙 0</span>
+        <span id="coinsTag">Monedas: 0</span>
       </div>
       <div id="demoSlotPlay" hidden></div>
 
@@ -225,7 +225,7 @@
         <div class="setupHead"><img id="setupArt" src="assets/ui/modo_eliminacion.png" alt=""/><div><h2 id="setupTitle">Configurar partida</h2><p class="sub" id="setupSub"></p></div></div>
         <div class="setup-map-preview" id="setupMapPreview"></div>
         <div class="guide-note"><b>Paso 4 de 5.</b> Revisa mapa, rival y escuadra. Cuando estés listo, pulsa «Desplegar y jugar».</div>
-        <label class="f">Mapa</label>
+        <label class="f">1 · Mapa</label>
         <div class="seg mapGrid" id="mapSeg">
           <div class="map-group-head" id="mapNationHead">Rotación de Nación · 6 mapas propios</div>
           <button data-map="azotea01" data-nation-map="1" title="Azotea · Plataforma central — Eliminación · Baliza · Dominación · Escolta">Azotea · Plataforma central</button>
@@ -249,27 +249,27 @@
           <button data-map="skirmish10" title="Skirmish_10 · el cruce">S10 · El cruce</button>
           <button data-map="skirmish11" title="Skirmish_11 · el astillero">S11 · El astillero</button>
         </div>
-        <label class="f">Formato de escuadra</label>
+        <label class="f">2 · Formato de escuadra</label>
         <div class="seg" id="fmtSeg">
           <button data-fmt="2">2 contra 2 · rápida</button>
           <button data-fmt="4" class="on">4 contra 4 · principal</button>
           <button data-fmt="5">5 contra 5 · la del original</button>
         </div>
         <div id="campaignBanner" style="display:none;background:color-mix(in srgb, var(--amber) 12%, var(--panel2));border:1.5px solid var(--amber);border-radius:10px;padding:12px 14px;margin-bottom:6px"></div>
-        <label class="f">Dificultad de la IA</label>
+        <label class="f">3 · Dificultad de la IA</label>
         <div class="seg" id="diffSeg">
           <button data-diff="recluta" title="IA más floja: −15% daño, sin veterania">Recluta</button>
           <button data-diff="normal" class="on" title="La IA de siempre">Normal</button>
           <button data-diff="veterano" title="IA con +1 ⚡, cura y va a por los objetivos">Veterano</button>
           <button data-diff="elite" title="IA con +2 ⚡, +25 PV, +15% daño, cura y revive">Élite</button>
         </div>
-        <p class="sub" style="margin:6px 0 0;font-size:12px">Solo afecta a la IA; la campaña trae la suya fijada.</p>
-        <label class="f">Rival</label>
+        <p class="sub" style="margin:6px 0 0">Solo afecta a la IA; la campaña trae la suya fijada.</p>
+        <label class="f">4 · Rival</label>
         <div class="seg" id="oppSeg">
           <button data-opp="ia" class="on">Contra la IA</button>
           <button data-opp="local">2 jugadores · mismo dispositivo</button>
         </div>
-        <label class="f">Skin de tu escuadra (solo aspecto, sin pasivas)</label>
+        <label class="f">5 · Skin de tu escuadra (solo aspecto, sin pasivas)</label>
         <div class="seg" id="skinSegA">
           <button data-skin="estandar">Estándar · genérica</button>
           <button data-skin="camuflaje">Camuflaje</button>
@@ -287,7 +287,7 @@
         </div>
         <div class="setup-grid" style="margin-top:6px">
           <div>
-            <label class="f" id="squadALabel">Tu escuadra</label>
+            <label class="f" id="squadALabel">6 · Tu escuadra</label>
             <div id="squadA"></div>
           </div>
           <div id="squadBWrap">
@@ -295,9 +295,10 @@
             <div id="squadB"></div>
           </div>
         </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+        <section class="setup-summary" id="setupSummary" aria-live="polite" aria-label="Resumen de la partida"></section>
+        <div class="setup-actions">
           <button class="btn primary big" id="launchBtn">▶ Desplegar y jugar</button>
-          <button class="btn ghost" id="cancelSetup">Volver</button>
+          <button class="btn ghost" id="cancelSetup">← Volver a modos</button>
         </div>
       </div>
     </div>
@@ -388,7 +389,7 @@
   </section>
 
   <section class="screen" id="scr-arsenal">
-    <div class="back-row" hidden><button class="btn ghost" data-back>← Volver al menú</button></div>
+    <div class="back-row"><button class="btn ghost" data-back>← Volver al menú</button></div>
     <div class="hero">
       <h1>Armería</h1>
       <p>Catálogo compacto: armas originales, CSN y desplegables.</p>
@@ -451,7 +452,7 @@
   </section>
 
   <section class="screen" id="scr-viewer">
-    <div class="back-row" hidden><button class="btn ghost" data-back>← Volver al menú</button></div>
+    <div class="back-row"><button class="btn ghost" data-back>← Volver al menú</button></div>
     <div class="hero">
       <h1>Tropas</h1>
       <p>Arrastra para girar · rueda para acercar.</p>
