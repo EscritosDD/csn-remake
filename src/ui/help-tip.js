@@ -113,5 +113,12 @@ export function installHelpTips(root){
   if(typeof window!=='undefined'&&window.addEventListener){
     window.addEventListener('resize',()=>closeAllHelpTips(doc,null),{passive:true});
   }
+  /* El banner es fijo: al desplazar la página o un contenedor quedaría
+     flotando lejos de su «?». Se cierra, salvo scroll dentro del banner. */
+  doc.addEventListener('scroll',event=>{
+    const target=event&&event.target;
+    if(target&&target.classList&&target.classList.contains('help-banner'))return;
+    closeAllHelpTips(doc,null);
+  },{passive:true,capture:true});
   return true;
 }

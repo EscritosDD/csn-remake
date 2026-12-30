@@ -232,13 +232,13 @@ export function dailyRecordFinish(result,state){
 
 const DC_MOVE_CODES={
   move:'m',shoot:'s',pistol:'p',grenade:'g',smoke:'h',mine:'n',flash:'f',cover:'c',
-  gas:'a',sweep:'w',molotov:'o',crate:'r',teleport:'t',arty:'y',trunk:'k',
+  gas:'a',sweep:'w',molotov:'o',crate:'r',teleport:'t',arty:'y',
   deployRocket:'d',orbital:'b',drone:'i',bees:'e',tranq:'q',water:'j',deploy:'v',
   special:'x',overwatch:'O',shield:'S',toolkit:'T',capture:'C',end:'E',undo:'U'
 };
 const DC_MOVE_ACTIONS=Object.fromEntries(Object.entries(DC_MOVE_CODES).map(([a,c])=>[c,a]));
 const DC_TILE_ACTIONS=new Set(['move','shoot','pistol','grenade','smoke','mine','flash','cover','gas',
-  'sweep','molotov','crate','teleport','arty','trunk','deployRocket','orbital','drone','bees',
+  'sweep','molotov','crate','teleport','arty','deployRocket','orbital','drone','bees',
   'tranq','water','deploy','special']);
 
 export function dailyRecordMove(game,move){

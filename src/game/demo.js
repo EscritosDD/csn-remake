@@ -99,7 +99,7 @@ export function buildDemo(){
   const meshes=defs.map(d=>{
     const un=demoUnit(d[0],d[1],d[2],d[3]);
     units.push(un);
-    const mesh=REAL.ready?makeRealSoldier3(un):makeSoldier3(un);
+    const mesh=(isNationWorld()||REAL.ready)?makeRealSoldier3(un):makeSoldier3(un);
     mesh.position.set(d[4],0.05,d[5]);
     mesh.rotation.y=d[1]==='A'?-Math.PI/2:Math.PI/2;
     stage.add(mesh);return mesh;

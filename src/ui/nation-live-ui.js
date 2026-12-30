@@ -7,6 +7,7 @@ import {
 } from '../game/nation-live.js';
 
 import { helpTipMarkup } from './help-tip.js';
+import { isNationWorld } from '../data/worlds.js';
 
 const nlEsc=value=>String(value==null?'':value)
   .replace(/[&<>\"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[char]));
@@ -105,6 +106,7 @@ function nlMenuSiblings(){
 }
 
 export function showNationLiveView(){
+  if(!isNationWorld())return;
   const hub=document.getElementById('nationLiveHub');
   if(!hub)return;
   nlMenuSiblings().forEach(el=>{el.dataset.csnPrevDisplay=el.style.display;el.style.display='none';});

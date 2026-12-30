@@ -174,3 +174,31 @@ test('bonus normalizado en Guerra, campaña, tutorial, rival y mundo original', 
   assert.equal(isCsnWeapon('M4A1'), false);
   assert.equal(weaponProgressInfo('M4A1', state), null);
 });
+
+test('Ciclo 4: guardado manipulado no resucita el Archivo ni cuelga paquetes', () => {
+  const parsed = weaponProgressParse(JSON.stringify({
+    v: 2,
+    weapons: {
+      M4A1: { xp: 999, tier: 15, owned: true },
+      '__proto__': { xp: 1, tier: 1, owned: true },
+      'Arma Futura': { xp: 10, tier: 2, owned: true }
+    },
+    packs: { academia: 1, guerra: 1 },
+    pending: {
+      type: 'academia', remaining: 999999, from: 'M4A1',
+      options: ['csn_m4_carbine', 'csn_m4_carbine', 'M4A1'],
+      results: [{ weaponId: 'M4A1', name: '<b>inyectado</b>' },
+        { weaponId: 'csn_m4_carbine', name: '<b>inyectado</b>', kind: 'rara', tierBefore: 99, tierAfter: -5 }]
+    }
+  }));
+  assert.ok(!('M4A1' in parsed.weapons), 'clave del Archivo fuera');
+  assert.equal(Object.prototype.xp, undefined, 'prototipo intacto');
+  assert.ok(parsed.weapons['Arma Futura'], 'arma futura conservada');
+  assert.equal(parsed.pending.remaining, 0, 'academia no deja resto tras elegir');
+  assert.deepEqual(parsed.pending.options, ['csn_m4_carbine']);
+  assert.equal(parsed.pending.from, null);
+  assert.equal(parsed.pending.results.length, 1);
+  assert.doesNotMatch(parsed.pending.results[0].name, /inyectado/);
+  assert.equal(parsed.pending.results[0].tierBefore, 15);
+  assert.equal(parsed.pending.results[0].tierAfter, 0);
+});

@@ -1,4 +1,5 @@
 import { CSN_WEAPONS } from '../data/weapons-csn.js';
+import { WEAPONS } from '../data/weapons.js';
 import { ARMAS_PROPIAS, ARMAS_PROPIAS_BY_ID } from '../data/armas-propias.js';
 import { lsGet, lsSet } from '../core/storage.js';
 
@@ -26,6 +27,12 @@ export const PACK_PITY_LIMIT=10;
 export const PACK_MAXED_XP=25;
 
 const WP_KEYS=new Set([...Object.keys(CSN_WEAPONS),...ARMAS_PROPIAS.map(w=>w.progressKey)]);
+/* Un guardado de una versión futura puede traer armas propias aún no
+   conocidas y se conserva; lo que nunca se conserva es una clave del
+   Archivo original ni una clave que toque el prototipo. */
+const WP_ORIGINAL_KEYS=new Set(Object.keys(WEAPONS).filter(key=>!WP_KEYS.has(key)));
+const wpKeyConservable=key=>typeof key==='string'&&key.length>0&&key.length<=80&&
+  !WP_ORIGINAL_KEYS.has(key)&&key!=='__proto__'&&key!=='constructor'&&key!=='prototype';
 const WP_ROLES=[...new Set(ARMAS_PROPIAS.map(w=>w.role))];
 const WP_BY_KEY=Object.fromEntries(ARMAS_PROPIAS.map(w=>[w.progressKey,w]));
 
@@ -103,12 +110,36 @@ export function weaponProgressMigrateLegacy(legacy){
   const state=weaponProgressEmpty();
   if(!legacy||typeof legacy!=='object'||Array.isArray(legacy))return state;
   for(const key of Object.keys(legacy)){
+    if(!wpKeyConservable(key))continue;
     const level=Number(legacy[key]);
     if(!Number.isFinite(level))continue;
     const clamped=clampWeaponLevel(level);
     state.weapons[key]={xp:weaponXpForLevel(clamped),tier:weaponLegacyTierForLevel(clamped),owned:clamped>1};
   }
   return state;
+}
+function wpPendingResults(raw){
+  if(!Array.isArray(raw))return [];
+  const out=[];
+  for(const item of raw.slice(0,2)){
+    if(!item||typeof item!=='object')continue;
+    const weapon=ARMAS_PROPIAS_BY_ID[item.weaponId];
+    if(!weapon)continue;
+    const tierBefore=clampWeaponTier(item.tierBefore);
+    const tierAfter=clampWeaponTier(item.tierAfter);
+    out.push({
+      weaponId:weapon.id,name:weapon.name,role:weapon.role,slot:weapon.slot,cat:weapon.cat,
+      kind:['nueva','duplicada','maxima-xp'].includes(item.kind)?item.kind:'duplicada',
+      tierBefore:tierBefore,tierAfter:tierAfter,
+      starsBefore:weaponStarsForTier(tierBefore),starsAfter:weaponStarsForTier(tierAfter),
+      metalBefore:weaponMetalForTier(tierBefore),metalAfter:weaponMetalForTier(tierAfter),
+      tierLabelBefore:weaponTierLabel(tierBefore),tierLabelAfter:weaponTierLabel(tierAfter),
+      levelBefore:clampWeaponLevel(item.levelBefore),levelAfter:clampWeaponLevel(item.levelAfter),
+      starUp:weaponStarsForTier(tierAfter)>weaponStarsForTier(tierBefore),
+      pity:Math.max(0,Math.floor(Number(item.pity))||0)
+    });
+  }
+  return out;
 }
 export function weaponProgressParse(raw){
   let data=raw;
@@ -121,6 +152,7 @@ export function weaponProgressParse(raw){
   const state=weaponProgressEmpty();
   const weapons=data.weapons&&typeof data.weapons==='object'&&!Array.isArray(data.weapons)?data.weapons:{};
   for(const key of Object.keys(weapons)){
+    if(!wpKeyConservable(key))continue;
     const entry=wpEntry(weapons[key]);
     if(entry)state.weapons[key]=entry;
   }
@@ -136,13 +168,15 @@ export function weaponProgressParse(raw){
   state.meta.earned=Math.max(0,Math.floor(Number(meta.earned))||0);
   const pending=data.pending;
   if(pending&&typeof pending==='object'&&PACK_TYPES[pending.type]&&Array.isArray(pending.options)){
-    const options=pending.options.filter(id=>ARMAS_PROPIAS_BY_ID[id]);
+    const options=[...new Set(pending.options.filter(id=>ARMAS_PROPIAS_BY_ID[id]))].slice(0,3);
     if(options.length)state.pending={
       type:pending.type,
-      remaining:Math.max(0,Math.floor(Number(pending.remaining))||0),
+      /* Tras una elección pendiente queda como mucho el resto del
+         paquete: 0 en academia y 1 en Guerra. */
+      remaining:Math.min(PACK_TYPES[pending.type].draws-1,Math.max(0,Math.floor(Number(pending.remaining))||0)),
       from:ARMAS_PROPIAS_BY_ID[pending.from]?pending.from:null,
       options:options,
-      results:Array.isArray(pending.results)?pending.results:[]
+      results:wpPendingResults(pending.results)
     };
   }
   return state;

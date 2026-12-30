@@ -1,6 +1,7 @@
 import { MAP_DEFS } from '../data/maps.js';
 import { ROLES, BODIES } from '../data/roles.js';
 import { cheb, facingVec } from '../core/geometry.js';
+import { isNationWorld } from '../data/worlds.js';
 
 export const GRID_CACHE={};
 
@@ -132,6 +133,9 @@ export function boardCenter(){return {x:(W-1)/2,y:(H-1)/2};}
 let gridsReady=null;
 
 export function preloadNativeGrids(){
+  /* Las rejillas nativas son de los tableros del Archivo: en Nación no
+     se descargan ni pueden colgar un lanzamiento si la red falla. */
+  if(isNationWorld())return Promise.resolve();
   if(!gridsReady)gridsReady=Promise.all(Object.values(NATIVE_MAP_IDS).map(id=>fetch('assets/maps/'+id+'_grid.json').then(r=>r.ok?r.json():null).then(j=>{if(j)GRID_CACHE[id]=j;}).catch(()=>{})));
   return gridsReady;
 }

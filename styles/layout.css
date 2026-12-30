@@ -435,7 +435,8 @@ button img.ab-ico{width:18px;height:18px;vertical-align:-3px;margin-right:6px;bo
 .heroOrigen{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:16px;padding:26px 22px;min-height:264px;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--stage)}
 
 .heroFondo{position:absolute;inset:0;background-size:cover;background-position:center 40%;opacity:.92}
-html[data-world="nation"] .heroFondo{background-image:url("../assets/ui/portada_arte.png")!important}
+html[data-world="nation"] .heroFondo{background-image:url("../assets/ui/portada_arte.png")}
+html[data-world="original"] .heroFondo{background-image:url("../assets/maps/skirmish03_top.jpg")}
 
 .heroVelo{position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,16,11,.94) 0%,rgba(12,16,11,.62) 48%,rgba(12,16,11,.9) 100%)}
 

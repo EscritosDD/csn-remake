@@ -2,6 +2,7 @@ import { NATIONS } from '../data/nations.js';
 import { WEAPONS } from '../data/weapons.js';
 import { BODIES, ROLES, ROLE_NAMES, roleLook } from '../data/roles.js';
 import { REAL } from './assets-real.js';
+import { PATTERN_MODELS } from './assets-pattern.js';
 import { makeRealSoldier3 } from './soldiers.js';
 import { CLIPLIB, sampleClipQuat, driveClipSoldier } from './clips.js';
 import { driveRealSoldier } from './retarget.js';
@@ -92,7 +93,10 @@ export function renderRealSprite(un,opts){
   if(!un||!un.role||!WEAPONS[un.weapon])return null;
   const key=realSpriteKey(un);
   if(REAL_SPRITES.cache[key])return REAL_SPRITES.cache[key];
-  if(!REAL.ready||!initRealSpriteRenderer())return null;
+  /* El retrato del patrón no depende del IPA: basta su modelo propio.
+     Solo el Archivo espera a REAL.ready. */
+  const patternReady=!!PATTERN_MODELS['francotirador-partida'];
+  if((isNationWorld()||un.patternBody?!patternReady:!REAL.ready)||!initRealSpriteRenderer())return null;
   let grp=null;
   try{
     if(opts.authored||isNationWorld()||un.patternBody)grp=makeRealSoldier3(un);

@@ -27,7 +27,7 @@ export function vitalsMarkup(units,turn,selected,roleColors){
     const state=unitStatus(u);
     const energy=alive&&Number.isFinite(Number(u.energy))?Number(u.energy)+' / '+Number(u.maxEnergy)+' ⚡':'— ⚡';
     const title=escapeHtml(u.role||'')+' · '+label+' · '+escapeHtml(state)+' · '+escapeHtml(energy)+' · '+escapeHtml(weaponDisplayName(u.weapon));
-    const face=REAL&&REAL.ready&&typeof rolePortraitURL==='function'?rolePortraitURL(u.role,u,u.skin,{nation:u.nation,authored:true}):null;
+    const face=typeof rolePortraitURL==='function'?rolePortraitURL(u.role,u,u.skin,{nation:u.nation,authored:true}):null;
     const faceStyle=face?' style="background-image:url('+escapeHtml(face)+');background-size:cover;background-position:center 15%;color:transparent;border-color:transparent"':'';
     return '<button type="button" class="'+cls+'" data-hud-unit="'+i+'" style="--vital:'+escapeHtml(color)+'" title="'+title+'"><span class="hud-vital-ico" data-portrait-key="'+escapeHtml(face?portraitKey(u.role,u,u.skin,u.nation):'')+'"'+faceStyle+'>'+escapeHtml((u.role||'?').slice(0,1))+'</span><span class="hud-vital-name"><b>'+escapeHtml(u.role||'')+'</b></span><span class="hud-vital-meta"><em>'+escapeHtml(state)+'</em><i>'+escapeHtml(energy)+'</i></span><span class="hud-vital-bar"><i style="width:'+hpPercent(u.hp,u.maxHp)+'%"></i></span><b class="hud-vital-hp">'+label+'</b></button>';
   }).join('');

@@ -82,7 +82,7 @@ export function rolePortraitURL(role,char,explicitSkin,opts){
       PORTRAIT_CACHE[pkey]=url;
       return url;
     }
-    if(REAL.ready&&typeof realSpriteUnit==='function'&&typeof renderRealSprite==='function'){
+    if(typeof realSpriteUnit==='function'&&typeof renderRealSprite==='function'){
       const r=ROLES[role];
       if(r){
          const u=realSpriteUnit(role,r.weapons[0],skin,nation,char);
@@ -230,12 +230,19 @@ export function syncWorldChrome(){
   if(hero)hero.innerHTML=nation?'<b>CIUDAD 3D</b><small>Patio de maniobras de Nación sin configurar</small>':'<b>SKIRMISH LONDRES 3D</b><small>Calles de Skirmish_03 sin configurar</small>';
   const barracks=document.getElementById('mnuBarracks');
   if(barracks)barracks.innerHTML=nation?'<b>CUARTEL</b><small>Tropas patrón y arsenal propio</small>':'<b>CUARTEL</b><small>Tropas, skins y arsenal</small>';
+  const demoCity=document.getElementById('quickSkirmishBtn');
+  if(demoCity)demoCity.textContent=nation?'▶ Ciudad · mapa propio en 3D':'▶ Skirmish Londres en 3D';
+  const demoSmoke=document.getElementById('quickSmokeBtn');
+  if(demoSmoke)demoSmoke.textContent=nation?'Probar el humo de academia · 5 contra 5 con Espía':'Probar el humo M18 · 5 contra 5 con Espía';
+  const demoFlash=document.getElementById('quickFlashBtn');
+  if(demoFlash)demoFlash.textContent=nation?'Probar la aturdidora de academia · tu Comando seleccionado':'Probar la aturdidora M84 · tu Comando seleccionado';
   const badge=document.querySelector('.gl-badge');
   if(badge)badge.textContent=nation?'3D · cuerpo patrón de Nación + cámara táctica':'3D · soldado original + cámara táctica';
 }
 
 export function enterWorld(mode){
   saveWorldMode(mode);
+  if(typeof window!=='undefined'&&window.__csnLoadWorldAssets)window.__csnLoadWorldAssets(mode);
   const savedNation=mode===WORLD_ORIGINAL?null:lsGet(LS_NATION);
   const foundNation=savedNation?nationById(savedNation):null;
   myNation=foundNation;
@@ -407,6 +414,7 @@ export function renderCampaignPanel(){
 function menuSiblings(){return Array.prototype.slice.call(document.querySelectorAll('#menuArea > .grid3, #menuArea > .panel, #menuArea > .menu-dossier, #origMenu, #demoSlotPlay'));}
 
 export function showCampaignView(){
+  if(getWorldMode()!==WORLD_ORIGINAL)return;
   hideNationLiveView();
   const hub=document.getElementById('campaignHub');if(!hub)return;
   menuSiblings().forEach(el=>{el.dataset.csnPrevDisplay=el.style.display;el.style.display='none';});
@@ -425,6 +433,7 @@ export function hideCampaignView(){
 }
 
 export function showStoryView(){
+  if(getWorldMode()!==WORLD_NATION)return;
   hideNationLiveView();
   const hub=document.getElementById('storyHub');if(!hub)return;
   menuSiblings().forEach(el=>{el.dataset.csnPrevDisplay=el.style.display;el.style.display='none';});
@@ -476,6 +485,8 @@ export function refreshSetupSummary(){
 }
 
 export function openSetup(mode,missionIdx){
+  if(isNationWorld()&&(mode==='campana'||mode==='tutorial')){toast('Ese modo vive en el Archivo original: cambia de mundo para jugarlo.');return;}
+  if(!isNationWorld()&&(mode==='historia'||mode==='guerra')){toast('Ese modo vive en Nación: cambia de mundo para jugarlo.');return;}
   if(mode==='guerra'&&!myNation){toast('Elige primero tu nación para jugar la Guerra de Naciones.');return;}
   if(mode==='guerra'&&!isWeekend()){toast('Guerra de Naciones solo se juega sábado y domingo.');return;}
   setup.mode=mode;

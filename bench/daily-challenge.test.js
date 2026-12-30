@@ -152,6 +152,8 @@ test('desafío diario: jugadas codificadas ida y vuelta', () => {
   assert.equal(dailyMovesDecode('zzzz'), null);
   assert.equal(dailyMovesDecode('m9--'), null);
   assert.equal(dailyMovesDecode('m0--'), null);
+  assert.equal(dailyMovesDecode('k011'), null, 'el tronco del Archivo no viaja en retos de Nación');
+  assert.equal(dailyMovesEncode([{ a: 'trunk', u: 0, x: 1, y: 1 }]), '');
 });
 
 test('desafío diario: enlace ida y vuelta y enlace corrupto rechazado', () => {

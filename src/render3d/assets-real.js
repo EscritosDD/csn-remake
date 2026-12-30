@@ -101,12 +101,38 @@ export function ensureSquadBodies(units){
   return Promise.all(todo.concat(patternJobs));
 }
 
-export function loadRealSoldier(ctx={}){
-  if(typeof THREE==='undefined')return;
+let originalAssetsState='idle';
+let patternAssetsState='idle';
+
+function finishSoldierAssets(ctx){
+  const {draw=()=>{},updateUI=()=>{},build3DWorld=()=>{},rebuildDemo=()=>{},PORTRAIT_CACHE,REAL_SPRITES}=ctx;
+  if(PORTRAIT_CACHE)Object.keys(PORTRAIT_CACHE).forEach(k=>delete PORTRAIT_CACHE[k]);
+  if(REAL_SPRITES){REAL_SPRITES.cache={};REAL_SPRITES.failed=false;}
+  buildSpriteStrip();
+  rebuildDemo();
+  if(ctx.G&&ctx.T3&&ctx.VIEW_MODE==='3d')build3DWorld();
+  if(ctx.G){updateUI();draw();}
+}
+
+/* Nación carga solo lo suyo: el patrón Tripo y su Barrett. Nada del
+   IPA (cuerpos, clips, uniformes y retratos del reparto, unos 21 MB)
+   se descarga ni bloquea al patrón en una tablet. */
+export function loadNationPatternAssets(ctx={}){
+  if(typeof THREE==='undefined'||patternAssetsState!=='idle')return Promise.resolve(false);
+  patternAssetsState='loading';
+  return Promise.all([loadPatternModel('francotirador-partida'),loadPatternModel('arma-partida')])
+    .then(()=>ensureSquadBodies(ctx.G&&ctx.G.units))
+    .then(()=>{patternAssetsState='ready';finishSoldierAssets(ctx);return true;})
+    .catch(err=>{patternAssetsState='idle';console.error('[loadNationPatternAssets]',err);return false;});
+}
+
+export function loadOriginalSoldierAssets(ctx={}){
+  if(typeof THREE==='undefined'||originalAssetsState!=='idle')return Promise.resolve(false);
+  originalAssetsState='loading';
   const {draw=()=>{},updateUI=()=>{},build3DWorld=()=>{},rebuildDemo=()=>{},PORTRAIT_CACHE,REAL_SPRITES}=ctx;
   REAL.texByRole={};REAL.byRole={};REAL.castTex={};REAL.byBody={};REAL.bodyLoading={};
-  fetch('assets/soldier_scales.json').then(r=>r.json()).then(sc=>{ROLE_SCALES=sc||{};}).catch(err=>console.error('[loadRealSoldier:escalas]',err));
-  fetch('assets/soldier_clips.json').then(r=>{if(!r.ok)throw new Error('clips');return r.json();}).then(pack=>{CLIPLIB.pack=pack;CLIPLIB.ready=true;}).catch(err=>console.error('[loadRealSoldier:clips]',err));
+  fetch('assets/soldier_scales.json').then(r=>r.json()).then(sc=>{ROLE_SCALES=sc||{};}).catch(err=>console.error('[loadOriginalSoldierAssets:escalas]',err));
+  fetch('assets/soldier_clips.json').then(r=>{if(!r.ok)throw new Error('clips');return r.json();}).then(pack=>{CLIPLIB.pack=pack;CLIPLIB.ready=true;}).catch(err=>console.error('[loadOriginalSoldierAssets:clips]',err));
   const texLoad=(path)=>new Promise(res=>{new THREE.TextureLoader().load(path,t=>{
     t.colorSpace=THREE.SRGBColorSpace;t.generateMipmaps=false;
     t.minFilter=THREE.LinearFilter;t.magFilter=THREE.LinearFilter;
@@ -122,7 +148,7 @@ export function loadRealSoldier(ctx={}){
     REAL.byRole[role]={data:data,geo:geo,tex:tex};
     return role;
   }).catch(()=>null);
-  Promise.all([
+  return Promise.all([
     fetch('assets/soldier.obj').then(r=>{if(!r.ok)throw new Error('obj');return r.text();}),
     fetch('assets/soldier_rig.json').then(r=>{if(!r.ok)throw new Error('rig');return r.json();}),
     texLoad('assets/soldier/outfits/base.png')
@@ -130,7 +156,6 @@ export function loadRealSoldier(ctx={}){
     REAL.data=data;REAL.geo=parseOBJ3(objTxt,data);REAL.tex=baseTex||null;REAL.ready=true;
     return Promise.all(Object.entries(ROLE_MODEL_FILES).map(([role,file])=>loadRole(role,file)));
   }).then(list=>{
-    /* Uniformes por clase como respaldo si faltara su textura. */
     return Promise.all(Object.entries(ROLE_OUTFIT_FILES).map(([role,file])=>
       file==='base'?Promise.resolve([role,null]):texLoad('assets/soldier/outfits/'+file+'.png').then(t=>[role,t])
     ));
@@ -139,12 +164,16 @@ export function loadRealSoldier(ctx={}){
     return Promise.all(Object.values(CAST_TEXTURE_FILE).map(file=>texLoad('assets/soldier/cast/'+file).then(t=>[file,t]))).then(casts=>{
       (casts||[]).forEach(([file,t])=>{if(t)REAL.castTex[file]=t;});
     });
-  }).then(()=>isNationWorld()?Promise.all([loadPatternModel('francotirador-partida'),loadPatternModel('arma-partida')]):null).then(()=>ensureSquadBodies(ctx.G&&ctx.G.units)).then(()=>{
-    if(PORTRAIT_CACHE)Object.keys(PORTRAIT_CACHE).forEach(k=>delete PORTRAIT_CACHE[k]);
-    if(REAL_SPRITES){REAL_SPRITES.cache={};REAL_SPRITES.failed=false;}
-    buildSpriteStrip();
-    rebuildDemo();
-    if(ctx.G&&ctx.T3&&ctx.VIEW_MODE==='3d')build3DWorld();
-    if(ctx.G){updateUI();draw();}
-  }).catch(err=>console.error('[loadRealSoldier]',err));
+  }).then(()=>ensureSquadBodies(ctx.G&&ctx.G.units)).then(()=>{
+    originalAssetsState='ready';
+    finishSoldierAssets(ctx);
+    return true;
+  }).catch(err=>{originalAssetsState='idle';console.error('[loadOriginalSoldierAssets]',err);return false;});
+}
+
+/* Entrada histórica: despacha según el mundo activo. Al arrancar el
+   mundo por defecto es Nación, así que solo baja el patrón; entrar en
+   el Archivo dispara su carga desde enterWorld y desde INIT. */
+export function loadRealSoldier(ctx={}){
+  return isNationWorld()?loadNationPatternAssets(ctx):loadOriginalSoldierAssets(ctx);
 }

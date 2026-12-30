@@ -97,7 +97,7 @@ export function makeUnit(team,def,i,nation,skin,slots){
   const liveGate={nationWorld:isNationWorld(),mode:setup.mode,isTutorial:!!setup.isTutorial,dailyChallenge:!!setup.dailyChallenge};
   const live=nationLiveAppliesToMatch(liveGate)?nationLiveAppliedEffect(loadNationLiveState(),nation&&nation.id,liveGate):null;
   if(live&&live.trait==='moral'&&live.effect){hp=Math.max(1,hp+live.effect);maxHp=Math.max(1,maxHp+live.effect);}
-  const u={id:++uid,team,role:def.role,name:ch?ch.name:def.role,charKey:characterKey(ch),charName:ch?ch.name:def.role,charBio:ch?ch.bio:'',charTexture:nationWorld?'':(ch&&ch.texture?ch.texture:''),patternBody:nationWorld?'francotirador':(ch&&ch.patternBody?ch.patternBody:''),charAbilities:nationWorld?[]:charAbilitiesFor(ch),weapon:def.weapon,weaponStarDmg:weaponStarDmg,weaponTier:weaponTier,weaponMetal:weaponMetal,skin:nationWorld?'nacion':(skin||'nacion'),x:sp.x,y:sp.y,dx:sp.x,dy:sp.y,hp:hp,maxHp:maxHp,
+  const u={id:++uid,team,role:def.role,name:ch?ch.name:def.role,charKey:characterKey(ch),charName:ch?ch.name:def.role,charBio:ch?ch.bio:'',charTexture:nationWorld?'':(ch&&ch.texture?ch.texture:''),patternBody:nationWorld?'francotirador':(ch&&ch.patternBody?ch.patternBody:''),charAbilities:nationWorld?[]:charAbilitiesFor(ch),weapon:def.weapon,weaponStarDmg:weaponStarDmg,weaponTier:weaponTier,weaponMetal:weaponMetal,skin:nationWorld?'nacion':(skin&&skin!=='nacion'?skin:'estandar'),x:sp.x,y:sp.y,dx:sp.x,dy:sp.y,hp:hp,maxHp:maxHp,
     energy:energy,maxEnergy:maxEnergy,alive:true,invisible:false,invisTurns:0,suppressed:false,stunned:false,stunFresh:false,vetLevel:vetLevel,slotIndex:i,
     grenades:def.role==='Comando'?2:1,flashes:def.role==='Comando'?2:0,smokes:def.role==='Espía'?2:0,mines:def.role==='Ingeniero'?2:0,covers:def.role==='Ingeniero'?2:0,gases:def.role==='Artillero'?2:0,sweeps:def.role==='Espía'?1:0,molotovs:def.role==='Artillero'?2:0,crates:def.role==='Médico'?2:0,teleports:def.role==='Espía'?1:0,shields:def.role==='Comando'?1:0,arty:def.role==='Artillero'?2:0,trunks:0,bees:def.role==='Espía'?1:0,tranqs:def.role==='Espía'?1:0,water:def.role==='Comando'?2:0,toolkits:def.role==='Ingeniero'?2:0,orbitals:def.role==='Artillero'?1:0,heals:2,revives:1,captainUsed:false,movedThisTurn:false,
     specialUsedTurn:false,onceUsed:false,nation,hasShot:false,_wpEnergyStart:energy,
@@ -110,10 +110,18 @@ export function makeUnit(team,def,i,nation,skin,slots){
 export function startGame(squadA,squadB){
   resetCam3D();
   uid=0;
-  if(isNationWorld()&&setup.mode!=='campana'&&setup.mode!=='tutorial'&&!setup.isTutorial&&!NATION_MAP_IDS.includes(setup.map))setup.map='azotea01';
+  /* Última puerta de pureza: un modo del otro mundo (estado viejo, modal
+     residual o llamada directa) nunca despliega contenido ajeno; se
+     convierte en baliza del mundo actual en vez de resucitarlo. */
+  if(isNationWorld()&&(setup.mode==='campana'||setup.mode==='tutorial'||setup.isTutorial)){setup.mode='baliza';setup.isTutorial=false;setup.campaignMission=0;}
+  if(!isNationWorld()&&(setup.mode==='historia'||setup.mode==='guerra')){setup.mode='baliza';setup.storyChapter=null;setup.rivalNation=null;}
+  if(isNationWorld()&&!NATION_MAP_IDS.includes(setup.map))setup.map='azotea01';
+  if(!isNationWorld()&&NATION_MAP_IDS.includes(setup.map))setup.map='almacen';
   const storyChapter=setup.mode==='historia'?storyChapterById(setup.storyChapter):null;
-  const protagonistNation=storyChapter?(NATIONS.find(n=>n.id===storyChapter.nations[0])||myNation):myNation;
-  const rivalNation=storyChapter?Object.assign({},STORY_RIVAL_FACTION,{name:storyChapter.rivalName}):(setup.mode==='guerra'||setup.dailyChallenge?setup.rivalNation:(setup.opp==='local'?myNation:NATIONS[Math.floor(Math.random()*NATIONS.length)]));
+  /* El Archivo no exige nación: sin elección, el bando usa una nación
+     interna de colores y se presenta como Jugador 1, sin guardar nada. */
+  const protagonistNation=storyChapter?(NATIONS.find(n=>n.id===storyChapter.nations[0])||myNation||NATIONS[0]):(myNation||NATIONS[0]);
+  const rivalNation=storyChapter?Object.assign({},STORY_RIVAL_FACTION,{name:storyChapter.rivalName}):((setup.mode==='guerra'||setup.dailyChallenge)&&setup.rivalNation?setup.rivalNation:(setup.opp==='local'?protagonistNation:NATIONS[Math.floor(Math.random()*NATIONS.length)]));
   const campMission=setup.mode==='tutorial'?TUTORIAL_MISSION:(setup.mode==='campana'?CAMPAIGN_MISSIONS[setup.campaignMission]:null);
   const matchSeed=(setup.dailyChallenge&&setup.matchSeed)?setup.matchSeed:(((Math.random()*0x7fffffff)>>>0)||1);
   G={mode:setup.mode,opp:setup.opp,turn:'A',round:1,matchSeed,units:[],map:buildMap(setup.map),deployed:[],lootBoxes:[],lootDropped:{},
@@ -121,7 +129,7 @@ export function startGame(squadA,squadB){
      selected:null,actionMode:'move',over:false,aiBusy:false,lastMoveUndo:null,rivalNation,_wpCounts:{},_wpCreditedRound:0,_wpXpResults:[],
      dailyChallenge:setup.dailyChallenge||null,dailyLink:setup.dailyLink||null,dailyReplay:!!setup.dailyReplay,dailyMoves:[],
      firstMatch:isNationWorld()&&!setup.dailyChallenge&&setup.opp==='ia'&&['baliza','eliminacion','dominacion','escolta'].includes(setup.mode)&&firstMatchIsNew({nationId:myNation?myNation.id:null,state:firstMatchLoad(),veteran:firstMatchVeteranSignals()}),
-     names:{A:protagonistNation.name+(storyChapter?' · cadetes':' (J1)'),B:storyChapter?rivalNation.name+' (ejercicio)':((setup.mode==='guerra'||setup.dailyChallenge)?rivalNation.name+' (IA)':(setup.opp==='ia'?'Escuadra IA':'Jugador 2'))}};
+     names:{A:(storyChapter?protagonistNation.name+' · cadetes':(myNation?protagonistNation.name+' (J1)':'Jugador 1')),B:storyChapter?rivalNation.name+' (ejercicio)':((setup.mode==='guerra'||setup.dailyChallenge)?rivalNation.name+' (IA)':(setup.opp==='ia'?'Escuadra IA':'Jugador 2'))}};
   const spawnSlots=planSpawns(squadA.length,squadB.length);
   G.spawnSlots=spawnSlots;
   document.body.dataset.state='playing';
@@ -132,8 +140,8 @@ export function startGame(squadA,squadB){
   try{auMusicStart();}catch(e){}
   setTurnSeed(1,'A');
   squadA.forEach((d,i)=>G.units.push(makeUnit('A',d,i,protagonistNation,setup.skinA,spawnSlots.A)));
-  squadB.forEach((d,i)=>G.units.push(makeUnit('B',d,i,rivalNation,setup.opp==='local'?setup.skinB:'nacion',spawnSlots.B)));
-  if(typeof THREE!=='undefined'&&REAL.ready)ensureSquadBodies(G.units).then(()=>{if(window.__build3D)window.__build3D();});
+  squadB.forEach((d,i)=>G.units.push(makeUnit('B',d,i,rivalNation,setup.opp==='local'?setup.skinB:(isNationWorld()?'nacion':'estandar'),spawnSlots.B)));
+  if(typeof THREE!=='undefined'&&(isNationWorld()||REAL.ready))ensureSquadBodies(G.units).then(()=>{if(window.__build3D)window.__build3D();});
   const startTheme=(MAP_DEFS[setup.map]||{}).theme;
   if(!isNationWorld()&&startTheme&&skState(startTheme)){loadSkirmishTop(startTheme);loadSkirmishGeo(startTheme);}
   if(setup.mode==='guerra'){lsSet(LS_GAMES,+(lsGet(LS_GAMES)||0)+1);}

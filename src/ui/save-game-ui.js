@@ -15,6 +15,12 @@ export function saveGameNationLabel(nationId){
   return nation?nation.name:'Nación desconocida ('+nationId+')';
 }
 
+export function saveGameWorldLabel(world){
+  if(world==='nation')return 'Nación';
+  if(world==='original')return 'Archivo original';
+  return 'Selector de mundo';
+}
+
 export function saveGameDateText(iso){
   if(typeof iso!=='string'||!iso)return 'sin fecha';
   const date=new Date(iso);
@@ -27,7 +33,7 @@ export function saveGameSummaryLine(summary){
   const s=summary||{};
   const parts=[saveGameNationLabel(s.nationId),
     (s.weaponsOwned||0)+' armas en propiedad',
-    (s.stars||0)+' estrellas',
+    (s.tiers||0)+' peldaños de arma',
     (s.packs||0)+' paquetes sin abrir',
     (s.guerraWins||0)+' victorias de Guerra'];
   return parts.join(' · ');
@@ -70,8 +76,9 @@ export function saveGameConfirmMarkup(input){
     '. Si confirmas, tu partida actual de este navegador se sustituye entera por la del fichero y el juego se recarga. No se puede deshacer: si quieres conservar la actual, cancela y expórtala antes.</p>'+
     '<table class="save-game-table"><thead><tr><th scope="col"></th><th scope="col">Tu partida actual</th><th scope="col">La del fichero</th></tr></thead><tbody>'+
     saveGameCompareRow('Nación',current.nation,incoming.nation)+
+    saveGameCompareRow('Mundo al recargar',saveGameWorldLabel(current.world),saveGameWorldLabel(incoming.world))+
     saveGameCompareRow('Armas en propiedad',current.weaponsOwned,incoming.weaponsOwned)+
-    saveGameCompareRow('Estrellas',current.stars,incoming.stars)+
+    saveGameCompareRow('Peldaños de arma',current.tiers||0,incoming.tiers||0)+
     saveGameCompareRow('Paquetes sin abrir',current.packs,incoming.packs)+
     saveGameCompareRow('Victorias de Guerra',current.guerraWins,incoming.guerraWins)+
     saveGameCompareRow('Capítulos de historia',current.storyCompleted,incoming.storyCompleted)+

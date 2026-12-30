@@ -67,6 +67,7 @@ export function kitName(key){
 }
 
 const NATION_KIT_TEXT_REPLACEMENTS=[
+  [/Sin Claymores/g,'Sin minas de proximidad de academia'],
   [/Claymores M18A1/g,'Minas de proximidad de academia'],
   [/Claymore M18A1/g,'Mina de proximidad de academia'],
   [/Claymores/g,'Minas de proximidad de academia'],
@@ -121,7 +122,53 @@ const NATION_KIT_TEXT_REPLACEMENTS=[
   [/la M9/g,'la secundaria de academia'],
   [/M9/g,'secundaria de academia'],
   [/torreta de cohetes/g,'torreta pesada de academia'],
-  [/Torreta de cohetes/g,'Torreta pesada de academia']
+  [/Torreta de cohetes/g,'Torreta pesada de academia'],
+  /* Kit genérico heredado: en Nación todo el equipo es de academia.
+     El (?!) evita duplicar «de academia» si el texto ya lo trae. */
+  [/Escudo antidisturbios/g,'Escudo de academia'],
+  [/escudo antidisturbios/g,'escudo de academia'],
+  [/Cóctel molotov/g,'Incendiaria de academia'],
+  [/cóctel molotov/g,'incendiaria de academia'],
+  [/Sin molotovs/g,'Sin incendiarias de academia'],
+  [/un molotov/g,'una incendiaria de academia'],
+  [/el molotov/g,'la incendiaria de academia'],
+  [/El molotov/g,'La incendiaria de academia'],
+  [/Molotovs/g,'Incendiarias de academia'],
+  [/molotovs/g,'incendiarias de academia'],
+  [/Molotov/g,'Incendiaria de academia'],
+  [/molotov/g,'incendiaria de academia'],
+  [/Teletransporte/g,'Salto de academia'],
+  [/teletransporte/g,'salto de academia'],
+  [/se teletransporta/g,'salta'],
+  [/teletransporta/g,'salta'],
+  [/Barrido detector/g,'Barrido de academia'],
+  [/barrido detector/g,'barrido de academia'],
+  [/Kit de herramientas(?! de academia)/g,'Kit de herramientas de academia'],
+  [/kit de herramientas(?! de academia)/g,'kit de herramientas de academia'],
+  [/Cajas de salud(?! de academia)/g,'Cajas de salud de academia'],
+  [/Caja de salud(?! de academia)/g,'Caja de salud de academia'],
+  [/caja de Salud(?! de academia)/g,'caja de salud de academia'],
+  [/caja de salud(?! de academia)/g,'caja de salud de academia'],
+  [/Granada de gas(?! de academia)/g,'Granada de gas de academia'],
+  [/granada de gas(?! de academia)/g,'granada de gas de academia'],
+  [/granadas de gas(?! de academia)/g,'granadas de gas de academia'],
+  [/Bomba de abejas(?! de academia)/g,'Bomba de abejas de academia'],
+  [/bomba de abejas(?! de academia)/g,'bomba de abejas de academia'],
+  [/bombas de abejas(?! de academia)/g,'bombas de abejas de academia'],
+  [/Tranquilizante(?! de academia)/g,'Tranquilizante de academia'],
+  [/tranquilizante(?! de academia)/g,'tranquilizante de academia'],
+  [/tranquilizantes(?! de academia)/g,'tranquilizantes de academia'],
+  [/Cañón de agua(?! de academia)/g,'Cañón de agua de academia'],
+  [/cañón de agua(?! de academia)/g,'cañón de agua de academia'],
+  [/Artillería(?! de academia)/g,'Artillería de academia'],
+  [/artillería(?! de academia)/g,'artillería de academia'],
+  [/Láser orbital(?! de academia)/g,'Láser orbital de academia'],
+  [/láser orbital(?! de academia)/g,'láser orbital de academia'],
+  [/Cobertura desplegable/g,'Cobertura de academia'],
+  [/cobertura desplegable/g,'cobertura de academia'],
+  [/despliega cobertura/g,'despliega la cobertura de academia'],
+  [/Tree Mendez/g,'el Artillero del Archivo'],
+  [/Hipster Dave/g,'el instructor del Archivo']
 ];
 
 export function kitText(text){

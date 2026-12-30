@@ -13,8 +13,8 @@ const quickWeapon=(team,role)=>isNationWorld()?(team==='B'?nationAiWeaponForRole
 export async function quickStart(mapId,ctx){
   await preloadNativeGrids();
   const {myNation,setup}=ctx;
-  if(!myNation){toast('Primero elige una nación aquí abajo y confírmala: en cuanto entres, este mismo botón te despliega en 3D.');return;}
-  setup.mode='baliza';setup.campaignMission=0;setup.isTutorial=false;setup.campaignId=null;setup.fmt=4;setup.opp='ia';setup.map=isNationWorld()&&!NATION_MAP_IDS.includes(mapId)?'azotea01':mapId;setup.skinA='nacion';setup.rivalNation=null;setup.difficulty='normal';setup.dailyChallenge=null;setup.dailyLink=null;setup.dailyReplay=false;setup.matchSeed=null;
+  if(isNationWorld()&&!myNation){toast('Primero elige una nación aquí abajo y confírmala: en cuanto entres, este mismo botón te despliega en 3D.');return;}
+  setup.mode='baliza';setup.campaignMission=0;setup.isTutorial=false;setup.campaignId=null;setup.fmt=4;setup.opp='ia';setup.map=isNationWorld()?(NATION_MAP_IDS.includes(mapId)?mapId:'azotea01'):(NATION_MAP_IDS.includes(mapId)||!MAP_DEFS[mapId]?'almacen':mapId);setup.skinA=isNationWorld()?'nacion':'estandar';setup.skinB=isNationWorld()?'nacion':'estandar';setup.rivalNation=null;setup.difficulty='normal';setup.dailyChallenge=null;setup.dailyLink=null;setup.dailyReplay=false;setup.matchSeed=null;
   const mk=role=>({role:role,weapon:quickWeapon('A',role)});
   const mkB=role=>({role:role,weapon:quickWeapon('B',role)});
   const squad=DEFAULT_SQUADS[4].map(mk);
@@ -26,8 +26,8 @@ export async function quickStart(mapId,ctx){
 export async function quickSmoke(ctx){
   await preloadNativeGrids();
   const {myNation,setup}=ctx;
-  if(!myNation){toast('Primero elige una nación aquí abajo y confírmala: en cuanto entres, este mismo botón te despliega con tu Espía listo.');return;}
-  setup.mode='baliza';setup.campaignMission=0;setup.isTutorial=false;setup.campaignId=null;setup.fmt=5;setup.opp='ia';setup.map=isNationWorld()?'azotea01':'almacen';setup.skinA='nacion';setup.rivalNation=null;setup.difficulty='normal';setup.dailyChallenge=null;setup.dailyLink=null;setup.dailyReplay=false;setup.matchSeed=null;
+  if(isNationWorld()&&!myNation){toast('Primero elige una nación aquí abajo y confírmala: en cuanto entres, este mismo botón te despliega con tu Espía listo.');return;}
+  setup.mode='baliza';setup.campaignMission=0;setup.isTutorial=false;setup.campaignId=null;setup.fmt=5;setup.opp='ia';setup.map=isNationWorld()?'azotea01':'almacen';setup.skinA=isNationWorld()?'nacion':'estandar';setup.skinB=isNationWorld()?'nacion':'estandar';setup.rivalNation=null;setup.difficulty='normal';setup.dailyChallenge=null;setup.dailyLink=null;setup.dailyReplay=false;setup.matchSeed=null;
   const mk=role=>({role:role,weapon:quickWeapon('A',role)});
   const mkB=role=>({role:role,weapon:quickWeapon('B',role)});
   setViewMode3('3d');
@@ -41,8 +41,8 @@ export async function quickSmoke(ctx){
 export async function quickFlash(ctx){
   await preloadNativeGrids();
   const {myNation,setup}=ctx;
-  if(!myNation){toast('Primero elige una nación aquí abajo y confírmala: en cuanto entres, este mismo botón te despliega con tu Comando listo.');return;}
-  setup.mode='baliza';setup.campaignMission=0;setup.isTutorial=false;setup.campaignId=null;setup.fmt=4;setup.opp='ia';setup.map=isNationWorld()?'sam3d01':'almacen';setup.skinA='nacion';setup.rivalNation=null;setup.difficulty='normal';setup.dailyChallenge=null;setup.dailyLink=null;setup.dailyReplay=false;setup.matchSeed=null;
+  if(isNationWorld()&&!myNation){toast('Primero elige una nación aquí abajo y confírmala: en cuanto entres, este mismo botón te despliega con tu Comando listo.');return;}
+  setup.mode='baliza';setup.campaignMission=0;setup.isTutorial=false;setup.campaignId=null;setup.fmt=4;setup.opp='ia';setup.map=isNationWorld()?'sam3d01':'almacen';setup.skinA=isNationWorld()?'nacion':'estandar';setup.skinB=isNationWorld()?'nacion':'estandar';setup.rivalNation=null;setup.difficulty='normal';setup.dailyChallenge=null;setup.dailyLink=null;setup.dailyReplay=false;setup.matchSeed=null;
   const mk=role=>({role:role,weapon:quickWeapon('A',role)});
   const mkB=role=>({role:role,weapon:quickWeapon('B',role)});
   setViewMode3('3d');

@@ -145,6 +145,7 @@ export function fireArtillery(u,x,y){
 }
 
 export function throwTrunk(u,x,y){
+  if(isNationWorld()){toast('Esa pieza no forma parte del equipo de academia de Nación.');return;}
   if(!isNationWorld())try{auPlay('sfx/weapons/axe_swing_01.mp3',0.6);}catch(e){}
   if(u.role!=='Artillero'&&!hasCharAction(u,'trunk')){toast('El Trunkquilizer no está disponible para este personaje.');return;}
   if((u.trunks||0)<=0){toast('Sin cargas de Trunkquilizer: Tree Mendez lleva 1 por partida.');return;}

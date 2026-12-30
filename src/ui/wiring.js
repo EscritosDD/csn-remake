@@ -1,5 +1,5 @@
 import { audioCtx, lsSet } from '../core-and-audio.js';
-import { REAL } from '../render3d/index.js';
+import { REAL, PATTERN_MODELS } from '../render3d/index.js';
 import { undoLastMove } from '../game/index.js';
 import { CHAR_PREFS, charsForRole, loadChars, saveChars, setCHAR_PREFS } from '../game/chars.js';
 import { installHelpTips } from './help-tip.js';
@@ -65,7 +65,8 @@ document.addEventListener('mouseover',e=>{
     let p=6;const t0=Date.now();
     const it=setInterval(()=>{
       p=Math.min(96,p+2+Math.random()*3);
-      if(typeof REAL!=='undefined'&&REAL.ready){p=Math.min(100,p+12);if(msg)msg.textContent='Listo: soldado, animaciones y mapas cargados.';}
+      const assetsReady=isNationWorld()?!!(PATTERN_MODELS&&PATTERN_MODELS['francotirador-partida']):!!(typeof REAL!=='undefined'&&REAL.ready);
+      if(assetsReady){p=Math.min(100,p+12);if(msg)msg.textContent=isNationWorld()?'Listo: cuerpo patrón y mapas propios cargados.':'Listo: soldado, animaciones y mapas cargados.';}
       if(fill)fill.style.width=p+'%';
       if(p>=100||Date.now()-t0>9000){clearInterval(it);el.style.transition='opacity .45s';el.style.opacity='0';setTimeout(()=>{el.style.display='none';},480);}
     },130);

@@ -216,7 +216,7 @@ test('guardado: el resumen dice nación, colección y progreso sin inventar', ()
   const summary = saveGameSummary(veteranData());
   assert.equal(summary.nationId, 'es');
   assert.equal(summary.weaponsOwned, 2);
-  assert.equal(summary.stars, 4);
+  assert.equal(summary.tiers, 4);
   assert.equal(summary.packs, 3);
   assert.equal(summary.guerraWins, 7);
   assert.equal(summary.storyCompleted, 2);
@@ -268,8 +268,8 @@ test('guardado: panel visible en el menú, confirmación clara y norma UX', () =
   assert.match(panel, /Persistencia concedida/);
   assert.doesNotMatch(panel, /[\u{1F300}-\u{1FAFF}]/u);
   const confirm = saveGameConfirmMarkup({
-    current: { nation: 'España', weaponsOwned: 2, stars: 4, packs: 3, guerraWins: 7, storyCompleted: 2, coins: 825 },
-    incoming: { nation: 'Francia', weaponsOwned: 5, stars: 9, packs: 0, guerraWins: 1, storyCompleted: 0, coins: 500 },
+    current: { nation: 'España', world: 'nation', weaponsOwned: 2, tiers: 4, packs: 3, guerraWins: 7, storyCompleted: 2, coins: 825 },
+    incoming: { nation: 'Francia', world: 'original', weaponsOwned: 5, tiers: 9, packs: 0, guerraWins: 1, storyCompleted: 0, coins: 500 },
     savedAtText: '29/12/2026'
   });
   assert.match(confirm, /España/);

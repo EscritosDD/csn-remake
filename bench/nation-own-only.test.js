@@ -111,7 +111,7 @@ test('Nación: solo los 6 mapas propios en configurador e historia', () => {
     assert.ok(NATION_MAP_IDS.includes(match[1]), 'capítulo de historia con mapa no propio: ' + match[1]);
   }
   const quick = read('src/game/quick.js');
-  assert.match(quick, /isNationWorld\(\)&&!NATION_MAP_IDS\.includes\(mapId\)\?'azotea01':mapId/);
+  assert.match(quick, /NATION_MAP_IDS\.includes\(mapId\)\?mapId:'azotea01'/);
 });
 
 test('Archivo original completo: personajes, armas, desplegables y campaña', () => {
@@ -126,4 +126,73 @@ test('Archivo original completo: personajes, armas, desplegables y campaña', ()
   const missions = read('src/game/missions.js');
   assert.match(missions, /if\(!isNationWorld\(\)&&winner==='A'&&G\.opp==='ia'/,
     'las monedas solo se conceden fuera de Nación');
+});
+
+test('Ciclo 4: kitText renombra también el kit genérico heredado', () => {
+  setWorldMode(WORLD_NATION);
+  const out = kitText('Escudo antidisturbios, cóctel molotov, Teletransporte, Barrido detector, ' +
+    'Kit de herramientas, Caja de salud, Granada de gas, Bomba de abejas, Tranquilizante, ' +
+    'Cañón de agua, Artillería, Láser orbital y Cobertura desplegable. Sin Claymores. Tree Mendez.');
+  assert.doesNotMatch(out, /antidisturbios|molotov|Teletransporte|detector|Tree Mendez|Claymores/);
+  assert.match(out, /Escudo de academia/);
+  assert.match(out, /incendiaria de academia/);
+  assert.match(out, /Salto de academia/);
+  assert.match(out, /Sin minas de proximidad de academia/);
+  assert.doesNotMatch(kitText('Kit de herramientas de academia'), /de academia de academia/);
+  setWorldMode(WORLD_ORIGINAL);
+  assert.equal(kitText('Escudo antidisturbios'), 'Escudo antidisturbios');
+  setWorldMode(WORLD_NATION);
+});
+
+test('Ciclo 4: panel Equipo de Nación completo y con cifras reales', () => {
+  const arsenal = read('src/ui/arsenal.js');
+  assert.doesNotMatch(arsenal, /heavyTurret/, 'la clave rota no vuelve');
+  const panel = arsenal.split('export function buildNationKitPanel()')[1];
+  assert.equal((panel.match(/\[kitName\(/g) || []).length, 21, 'las 21 piezas del kit real');
+  assert.match(panel, /kitName\('rocketTurret'\)[^\n]*100 PV[^\n]*5 ⚡/);
+  assert.match(panel, /kitName\('mine'\)[^\n]*60 al pisarla[^\n]*3 ⚡/);
+  assert.match(arsenal, /Cuerpo patrón Tripo · Antimaterial Barrett M82-Air/,
+    'la tabla de roles no describe siluetas del original en Nación');
+});
+
+test('Ciclo 4: guardas de mundo y Archivo sin nación', () => {
+  const main = read('src/main.js');
+  assert.match(main, /async function deployMissionData\(mission,mode,idx\)\{\s*\n\s*if\(getWorldMode\(\)!==WORLD_ORIGINAL\)/);
+  assert.match(main, /async function launchFirstMatch\(spec\)\{\s*\n\s*if\(getWorldMode\(\)!==WORLD_NATION\)/);
+  const shell = read('src/ui/ui-shell.js');
+  assert.match(shell, /export function showCampaignView\(\)\{\s*\n\s*if\(getWorldMode\(\)!==WORLD_ORIGINAL\)return;/);
+  assert.match(shell, /export function showStoryView\(\)\{\s*\n\s*if\(getWorldMode\(\)!==WORLD_NATION\)return;/);
+  assert.match(shell, /isNationWorld\(\)&&\(mode==='campana'\|\|mode==='tutorial'\)/);
+  const quick = read('src/game/quick.js');
+  assert.equal((quick.match(/isNationWorld\(\)&&!myNation/g) || []).length, 3,
+    'el rápido solo exige nación en Nación');
+  const combat = read('src/game/combat.js');
+  assert.match(combat, /myNation\|\|NATIONS\[0\]/, 'startGame no revienta sin nación en el Archivo');
+  assert.match(combat, /isNationWorld\(\)&&\(setup\.mode==='campana'/,
+    'un modo del Archivo no despliega en Nación');
+  const gadgets = read('src/game/gadgets.js');
+  assert.match(gadgets, /export function throwTrunk\(u,x,y\)\{\s*\n\s*if\(isNationWorld\(\)\)/);
+});
+
+test('Ciclo 4: Nación no descarga el IPA ni las rejillas del Archivo', () => {
+  const assets = read('src/render3d/assets-real.js');
+  assert.match(assets, /export function loadNationPatternAssets/);
+  assert.match(assets, /return isNationWorld\(\)\?loadNationPatternAssets\(ctx\):loadOriginalSoldierAssets\(ctx\);/);
+  const nationFn = assets.split('export function loadNationPatternAssets')[1].split('export function loadOriginalSoldierAssets')[0];
+  assert.doesNotMatch(nationFn, /soldier_clips|assets\/soldier|cast\//,
+    'la carga de Nación no toca ficheros del original');
+  const board = read('src/game/board.js');
+  assert.match(board, /export function preloadNativeGrids\(\)\{[\s\S]*?if\(isNationWorld\(\)\)return Promise\.resolve\(\);/);
+  const sprites = read('src/render3d/real-sprites.js');
+  assert.match(sprites, /PATTERN_MODELS\['francotirador-partida'\]/,
+    'el retrato del patrón no espera al IPA');
+});
+
+test('Ciclo 4: cómo se juega con cifras por mundo', () => {
+  const index = read('index.html');
+  assert.match(index, /<details class="rule" data-world-nation-only><summary><b>8 · Guerra de Naciones<\/b>/);
+  assert.doesNotMatch(index, /en los trece tableros/);
+  assert.match(index, /data-world-nation-only>360 PV<\/span>/);
+  assert.match(index, /109 misiones en orden/);
+  assert.doesNotMatch(index, /Seis misiones en orden/);
 });

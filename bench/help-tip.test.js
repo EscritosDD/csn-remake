@@ -199,3 +199,23 @@ test('HUD y flujos siguen cableados tras la limpieza', () => {
   const viewer = fs.readFileSync(path.join(root, 'src', 'viewer', 'main.js'), 'utf8');
   assert.match(viewer, /installHelpTips\(\)/);
 });
+
+test('interrogación: el scroll cierra el banner fijo, salvo dentro de él', async () => {
+  const { installHelpTips } = await import('../src/ui/help-tip.js');
+  const { wrap, button, banner } = fakeWrap();
+  const handlers = {};
+  const doc = {
+    activeElement: null,
+    addEventListener(name, fn) { handlers[name] = fn; },
+    querySelectorAll() { return [wrap]; }
+  };
+  installHelpTips(doc);
+  handlers.click({ target: button });
+  assert.equal(banner.hidden, false, 'toque fija el banner');
+  banner.classList = { contains: name => name === 'help-banner' };
+  handlers.scroll({ target: banner });
+  assert.equal(banner.hidden, false, 'scroll dentro del banner no lo cierra');
+  handlers.scroll({ target: { classList: { contains: () => false } } });
+  assert.equal(banner.hidden, true, 'scroll de la página lo cierra');
+  assert.equal(button.attrs['aria-expanded'], 'false');
+});

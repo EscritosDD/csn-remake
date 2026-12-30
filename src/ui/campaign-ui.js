@@ -2,6 +2,7 @@ import { CAMPAIGN_MISSIONS, CAMPAIGN_CHAPTERS, TUTORIAL_MISSION, MAP_DEFS, SKIRM
 import { mapPreviewURL } from './setup-preview.js';
 import { tallyStars, campaignObjectiveLabel, nextMissionIndex } from './campaign-tally.js';
 import { helpTipMarkup } from './help-tip.js';
+import { isNationWorld } from '../data/worlds.js';
 
 const CAMPAIGN_CITIES=[
   {id:'london',name:'Londres',sub:'Capítulos 1–4 · Operación Londres',from:0,to:55,chapters:[0,1,2,3]},
@@ -143,6 +144,7 @@ export function briefingMarkup(mission,index,progress){
 export function setCampaignActions(actions){campaignActions=actions||{};}
 
 export function showMissionBriefing(index){
+  if(isNationWorld())return;
   const a=campaignActions;
   if(!a||!a.showModal)return;
   const idx=Number(index);

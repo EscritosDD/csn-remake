@@ -260,14 +260,14 @@ function saveGameCount(value){
 export function saveGameSummary(data){
   const clean=data&&typeof data==='object'?data:{};
   const progress=saveGameJsonField(clean,'csn_weapon_progress_v2');
-  let weaponsOwned=0,weaponsTouched=0,stars=0,packs=0;
+  let weaponsOwned=0,weaponsTouched=0,tiers=0,packs=0;
   if(progress&&progress.weapons&&typeof progress.weapons==='object'){
     for(const key of Object.keys(progress.weapons)){
       const entry=progress.weapons[key];
       if(!entry||typeof entry!=='object')continue;
       weaponsTouched++;
       if(entry.owned===true)weaponsOwned++;
-      stars+=saveGameCount(entry.tier);
+      tiers+=Math.min(15,saveGameCount(entry.tier));
     }
   }
   if(progress&&progress.packs&&typeof progress.packs==='object'){
@@ -283,7 +283,7 @@ export function saveGameSummary(data){
     world:typeof clean['csn_world_mode_v1']==='string'?clean['csn_world_mode_v1']:null,
     guerraWins:saveGameCount(clean['radsoldiers_guerra_wins']),
     guerraGames:saveGameCount(clean['radsoldiers_guerra_games']),
-    weaponsOwned:weaponsOwned,weaponsTouched:weaponsTouched,stars:stars,packs:packs,
+    weaponsOwned:weaponsOwned,weaponsTouched:weaponsTouched,tiers:tiers,packs:packs,
     storyCompleted:storyCompleted,
     campaignNext:campaign&&typeof campaign.next==='number'?campaign.next:null,
     coins:typeof clean['radsoldiers_coins']==='string'?saveGameCount(clean['radsoldiers_coins']):null,

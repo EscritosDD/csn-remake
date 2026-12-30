@@ -79,7 +79,7 @@ test('la tarjeta condensa el texto y muestra un solo nombre de habilidad', () =>
   assert.doesNotMatch(html, /ABILITY_IMPL\[a\.icon\]/);
   assert.doesNotMatch(html, /Quedan '\+aliveCount/);
   assert.doesNotMatch(html, /id="roster"/);
-  assert.match(html, /★ Especial \[5\]<small>'\+ab\.d/);
+  assert.match(html, />Especial \[5\]<small>'\+ab\.d/);
 });
 
 test('las vueltas contextuales siguen al jugador', () => {
@@ -300,7 +300,7 @@ test('los retratos 2D del original están en assets/ui/portraits y se usan antes
     assert.ok(fs.existsSync(path.join(root, 'assets', 'ui', file)), 'falta el retrato de ' + name + ': assets/ui/' + file);
   }
   assert.match(shell, /if\(!isNationWorld\(\)&&cname&&CHAR_PORTRAIT\[cname\]\)/);
-  assert.ok(shell.indexOf('CHAR_PORTRAIT[cname]') < shell.indexOf('REAL.ready'), 'el retrato 2D debe comprobarse antes del render 3D');
+  assert.ok(shell.indexOf('CHAR_PORTRAIT[cname]') < shell.indexOf('renderRealSprite(u'), 'el retrato 2D debe comprobarse antes del render 3D');
 });
 
 test('cada nación aporta tres colores hex y dirección para su tema', async () => {

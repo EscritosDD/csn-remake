@@ -188,24 +188,39 @@ export function buildArsenal(){
     const weapons=original
       ?ROLES[role].weapons.filter(name=>!CSN_WEAPONS[name]).join(', ')
       :armasPropiasForRole(role).map(weapon=>weapon.name).join(', ');
-    return '<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap;align-items:center"><span class="role-dot" style="background:'+ROLES[role].color+';margin-top:5px"></span>'+(rolePortraitURL(role)?'<img class="role-thumb" src="'+rolePortraitURL(role)+'" alt="Retrato del '+role+'"/>':'')+'<b style="min-width:120px">'+role+'</b><span class="mono" style="font-size:18px">'+body.name+' · '+roleLook(role).silueta+' · '+body.hp+' PV · '+body.energy+' ⚡ · mover '+body.moveCost+' ⚡/casilla</span><span style="flex:1;min-width:220px" class="sub">Armas: '+arEsc(weapons)+'.</span>'+helpTipMarkup('rol: '+role,kitText(ROLES[role].desc),{inline:true})+'</div>';
+    return '<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap;align-items:center"><span class="role-dot" style="background:'+ROLES[role].color+';margin-top:5px"></span>'+(rolePortraitURL(role)?'<img class="role-thumb" src="'+rolePortraitURL(role)+'" alt="Retrato del '+role+'"/>':'')+'<b style="min-width:120px">'+role+'</b><span class="mono" style="font-size:18px">'+(original?body.name+' · '+roleLook(role).silueta:'Cuerpo patrón Tripo · Antimaterial Barrett M82-Air')+' · '+body.hp+' PV · '+body.energy+' ⚡ · mover '+body.moveCost+' ⚡/casilla</span><span style="flex:1;min-width:220px" class="sub">Armas: '+arEsc(weapons)+'.</span>'+helpTipMarkup('rol: '+role,kitText(ROLES[role].desc),{inline:true})+'</div>';
   }).join('');
 }
 
 export function buildNationKitPanel(){
   const panel=document.getElementById('nationKitPanel');if(!panel)return;
+  /* Todo el kit que la partida da de verdad, con rol, cargas y coste
+     tomados de makeUnit y de las constantes de gadgets/missions. */
   const rows=[
-    [kitName('grenade'),'75 área · lanza 3 · 2 ⚡'],
-    [kitName('smoke'),'Cruz 2 rondas · lanza 4 · 2 ⚡'],
-    [kitName('flash'),'Radio 1: −6 ⚡, −25 puntería · lanza 4 · 2 ⚡'],
-    [kitName('turret'),'120 PV · adyacente · 5 ⚡'],
-    [kitName('heavyTurret'),'150 PV · adyacente · 6 ⚡'],
-    [kitName('mine'),'Oculta · 60 al pisarla · 2 ⚡'],
-    [kitName('medkit'),'Cura 80 PV · adyacente'],
-    [kitName('secondary'),'22 daño · alcance 3 · 1 ⚡']
+    [kitName('grenade'),'Comando 2, resto 1 · 75 centro y 35 adyacentes · lanza 3 · 2 ⚡'],
+    [kitName('smoke'),'Espía 2 · cruz 2 rondas · lanza 4 · 2 ⚡'],
+    [kitName('flash'),'Comando 2 · radio 1: −6 ⚡ y −25 puntería · lanza 4 · 2 ⚡'],
+    [kitName('cover'),'Ingeniero 2 · 60 PV · adyacente · 3 ⚡'],
+    [kitName('gas'),'Artillero 2 · 12 por turno, 2 rondas · lanza 3 · 3 ⚡'],
+    [kitName('molotov'),'Artillero 2 · 15 por turno, 2 rondas · lanza 3 · 3 ⚡'],
+    [kitName('bees'),'Espía 1 · 8 por turno, 2 turnos · alcance 4 · 2 ⚡'],
+    [kitName('tranq'),'Espía 1 · aturde sin daño · alcance 3 · 2 ⚡'],
+    [kitName('water'),'Comando 2 · empuja 2 sin daño · alcance 3 · 3 ⚡'],
+    [kitName('shield'),'Comando 1 · recibe el 55 % del daño · 3 ⚡'],
+    [kitName('arty'),'Artillero 2 · 60 centro y 35 en radio 1 · alcance 3 · 4 ⚡'],
+    [kitName('orbital'),'Artillero 1 · 80 en una casilla · alcance 6 · 4 ⚡'],
+    [kitName('teleport'),'Espía 1 · salta hasta 4 casillas · 3 ⚡'],
+    [kitName('sweep'),'Espía 1 · revela invisibles en radio 3 · 2 ⚡'],
+    [kitName('toolkit'),'Ingeniero 2 · repara 80 PV · alcance 2 · 3 ⚡'],
+    [kitName('crate'),'Médico 2 · +75 PV a quien la recoja · adyacente · 3 ⚡'],
+    [kitName('mine'),'Ingeniero 2 · oculta · 60 al pisarla · adyacente · 3 ⚡'],
+    [kitName('turret'),'Ingeniero · 120 PV · adyacente · 5 ⚡'],
+    [kitName('rocketTurret'),'Ingeniero · 100 PV · adyacente · 60 y 30 en radio 1 · 5 ⚡'],
+    [kitName('medkit'),'Médico · cura 80 PV o repara el dron · 3 ⚡ · reanimación 4 ⚡'],
+    [kitName('secondary'),'Todos · 22 daño · alcance 3 · 1 ⚡']
   ];
   panel.classList.add('has-help');
-  panel.innerHTML=helpTipMarkup('equipo de Nación','Kit de academia compartido por la escuadra: granada, humo, aturdidora, torretas, mina, botiquín y secundaria, con sus cifras de daño, alcance y coste. En partida cada soldado lleva el cuerpo patrón Tripo y la Antimaterial Barrett M82-Air; el arma equipada manda en daño, alcance y coste.')+
+  panel.innerHTML=helpTipMarkup('equipo de Nación','Kit de academia completo de la escuadra: las 21 piezas que la partida da de verdad, con rol, cargas, daño, alcance y coste. En partida cada soldado lleva el cuerpo patrón Tripo y la Antimaterial Barrett M82-Air; el arma equipada manda en daño, alcance y coste.')+
     '<h3 style="margin-top:0">Equipo de Nación</h3>'+
     rows.map(row=>'<div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap"><b style="min-width:220px">'+row[0]+'</b><span class="sub">'+row[1]+'</span></div>').join('');
 }
