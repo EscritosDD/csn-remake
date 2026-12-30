@@ -211,7 +211,8 @@ test('presentación: probabilidades visibles, desarrollo fuera de la colección 
   assert.match(reveal, /Siguiente paso/);
   const arsenal = fs.readFileSync(path.join(ROOT, 'src', 'ui', 'arsenal.js'), 'utf8');
   assert.doesNotMatch(arsenal, /data-weapon-tier|data-weapon-level|own-weapon-dev|◀|▶/);
-  assert.match(arsenal, /packPanelMarkup\(\)/);
+  const team = fs.readFileSync(path.join(ROOT, 'src', 'ui', 'nation-team.js'), 'utf8');
+  assert.match(team, /packPanelMarkup\(\)/);
   assert.match(arsenal, /own-collection/);
   const opening = fs.readFileSync(path.join(ROOT, 'src', 'ui', 'pack-opening.js'), 'utf8');
   assert.match(opening, /pack-seal/);

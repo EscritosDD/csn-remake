@@ -9,6 +9,8 @@ import { mapPreviewURL, squadCardMarkup, fillSquadSelects, updateSquadCard, setu
 import { applyNationTheme } from './nation-theme.js';
 import { charsForRole, characterKey, loadChars, setCHAR_PREFS } from '../game/chars.js';
 import { STEP_META, AUX_LABELS, AUX_HINTS } from '../data/ui-copy.js';
+import { closeNationTeamPreview } from './nation-team.js';
+import { closeNationTroopPreview } from '../viewer/troop-cards.js';
 import { lsGet, lsSet } from '../core/storage.js';
 import { LS_WORLD, WORLD_ORIGINAL, WORLD_NATION, getWorldMode, setWorldMode, isNationWorld } from '../data/worlds.js';
 import { loadNationLiveState, nationLiveChipText } from '../game/nation-live.js';
@@ -348,6 +350,8 @@ export function syncPlayingViewport(){
 }
 
 export function showScreen(id){
+  if(id!=='scr-viewer')closeNationTroopPreview();
+  if(id!=='scr-barracks')closeNationTeamPreview();
   const worldSwitchBtn=document.getElementById('worldSwitchBtn');
   if(worldSwitchBtn)worldSwitchBtn.style.display=id==='scr-world'?'none':'';
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
@@ -368,7 +372,7 @@ export function showScreen(id){
   if(id==='scr-world'){applyNationTheme(null);setStep('world');}
   else if(id==='scr-nation')setStep('nation');
   else if(id==='scr-play')setStep($('#setupArea')?.style.display==='block'?'squad':(G&&!G.over?'battle':'mode'));
-  else setStep(AUX_LABELS[id]||null,(isNationWorld()?{'scr-barracks':'Tropas patrón y arsenal propio · opcional','scr-arsenal':'105 armas propias y paquetes · opcional','scr-viewer':'Siete tropas patrón en 3D · opcional','scr-how':'Reglas rápidas · opcional'}:AUX_HINTS)[id]||null);
+  else setStep(isNationWorld()&&id==='scr-barracks'?'Equipo':AUX_LABELS[id]||null,(isNationWorld()?{'scr-barracks':'Roles, skins y equipamiento','scr-arsenal':'Fichas de armas','scr-viewer':'Fichas de tropas','scr-how':'Reglas rápidas · opcional'}:AUX_HINTS)[id]||null);
   window.scrollTo({top:0});
 }
 

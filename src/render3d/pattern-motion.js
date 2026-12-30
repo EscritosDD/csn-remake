@@ -71,6 +71,13 @@ function qMul(a,b){
           a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
 }
 const qConj=q=>[-q[0],-q[1],-q[2],q[3]];
+function limitedRotation(q,maxAngle){
+  const sign=q[3]<0?-1:1;
+  const w=clamp(q[3]*sign,-1,1),angle=2*Math.acos(w);
+  if(angle<=maxAngle||angle<1e-6)return q;
+  const scale=Math.sin(maxAngle/2)/Math.max(1e-8,Math.sin(angle/2))*sign;
+  return [q[0]*scale,q[1]*scale,q[2]*scale,Math.cos(maxAngle/2)];
+}
 function qRot(q,v){
   const u=[q[0],q[1],q[2]];
   return add(add(v,mul(cross(u,v),2*q[3])),mul(cross(u,cross(u,v)),2));
@@ -161,16 +168,36 @@ function armIk(side,fk,target,pole,fingerDir,palmNormal){
   const poleOrtho=norm(sub(pole,mul(dir,dot(pole,dir))));
   const E=add(add(S,mul(dir,a)),mul(poleOrtho,h));
   const T=add(S,toT);
-  const qUpperW=qFromTo(norm(sub(E0,S0)),norm(sub(E,S)));
-  const qForeW=qFromTo(norm(sub(W0,E0)),norm(sub(T,E)));
-  const qHandW=handFrameQ(side,fingerDir,palmNormal);
+  const parentQ=fk.quat[clav];
+  const upperRest=qRot(parentQ,norm(sub(E0,S0)));
+  const qUpperW=qMul(qFromTo(upperRest,norm(sub(E,S))),parentQ);
+  const foreRest=qRot(qUpperW,norm(sub(W0,E0)));
+  const qForeW=qMul(qFromTo(foreRest,norm(sub(T,E))),qUpperW);
+  const wantedHand=handFrameQ(side,fingerDir,palmNormal);
+  const wristLocal=limitedRotation(qMul(qConj(qForeW),wantedHand),1.15);
+  const qHandW=qMul(qForeW,wristLocal);
   return {
     upper:qMul(qConj(fk.quat[clav]),qUpperW),
     fore:qMul(qConj(qUpperW),qForeW),
-    hand:qMul(qConj(qForeW),qHandW),
+    hand:wristLocal,
     handWorld:qHandW,elbow:E,wrist:T,
     elbowAngle:Math.acos(clamp(dot(norm(sub(S,E)),norm(sub(T,E))),-1,1))
   };
+}
+
+function contactArmIk(side,fk,wrist,pole,fingers,palm,contact){
+  const bindF=norm([side*0.88,-0.41,-0.28]);
+  const bindP=norm(sub([0,1,0],mul(bindF,bindF[1])));
+  const offset=add(mul(bindF,0.028),mul(bindP,0.012));
+  let result;
+  for(let i=0;i<5;i++){
+    result=armIk(side,fk,wrist,pole,fingers,palm);
+    if(!contact)break;
+    const error=sub(contact,add(result.wrist,qRot(result.handWorld,offset)));
+    if(len(error)<0.0005)break;
+    wrist=add(wrist,mul(error,Math.min(1,0.025/len(error))));
+  }
+  return result;
 }
 
 function legPose(side,swing,knee,abd,toeYaw,ankle){
@@ -197,18 +224,41 @@ export function patternPose(state,t,phase,seed){
   let leftOn=true,rightOn=true,leftFree=null,rightFree=null;
   let curlL=1.55,curlR=1.70,indexCurl=0.35;
   let clavL=-0.20,clavR=0.16;
-  if(state==='walk'){
+  if(state==='showcase'||state==='unarmed'){
+    butt=[-0.140,0.025,0.780+0.002*breath];
+    pitch=0.48+0.008*breath;frameYaw=0.08;
+    torsoYaw=-0.16;lean=0.015+0.006*breath;roll=0.01;
+    headYaw=0.10+0.025*breath;headPitch=-0.015;headRoll=0;
+    root=[0,0,0.002];
+    legL=legPose(1,-0.05,0.08,0.045,0.12,0);
+    legR=legPose(-1,0.05,0.08,0.045,-0.16,0);
+    leftOn=false;curlL=0.24;curlR=0.65;clavL=0;clavR=0;
+    leftFree={wrist:[0.205,-0.025,0.595],
+      fingers:[0.04,-0.10,-0.99],palm:[-0.85,0.45,0]};
+    if(state==='unarmed'){
+      rightOn=false;curlR=0.24;
+      rightFree={wrist:[-0.205,-0.025,0.595],
+        fingers:[-0.04,-0.10,-0.99],palm:[0.85,0.45,0]};
+    }else{
+      butt=[-0.080,0.080,0.820+0.002*breath];pitch=0.20;frameYaw=0;
+      torsoYaw=-0.45;lean=0.025+0.006*breath;
+      headYaw=0.10;headPitch=0.01;headRoll=-0.02;
+      leftOn=true;curlL=1.55;curlR=1.70;clavL=-0.16;clavR=0.12;
+    }
+  }else if(state==='walk'||state==='run'||state==='run-free'){
     const s=Math.sin(ph*Math.PI*2),c=Math.cos(ph*Math.PI*2);
-    const bob=0.014*Math.abs(c)-0.010;
+    const run=state!=='walk';
+    const liftL=smooth(Math.sin(ph*Math.PI*2-2.0)),liftR=smooth(Math.sin(ph*Math.PI*2+Math.PI-2.0));
+    const bob=0.014*c*c-0.010;
     butt=[-0.106,0.056,0.840+bob];
     pitch=0.15+0.020*s;frameYaw=0.045*s;
-    torsoYaw=-0.62+0.07*s;lean=0.11;roll=0.055*c;
-    headYaw=0.38;headPitch=0.08;headRoll=-0.18;clavL=-0.30;clavR=0.18;
-    root=[0.010*c,0,-0.002+0.012*Math.abs(c)];
-    legL=legPose(1,-0.46*s,0.16+0.52*Math.max(0,Math.sin(ph*Math.PI*2-2.0)),0.035,0.18,
-      0.30*s-0.10*Math.max(0,Math.sin(ph*Math.PI*2-2.0)));
-    legR=legPose(-1,0.46*s,0.16+0.52*Math.max(0,Math.sin(ph*Math.PI*2+Math.PI-2.0)),0.035,-0.30,
-      -0.30*s-0.10*Math.max(0,Math.sin(ph*Math.PI*2+Math.PI-2.0)));
+    torsoYaw=-0.62+0.07*s;lean=run?0.17:0.11;roll=(run?0.075:0.055)*c;
+    headYaw=0.24;headPitch=0.04;headRoll=-0.10;clavL=-0.30;clavR=0.18;
+    root=[(run?0.014:0.010)*c,0,-0.002+(run?0.025:0.012)*c*c];
+    legL=legPose(1,-(run?0.70:0.46)*s,0.16+(run?0.78:0.52)*liftL,0.035,0.18,
+      (run?0.40:0.30)*s-0.10*liftL);
+    legR=legPose(-1,(run?0.70:0.46)*s,0.16+(run?0.78:0.52)*liftR,0.035,-0.30,
+      -(run?0.40:0.30)*s-0.10*liftR);
   }else if(state==='turn'){
     const s=Math.sin(ph*Math.PI*2);
     butt=[-0.110,0.050,0.838];pitch=0.10;frameYaw=0.20*s;
@@ -297,6 +347,15 @@ export function patternPose(state,t,phase,seed){
   rot[17]=legR.thigh;rot[18]=legR.calf;rot[19]=legR.foot;
   const fk=fkPartial(rot,root);
   const gun=patternGunFrame(butt,pitch,frameYaw);
+  if(state==='run-free'){
+    const s=Math.sin(ph*Math.PI*2);
+    leftOn=false;rightOn=false;curlL=0.45;curlR=0.45;
+    const freeHand=(side,forward)=>({
+      wrist:add(fk.pos[side>0?7:11],[side*0.018,0.12*forward,-0.20+0.025*Math.abs(s)]),
+      fingers:[side*0.08,-0.25,-0.96],palm:[-side*0.85,0.45,0]
+    });
+    leftFree=freeHand(1,s);rightFree=freeHand(-1,-s);
+  }
   if(state==='death'){
     /* El rifle cae al suelo junto al cuerpo, no queda en el aire
        girando con él. */
@@ -336,10 +395,10 @@ export function patternPose(state,t,phase,seed){
   const contactL=add(add(gun.support,mul(gun.up,0.004)),mul(gun.latR,-0.008));
   const wristR=rightOn?sub(contactR,palmOffset(fingersR,palmR)):rightFree.wrist;
   const wristL=leftOn?sub(contactL,palmOffset(fingersL,palmL)):leftFree.wrist;
-  const ikR=armIk(-1,fk,wristR,
-    norm(add(add(mul(gun.latR,0.55),[0,0.45,0]),[0,0,-1])),fingersR,palmR);
-  const ikL=armIk(1,fk,wristL,
-    norm(add(add(mul(gun.latR,-0.38),[0,0.30,0]),[0,0,-1])),fingersL,palmL);
+  const ikR=contactArmIk(-1,fk,wristR,
+    norm(add(add(mul(gun.latR,0.55),[0,0.45,0]),[0,0,-1])),fingersR,palmR,rightOn?contactR:null);
+  const ikL=contactArmIk(1,fk,wristL,
+    norm(add(add(mul(gun.latR,-0.38),[0,0.30,0]),[0,0,-1])),fingersL,palmL,leftOn?contactL:null);
   rot[7]=ikL.upper;rot[8]=ikL.fore;rot[9]=ikL.hand;
   rot[11]=ikR.upper;rot[12]=ikR.fore;rot[13]=ikR.hand;
   rot[20]=qAxis(fingerCurlAxis(1),curlL);
@@ -424,7 +483,7 @@ export function fitPatternGun(grp){
   return true;
 }
 
-export function patternStateFor(un,t,moving,walking){
+export function patternStateFor(un,t,moving,walking,running=false){
   if(!un||!un.alive)return {state:'death',t:un&&un._deathT!=null?(t-un._deathT)/1000:9};
   if(un._onceKey&&PATTERN_ONCE_MS[un._onceKey]&&(t-un._onceT)<PATTERN_ONCE_MS[un._onceKey])
     return {state:un._onceKey,t:(t-un._onceT)/1000};
@@ -432,6 +491,7 @@ export function patternStateFor(un,t,moving,walking){
   if(un._hitT!=null&&(t-un._hitT)<500)return {state:'hit',t:(t-un._hitT)/1000};
   if(typeof G!=='undefined'&&G&&G.over&&G.winner===un.team)return {state:'victory',t:t/1000};
   if(un._turning)return {state:'turn',t:t/1000};
+  if(running)return {state:'run',t:t/1000};
   if(walking||moving)return {state:'walk',t:t/1000};
   return {state:'idle',t:t/1000};
 }
@@ -457,17 +517,19 @@ export function drivePatternSoldier(un,mesh,t,moving){
   const speed=step/(dtMs/1000);
   ud._patternX=gx;ud._patternY=gy;
   const reduced=typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION;
+  const running=!reduced&&step>0.0005&&speed>0.85&&!un._turning;
   if(!reduced){
     if(un._turning)ud._patternPhase=(ud._patternPhase||0)+dtMs/900;
-    else if(step>0.0005)ud._patternPhase=(ud._patternPhase||0)+step/0.42;
+    else if(step>0.0005)ud._patternPhase=(ud._patternPhase||0)+step/(running?0.56:0.42);
     if(ud._patternPhase>10000)ud._patternPhase%=1;
   }
   const walking=!reduced&&(speed>0.15||moving||un._turning);
   const sel=reduced?{state:un.alive?'idle':'death',t:un.alive?0:9}
-    :patternStateFor(un,t,moving,walking);
+    :patternStateFor(un,t,moving,walking,running);
   ud._clipKey='pattern:'+sel.state;
   ud._patternState=sel.state;
-  const pose=patternPose(sel.state,sel.t,ud._patternPhase||0,(un.id||0)%7);
+  const phase=(ud._patternPhase||0)*(sel.state==='turn'&&un._turnDelta<0?-1:1);
+  const pose=patternPose(sel.state,sel.t,phase,(un.id||0)%7);
   const baseK=sel.state==='death'?0.5:sel.state==='hit'?0.55:0.42;
   const k=reduced?1:1-Math.pow(1-baseK,dtMs/16.7);
   applyPose(ud,pose,k);
@@ -498,23 +560,28 @@ export function drivePatternSoldier(un,mesh,t,moving){
   fitPatternGun(mesh);
 }
 
-export function posePatternViewer(model,t,fireElapsed){
+export function posePatternViewer(model,t,fireElapsed,presentation,previewTime=0){
   const ud=model&&model.userData;
   if(!ud||!ud.bones)return false;
   const firing=fireElapsed!=null&&fireElapsed<1.4;
-  const pose=patternPose(firing?'fire':'idle',firing?fireElapsed:t,0,1);
+  const previewFire=presentation==='fire-preview'?previewTime%2.1:null;
+  const state=firing?'fire':presentation==='run-preview'?'run-free':
+    previewFire!=null?(previewFire<1.4?'fire':'unarmed'):
+    presentation==='unarmed'?'unarmed':presentation==='showcase'?'showcase':'idle';
+  const time=firing?fireElapsed:previewFire!=null?previewFire:t;
+  const pose=patternPose(state,time,presentation==='run-preview'?previewTime*1.65:0,1);
   applyPose(ud,pose,0.5);
-  ud._clipKey='pattern:'+(firing?'fire':'idle');
-  ud._patternState=firing?'fire':'idle';
+  ud._clipKey='pattern:'+state;
+  ud._patternState=state;
   model.updateMatrixWorld(true);
   fitPatternGun(model);
   return true;
 }
 
-export function posePatternStatic(grp){
+export function posePatternStatic(grp,presentation){
   const ud=grp&&grp.userData;
   if(!ud||!ud.bones)return false;
-  applyPose(ud,patternPose('idle',0.9,0,1),1);
+  applyPose(ud,patternPose(presentation==='unarmed'?'unarmed':presentation==='showcase'?'showcase':'idle',0.9,0,1),1);
   ud._patternState='idle';
   grp.updateMatrixWorld(true);
   fitPatternGun(grp);

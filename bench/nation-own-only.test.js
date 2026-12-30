@@ -11,9 +11,37 @@ import { NATION_KIT_NAMES, kitName, kitText, roleTeamLabel, secondaryWeaponId } 
 import { setWorldMode, WORLD_NATION, WORLD_ORIGINAL } from '../src/data/worlds.js';
 import { NATION_MAP_IDS } from '../src/data/nation-maps.js';
 import { WEAPONS } from '../src/data/weapons.js';
+import { NATION_SKINS, nationSkinForRole, nationSkinLoad, nationSkinSet } from '../src/data/nation-skins.js';
+import { lsRemove } from '../src/core/storage.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+
+test('Tropas de Nación abre el cuerpo sin equipamiento y Armería selecciona fichas', () => {
+  const troops = read('src/viewer/troop-cards.js');
+  const studio = troops.slice(troops.indexOf('function tcNationStudio'), troops.indexOf('function tcBuildFilters'));
+  assert.match(studio, /weapon:'',bodyOnly:true/);
+  assert.doesNotMatch(studio, /defaultWeapon|weaponDisplayName|data-weapon-select/);
+  assert.match(studio, /Modelo en preparación/);
+  assert.match(read('src/viewer/main.js'), /const rawWanted=viewer\.bodyOnly\?'':viewer\.weapon/);
+  const armory = read('src/ui/arsenal.js');
+  assert.match(armory, /data-armory-select/);
+  assert.match(armory, /aria-pressed=/);
+  assert.match(armory, /nation-armory-art/);
+});
+
+test('Nación: skins base disponibles y variantes pendientes sin selección', () => {
+  for (const role of ROLE_NAMES) {
+    assert.ok(NATION_SKINS[role].length > 1);
+    assert.equal(nationSkinForRole(role, 'inexistente').id, 'base');
+    assert.equal(nationSkinSet(role, 'camuflaje'), false);
+    assert.equal(nationSkinSet(role, 'base'), true);
+    assert.equal(nationSkinLoad()[role], 'base');
+  }
+  assert.equal(NATION_SKINS.Francotirador[0].model, 'francotirador');
+  assert.equal(NATION_SKINS.Artillero[0].model, null);
+  lsRemove('csn_nation_skins_v1');
+});
 
 test('Nación: 7 tropas patrón, una por rol, sin cuerpos IPA', () => {
   assert.equal(PATTERN_CAST.length, 7);

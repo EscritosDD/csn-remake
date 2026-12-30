@@ -10,6 +10,23 @@ const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const capture = fs.readFileSync(path.join(root, '_capture_all.mjs'), 'utf8');
 const cssFiles = ['layout.css', 'game.css', 'viewer.css', 'theme.css', 'cards.css'];
 const css = cssFiles.map(name => fs.readFileSync(path.join(root, 'styles', name), 'utf8')).join('\n');
+
+test('la identidad de Nación ofrece acentos cromáticos y los aplica al documento', async () => {
+  const { nationAccentColors, applyNationTheme } = await import('../src/ui/nation-theme.js');
+  const { NATIONS } = await import('../src/data/nations.js');
+  for (const nation of NATIONS) {
+    const palette = nationAccentColors(nation);
+    for (const color of Object.values(palette)) {
+      assert.match(color, /^#[0-9a-f]{6}$/i);
+      const rgb = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16));
+      assert.ok(Math.max(...rgb) - Math.min(...rgb) >= 45, nation.id);
+    }
+    const props = {};
+    applyNationTheme(nation, { style: { setProperty: (key, value) => { props[key] = value; } }, dataset: {} });
+    assert.equal(props['--nation-accent'], palette['--nation-accent']);
+  }
+  assert.ok(indexHtml.includes('styles/nation-studio.css'));
+});
 let uiDataPromise;
 function loadUiData() {
   if (!uiDataPromise) uiDataPromise = import('../src/data/ui-copy.js');
@@ -141,14 +158,15 @@ test('las capturas permiten monitoreo móvil y de reglas', () => {
   assert.match(capture, /const sceneOk = uiMode \|\| mobileUiMode \? true : !!\(parsed && parsed\.units > 0\)/);
 });
 
-test('la navegación principal usa los cuatro nombres del usuario', async () => {
+test('la navegación principal incluye Equipo solo en Nación', async () => {
   const tabs = indexHtml.split('id="mainTabs"')[1]?.split('</nav>')[0] || '';
-  const esperados = [['play','Jugar'],['arsenal','Armería'],['viewer','Tropas'],['how','Cómo se juega']];
-  assert.equal((tabs.match(/data-tab="/g)||[]).length,4);
+  const esperados = [['play','Jugar'],['arsenal','Armería'],['viewer','Tropas'],['barracks','Equipo'],['how','Cómo se juega']];
+  assert.equal((tabs.match(/data-tab="/g)||[]).length,5);
+  assert.match(tabs,/data-tab="barracks" data-world-nation-only/);
   for (const [tab,label] of esperados) assert.match(tabs,new RegExp('data-tab="'+tab+'"[^>]*>'+label+'</button>'));
   assert.match(indexHtml,/id="mnuArmory"[^>]*>[\s\S]*?Catálogo de armas y desplegables/);
   assert.match(indexHtml,/id="mnuViewer"[^>]*>[\s\S]*?Personajes con visor 3D integrado/);
-  assert.match(html,/#mainTabs button'\)\.forEach\(b=>b\.onclick=\(\)=>\{showScreen\('scr-'\+b\.dataset\.tab\);if\(b\.dataset\.tab==='arsenal'\)armTab\('armas'\);\}\)/);
+  assert.match(html,/#mainTabs button'\)[\s\S]*?b\.dataset\.tab==='barracks'\)\{openBarracks\(\);return;\}/);
   assert.match(html,/getElementById\('mnuArmory'\);if\(ar\)ar\.onclick=\(\)=>\{showScreen\('scr-arsenal'\);armTab\('armas'\);\}/);
   const { AUX_LABELS, AUX_HINTS } = await loadUiData();
   assert.equal(AUX_LABELS['scr-arsenal'],'Armería');

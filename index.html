@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="styles/viewer.css">
 <link rel="stylesheet" href="styles/theme.css">
 <link rel="stylesheet" href="styles/cards.css">
+<link rel="stylesheet" href="styles/nation-studio.css">
 </head>
 <body>
 <div class="topbar"><div class="topbar-in">
@@ -26,6 +27,7 @@
     <button data-tab="play" class="on">Jugar</button>
     <button data-tab="arsenal">Armería</button>
     <button data-tab="viewer">Tropas</button>
+    <button data-tab="barracks" data-world-nation-only>Equipo</button>
     <button data-tab="how">Cómo se juega</button>
   </nav>
   <button type="button" class="btn ghost" id="worldSwitchBtn" style="display:none" title="Volver al selector: Archivo original o Nación">Cambiar de mundo</button>
@@ -109,6 +111,10 @@
     </div>
 
     <div id="menuArea">
+      <section class="nation-play-shortcuts" data-world-nation-only aria-label="Accesos de Nación">
+        <button type="button" class="nation-play-primary" id="nationPlayNow"><b>Jugar</b><small>Partida rápida</small></button>
+        <button type="button" id="nationPlayOptions" aria-expanded="false" aria-controls="menuModes"><b>Más modos</b><small>Opciones y progreso</small></button>
+      </section>
       <div id="firstMatchSlot" hidden></div>
       <div id="dailyChallengeSlot" hidden></div>
       <div class="menu-topline">
@@ -120,7 +126,7 @@
         <div class="arcade-quick-grid">
           <button class="btn primary big quick-tile" id="mnuQuick" type="button"><b>PARTIDA RÁPIDA 3D</b><small>Baliza 4 contra 4 en el Almacén</small></button>
           <button class="btn big quick-tile" id="heroSkirmishBtn" type="button"><b>SKIRMISH LONDRES 3D</b><small>Calles de Skirmish_03 sin configurar</small></button>
-          <button class="btn big quick-tile" id="mnuBarracks" type="button"><b>CUARTEL</b><small>Tropas, skins y arsenal</small></button>
+          <button class="btn big quick-tile" id="mnuBarracks" type="button"><b data-world-nation-only>EQUIPO</b><b data-world-original-only>CUARTEL</b><small data-world-nation-only>Roles y skins</small><small data-world-original-only>Tropas, skins y arsenal</small></button>
         </div>
       </section>
 
@@ -381,7 +387,7 @@
   <!-- ============ ARSENAL ============ -->
   <section class="screen" id="scr-barracks">
     <div class="panel">
-      <h2>Cuartel</h2>
+      <h2 data-world-nation-only>Equipo</h2><h2 data-world-original-only>Cuartel</h2>
       <p class="sub" id="barrNation"></p>
       <button class="btn secondary" id="barrBack" style="margin-top:8px">← Volver</button>
     </div>

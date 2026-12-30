@@ -505,3 +505,76 @@ html[data-world="nation"] .actions button.on{text-decoration:underline;text-unde
 html[data-world="nation"] .gl-badge{font-size:18px}
 html[data-world="nation"] .viewer-character-controls label,html[data-world="nation"] .viewer-skin-name,html[data-world="nation"] .viewer-zoom{font-size:18px}
 @media(prefers-reduced-motion:reduce){.nation-confirm-row{transition:none}}
+
+html[data-world="nation"] .mode-card,
+html[data-world="nation"] .story-chapter,
+html[data-world="nation"] .nation-live-card{
+  border-radius:14px;
+  box-shadow:0 4px 0 rgba(0,0,0,.24);
+}
+html[data-world="nation"] .mode-card h3,
+html[data-world="nation"] .story-chapter h4,
+html[data-world="nation"] .nation-live-card h3{
+  font-family:'Barlow Condensed',sans-serif;
+  font-weight:800;
+  letter-spacing:.025em;
+  line-height:1.05;
+}
+html[data-world="nation"] .setup-summary,
+html[data-world="nation"] .own-collection{
+  background:linear-gradient(135deg,rgba(217,178,58,.09),transparent 42%),var(--bg-elev);
+}
+html[data-world="nation"] .own-collection-role,
+html[data-world="nation"] .first-nation-card,
+html[data-world="nation"] .mode-card .btn{
+  transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+@media(hover:hover){
+  html[data-world="nation"] .own-collection-role:hover,
+  html[data-world="nation"] .first-nation-card:hover{
+    border-color:var(--ink-gold);
+    box-shadow:inset 0 -3px 0 var(--ink-gold);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-world="nation"] .own-collection-role,
+  html[data-world="nation"] .first-nation-card,
+  html[data-world="nation"] .mode-card .btn{transition:none}
+}
+html[data-world="nation"] .arcade-hero-copy h1{
+  font-weight:800;
+  letter-spacing:.015em;
+  text-wrap:balance;
+}
+html[data-world="nation"] .arcade-hero-chips span{
+  border-color:var(--line-accent);
+  background:color-mix(in srgb,var(--ink-gold) 8%,var(--surface));
+}
+html[data-world="nation"] .mode-card .btn{margin-top:auto}
+html[data-world="nation"] .hud-vital-bar{height:9px}
+html[data-world="nation"] .hud-vital-meta{font-size:14px}
+html[data-world="nation"] .setup-actions{justify-content:flex-end}
+@media(max-width:700px){
+  html[data-world="nation"] .setup-actions .btn{flex:1 1 100%}
+  html[data-world="nation"] .own-collection-roles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html[data-world="nation"] .own-collection-role{overflow-wrap:anywhere;min-width:0}
+}
+html[data-world="nation"] .nation-troop-card{box-shadow:0 2px 0 rgba(0,0,0,.2);cursor:default}
+html[data-world="nation"] .nation-troop-card:hover{transform:none;box-shadow:0 2px 0 rgba(0,0,0,.2);border-color:var(--line-accent)}
+html[data-world="nation"] .nation-troop-index{color:var(--muted);font:600 14px/1.3 'Barlow',sans-serif;letter-spacing:.04em}
+html[data-world="nation"] .nation-troop-card>header{height:42px;padding-right:56px}
+html[data-world="nation"] .nation-troop-card .card-body{padding-top:14px;gap:6px}
+html[data-world="nation"] .nation-troop-card h3{font-size:24px;font-family:'Barlow Condensed',sans-serif;line-height:1.1}
+html[data-world="nation"] .nation-troop-caption{margin:0 0 8px;color:var(--muted);font-size:16px}
+html[data-world="nation"] .nation-troop-card .inspector-open{background:var(--surface-2);border-color:var(--line-strong)}
+html[data-world="nation"] .nation-troop-card .card-3d-box:has(.card-3d-thumb[hidden]):not(:has(.card-stage-canvas)) .nation-thumb-fallback{
+  pointer-events:none;
+  position:absolute;inset:0;display:grid;place-items:center;
+  color:var(--muted);font:500 15px/1.4 'Barlow',sans-serif;
+}
+html[data-world="nation"] .nation-troop-card .card-3d-thumb[hidden]{display:none}
+html[data-world="nation"] .nation-troop-card .card-3d-badge{display:none}
+html[data-world="nation"] .nation-inspector-info{margin-top:16px;border-top:1px solid var(--line);padding-top:8px}
+html[data-world="nation"] .nation-inspector-info summary{cursor:pointer;min-height:44px;display:list-item;padding:10px 0;color:var(--muted)}
+
+html[data-world="nation"] .nation-thumb-fallback{display:none}

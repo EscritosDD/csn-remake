@@ -60,7 +60,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
     const zoom=+(zoomControl&&zoomControl.value||stageZoom()||1); viewer.camera.position.set(0,viewer.baseDistance*0.22,viewer.baseDistance/zoom); viewer.camera.lookAt(0,0,0); }; function resize(){
     if(!viewer.renderer)return; const target=activeCard().box||stage; resizeStage(target); viewer.camera.aspect=viewer.renderer.domElement.width/Math.max(1,viewer.renderer.domElement.height);
     viewer.camera.updateProjectionMatrix(); };   function frame(now){
-    const visible=document.getElementById('scr-viewer').classList.contains('on')||viewer.inspectorOpen;
+    const visible=document.getElementById('scr-viewer').classList.contains('on')||viewer.inspectorOpen||viewer.teamPreview;
     const liveBox=activeCard().box;
     const mounted=!!(liveBox&&viewer.renderer&&viewer.renderer.domElement.parentNode===liveBox);
     if(!visible||!mounted||isCardStageRendering()||(viewer.inspectorOpen&&(!liveBox||liveBox.id!=='inspectorStage'))){
@@ -83,7 +83,9 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
           ud._firePulse=1;ud._flashPulse=1;auWeapon('Francotirador',PATTERN_WEAPON_ID);
         }
         if(fireElapsed!=null&&fireElapsed>=1.4)viewer.testFire=null;
-        posePatternViewer(viewer.idleActor,now/1000,fireElapsed);
+        const preview=viewer.bodyOnly&&viewer.inspectorOpen?viewer.patternPreview||'unarmed':null;
+        posePatternViewer(viewer.idleActor,now/1000,fireElapsed,preview||(viewer.bodyOnly?'unarmed':viewer.teamPreview?'showcase':'idle'),
+          preview?(now/1000-(viewer.patternPreviewStart||0)):0);
       }else if(viewer.idleActor&&clip&&!viewer.glbActor){ if(!poseViewerClip(viewer.idleActor,clip,ct,clipKey,signature,now,dt*1000))poseSpriteClip(null,viewer.idleActor,clip,ct,clipKey); }
       if(viewer.testFire&&viewer.testFire.key!=='pattern'&&viewer.idleActor&&!viewer.glbActor)dispatchViewerFire(viewer.idleActor,clip,clipKey,ct,viewer.weapon);
       if(viewer.gripActor&&viewer.gripActor.userData.gun)fitViewerGun(viewer.gripActor);
@@ -92,7 +94,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
         testFlash.traverse(o=>{if(o.isMesh&&o.material)o.material.opacity=sharp;else if(o.isPointLight)o.intensity=k*1.4;});testFlash.scale.setScalar(0.65+0.35*k);}
       if(!viewer.drag&&viewer.spin&&viewer.spin.children.length){
         if(Math.abs(viewer.dragVel)>1e-4){ viewer.spin.rotation.y+=viewer.dragVel*dt; viewer.dragVel*=Math.exp(-dt/0.25); }
-        else { viewer.dragVel=0; if(!viewer.inspectorOpen||viewer.inspectorAutoSpin)viewer.spin.rotation.y+=dt*0.22; }
+        else { viewer.dragVel=0; if(!viewer.teamPreview&&(!viewer.inspectorOpen||viewer.inspectorAutoSpin))viewer.spin.rotation.y+=dt*0.22; }
       } renderStage(); refreshTexturePreview();
     }
     viewer.lastFrame=now;
@@ -106,7 +108,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
     if(viewer.glbActor&&viewer.glbActor!==glbActor)disposeGlbActor(viewer.glbActor);
     viewer.glbActor=glbActor||null;setGlbLabActor(viewer.glbActor);
     if(model.parent)model.parent.remove(model); model.position.set(0,0,0); while(viewer.spin.children.length)viewer.spin.remove(viewer.spin.children[0]);
-    if(!glbActor&&model.userData&&model.userData.pattern)posePatternStatic(model);
+    if(!glbActor&&model.userData&&model.userData.pattern)posePatternStatic(model,viewer.bodyOnly?'unarmed':viewer.teamPreview?'showcase':'idle');
     else if(!glbActor&&model.userData&&model.userData.animatable&&CLIPLIB.ready)
       poseViewerRest(model,model.userData.idleClipKey||'idle2h',0);
     model.updateMatrixWorld(true);
@@ -120,7 +122,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
     if(viewer.rimLight)viewer.rimLight.intensity=0; viewer.idleClipKey=model.userData.idleClipKey||(viewer.weapon?idleForWeapon(viewer.weapon):'idle2h');
     if(viewer.gripActor&&viewer.gripActor.userData.gun)
       fitViewerGun(viewer.gripActor);
-    viewer.spin.rotation.set(viewer.kind==='weapons'?0.25:0,model.userData&&model.userData.pattern?PATTERN_VIEW_SPIN_Y:-0.55,0); const platformRadius=Math.max(0.35,Math.max(size.x,size.z)*0.72);
+    viewer.spin.rotation.set(viewer.kind==='weapons'?0.25:0,viewer.bodyOnly?-1.85:viewer.teamPreview?-1.85:model.userData&&model.userData.pattern?PATTERN_VIEW_SPIN_Y:-0.55,0); const platformRadius=Math.max(0.35,Math.max(size.x,size.z)*0.72);
     viewer.platform.scale.set(platformRadius,platformRadius,1); viewer.platform.position.y=bounds.min.y-center.y-0.02; resize();
     viewer.baseDistance=Math.min(6,fitViewerDistance(size,viewer.camera.fov,viewer.camera.aspect)); setStageBaseDistance(viewer.baseDistance); updateCamera(); renderStage(); refreshTexturePreview();
     setStatus('',false); }; function refreshList(){
@@ -143,8 +145,8 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
       if(noGrip||!validWeapon(viewer.weapon))viewer.weapon=''; viewer.weaponChar=entry.key;
       if(weaponSelect){weaponSelect.replaceChildren();
         if(isNationWorld()){
-          const option=document.createElement('option');option.value=PATTERN_WEAPON_ID;option.textContent='Antimaterial Barrett M82-Air';weaponSelect.appendChild(option);
-          viewer.weapon=PATTERN_WEAPON_ID;
+          const option=document.createElement('option');option.value=viewer.bodyOnly?'':PATTERN_WEAPON_ID;option.textContent=viewer.bodyOnly?'Sin arma':'Antimaterial Barrett M82-Air';weaponSelect.appendChild(option);
+          viewer.weapon=viewer.bodyOnly?'':PATTERN_WEAPON_ID;
         }else{
           const noneOption=document.createElement('option');noneOption.value='';noneOption.textContent='Sin arma';weaponSelect.appendChild(noneOption);
           viewerWeaponFiles.forEach(weapon=>{const option=document.createElement('option');option.value=weapon;option.textContent=(WEAPONS_ORIGINAL[weapon]||{}).name||weapon;weaponSelect.appendChild(option);});
@@ -265,7 +267,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
       map:texture,roughness:0.85,metalness:0.02,transparent:false,opacity:1,depthWrite:true, side:THREE.FrontSide })); mesh.castShadow=true; const model=new THREE.Group();
     model.scale.setScalar(1.15); const spin=new THREE.Group();spin.rotation.y=Math.PI/2;model.add(spin); const tilt=new THREE.Group();tilt.rotation.x=-Math.PI/2;spin.add(tilt);
     mesh.scale.setScalar(0.95);tilt.add(mesh); model.userData.staticRole=true; return model; };   async function syncViewerGun(model,entry,token){
-    const rawWanted=viewer.weapon||''; const wanted=rawWanted?(weaponFileForRef(rawWanted)||rawWanted):''; const current=(model.userData&&model.userData.viewerGunWeapon)||'';
+    const rawWanted=viewer.bodyOnly?'':viewer.weapon||''; const wanted=rawWanted?(weaponFileForRef(rawWanted)||rawWanted):''; const current=(model.userData&&model.userData.viewerGunWeapon)||'';
     const idleKey=wanted?idleForWeapon(wanted):'idle2h';
     if(model&&model.userData){model.userData.idleClipKey=idleKey;if(viewer.idleClipKey!==idleKey){viewer.idleClipKey=idleKey;if(model.userData._viewerClip)model.userData._viewerBlend={clip:model.userData._viewerClip,ct:model.userData._viewerCt||0,t0:performance.now()};}if(!wanted)viewer.testFire=null;}
     if(current===wanted)return;
@@ -282,7 +284,8 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
       const marker=new THREE.Mesh(new THREE.SphereGeometry(0.045,12,8),new THREE.MeshBasicMaterial({color:0xff3300,depthTest:false})); marker.userData.isViewerGun=true;
       gunGroup.add(marker); console.info('[debugWeapons]',meshFile,gunMeta&&gunMeta.attachmentJoint,holder.userData.calibration); }; model.add(gunGroup);
     model.userData.viewerGun=gunGroup; model.userData.viewerGunWeapon=wanted; if(model.userData.grip){ model.userData.gun=gunGroup;
-      model.userData.gripUnit={role:entry.role,weapon:wanted}; fitViewerGun(model); } };   async function selectModel(kind,name){
+      model.userData.gripUnit={role:entry.role,weapon:wanted}; fitViewerGun(model); } };   async function selectModel(kind,name,bodyOnly=false){
+    viewer.bodyOnly=bodyOnly;
     if(isNationWorld()){
       if(kind==='props')return null;
       if(kind==='weapons'&&name!==PATTERN_WEAPON_ID)return null;
@@ -290,6 +293,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
     }
     viewer.kind=kind;viewer.name=name;viewer.testFire=null;if(kind!=='roles')viewer.weapon='';viewer.idleClipKey=viewer.weapon?idleForWeapon(viewer.weapon):'idle2h'; const token=++viewer.selection; refreshList(); let selection;
     try{selection=showModelInfo(kind,name);}catch(error){setStatus(error.message,true);return;}
+    if(viewer.teamPreview&&kind==='roles')viewer.weapon=viewer.teamPreviewWeapon||'';
     if(!ensureRenderer())return; setStatus('Cargando modelo y textura…',true);
     try{
       const {entry,skin}=selection; const modelKey=kind==='roles'?name+'|'+skin.key:name; let model=viewer.models[kind][modelKey];
@@ -317,6 +321,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
         model=sourceGun.clone(true);model.userData.texReady=sourceGun.userData.texReady;viewer.models.weapons[name]=model;
       } if(token!==viewer.selection)return;
       if(kind==='roles'){try{await syncViewerGun(model,entry,token);}catch(error){setStatus('No se pudo equipar el arma: '+error.message,true);}if(token!==viewer.selection)return;}
+      model.userData.bodyOnly=bodyOnly;
       viewer.cardModel=model; mount(model);
       const infoEl=document.getElementById('viewerAssetInfo'); if(infoEl)infoEl.textContent=kind==='roles'?('Malla '+entry.file+' · '+skin.label+'.')
         :kind==='props'?('Malla '+entry.file+' · Textura '+entry.tex+'.'):'Malla y textura del arsenal · '+entry.file+'.obj';
@@ -386,7 +391,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
           while((!entry.pattern&&(!REAL.ready||!CLIPLIB.ready||(entry.role&&!(REAL.byRole&&REAL.byRole[entry.role]))))&&Date.now()-started<15000){await wait(50);}
           if(!entry.pattern&&(!REAL.ready||!CLIPLIB.ready))throw new Error('Modelo original o clips todavía no disponibles.');
         }
-        viewer.skinIndex=spec.skinIndex||0;viewer.weapon=spec.weapon||'';viewer.weaponTouched=true;viewer.weaponChar=spec.key;await selectModel('roles',spec.key);
+        viewer.skinIndex=spec.skinIndex||0;viewer.weapon=spec.weapon||'';viewer.weaponTouched=true;viewer.weaponChar=spec.key;await selectModel('roles',spec.key,!!spec.bodyOnly);
       }
       else await selectModel(spec.kind,spec.key);
       if(!viewer.cardModel||!await waitTextures(viewer.cardModel))return null;
@@ -400,9 +405,11 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
     clearStagePlaceholder(box);
     const model=await buildCardModel(spec);
     if(!model)return;
+    if(spec.teamPreview&&(!viewer.teamPreview||!box.isConnected||viewer.teamPreviewBox!==box))return false;
     mountStageInto(box,spec);
     setStageZoom(stageZoom(),false);
-    if(viewer.inspectorOpen&&!viewer.frameRequested){viewer.frameRequested=true;requestAnimationFrame(frame);}
+    if((viewer.inspectorOpen||viewer.teamPreview)&&!viewer.frameRequested){viewer.frameRequested=true;requestAnimationFrame(frame);}
+    return true;
   }
   function entryFor(spec){return viewerCharacters.find(item=>item.key===spec.key)||null;}
   async function fireSpec(spec){
@@ -432,17 +439,24 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
     if(box){try{return activateSpec(box,JSON.parse(box.dataset.cardSpec));}catch(error){return null;}}
     return null;
   }};
-  try{window.__csnCardEngine=cardEngine;window.__csnViewer.fire=fireSpec;}catch(error){}
+  try{
+    window.__csnCardEngine=cardEngine;window.__csnViewer.fire=fireSpec;
+    window.__csnViewer.preview=(box,spec)=>{
+      viewer.teamPreview=true;viewer.teamPreviewBox=box;viewer.teamPreviewWeapon=spec.weapon||'';
+      return activateSpec(box,{...spec,teamPreview:true});
+    };
+  }catch(error){}
   setCardModelBuilder(buildCardModel);
   setCardPresentation(spec=>{const entry=spec&&entryFor(spec);if(entry&&entry.pattern)return {spinX:0.04,spinY:PATTERN_VIEW_SPIN_Y,elevation:0.14,fillRatio:0.80};return entry?VIEWER_CARD_PRESENTATION[entry.name]||null:null;});
   setCardRestPose(model=>{
     if(!model)return;
-    if(model.userData&&model.userData.pattern)posePatternStatic(model);
+    if(model.userData&&model.userData.pattern)posePatternStatic(model,model.userData.bodyOnly?'unarmed':undefined);
     else poseViewerRest(model,model.userData&&model.userData.idleClipKey||'idle2h',0);
     model.traverse(object=>{if(object.isSkinnedMesh&&object.skeleton)object.skeleton.update();});
   });
   setCardStageCallbacks({onActivate:activateSpec,onInspect:(box,spec)=>openInspector(spec),onZoom:value=>{if(zoomControl)zoomControl.value=String(value);}});
   function activate(){
+    if(isNationWorld()){renderTroopCards(viewerCharacters,viewerWeaponFiles);return;}
     refreshList();resize();const kindButton=document.querySelector('#viewerKinds button.on');viewer.kind=isNationWorld()?'roles':(kindButton?kindButton.dataset.kind:'roles');
     const names=viewer.kind==='roles'?worldCharacters().map(entry=>entry.key):viewer.kind==='props'?viewerPropFiles.map(entry=>entry.key):isNationWorld()?[PATTERN_WEAPON_ID]:viewerWeaponFiles;
     if(!names.includes(viewer.name)||viewer.cardMode)viewer.name=names[0];

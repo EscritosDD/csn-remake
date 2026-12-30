@@ -221,7 +221,7 @@ test('las 23 armas originales se pueden equipar y disparar desde cualquier perso
   const weapons = read('src/render3d/assets-weapons.js');
   assert.match(viewer, /const validWeapon=w=>isNationWorld\(\)\?w===PATTERN_WEAPON_ID:!!w&&\(viewerWeaponFiles\.includes\(w\)/);
   assert.match(viewer, /if\(!viewer\.weaponTouched\|\|viewer\.weaponChar!==entry\.key\)viewer\.weapon=''/);
-  assert.match(viewer, /viewer\.weapon=spec\.weapon\|\|'';viewer\.weaponTouched=true;viewer\.weaponChar=spec\.key;await selectModel\('roles',spec\.key\)/);
+  assert.match(viewer, /viewer\.weapon=spec\.weapon\|\|'';viewer\.weaponTouched=true;viewer\.weaponChar=spec\.key;await selectModel\('roles',spec\.key,!!spec\.bodyOnly\)/);
   assert.match(viewer, /const wanted=rawWanted\?\(weaponFileForRef\(rawWanted\)\|\|rawWanted\):''/);
   assert.match(viewer, /const idleForWeapon=w=>\{const file=weaponFileForRef\(w\)\|\|w;const profile=file&&originalWeaponProfile\(file\);return profile\?profile\.idleClip:'idle2h'/);
   assert.match(weapons, /const cat=\(WEAPONS\[un\.weapon\]\|\|\{\}\)\.cat\|\|\(file&&String\(\(WEAPONS_ORIGINAL\[file\]\|\|\{\}\)\.cat\|\|''\)\.split\(' \/ '\)\[0\]\)\|\|'Fusiles de asalto'/);
@@ -236,7 +236,7 @@ test('Tropas arranca con el arma por defecto del personaje y el Inspector no her
   assert.match(inspector, /insStage\.addEventListener\('pointermove'/);
   assert.ok(inspector.includes('insCurrent.pattern?PATTERN_VIEW_SPIN_Y:-0.55'), 'reset al ángulo inicial del patrón');
   assert.match(indexHtml, /id="inspectorAuto"/);
-  assert.match(viewer, /if\(!viewer\.inspectorOpen\|\|viewer\.inspectorAutoSpin\)viewer\.spin\.rotation\.y\+=dt\*0\.22/);
+  assert.match(viewer, /if\(!viewer\.teamPreview&&\(!viewer\.inspectorOpen\|\|viewer\.inspectorAutoSpin\)\)viewer\.spin\.rotation\.y\+=dt\*0\.22/);
 });
 
 test('Minigun está en Ametralladoras y las armas sin fogonazo nunca disparan flash', () => {

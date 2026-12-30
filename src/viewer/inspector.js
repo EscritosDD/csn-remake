@@ -90,9 +90,14 @@ function insRolePanel(spec,entry){
     '<button type="button" class="inspector-skin-step" data-inspector-skin-step="1" aria-label="Skin siguiente"'+(entries.length<2?' disabled':'')+'>›</button>';
   if(isNationWorld()){
     const roleInfo=ROLES[entry.role]||{};
-    return '<div class="inspector-tags has-help">'+helpTipMarkup('personaje: '+(entry.label||entry.name||''),(entry.bio||'')+' Cuerpo patrón de Nación en LOD alto con la Antimaterial Barrett M82-Air.')+'<span class="tag">Nación · patrón Tripo</span><span class="tag">'+insEsc(entry.role||'Sin rol')+'</span></div>'+
-      '<h3>Arma de representación</h3><p class="note sub"><b>Antimaterial Barrett M82-Air</b> · Modelo patrón 5 estrellas · nivel 100. En testeo las siete tropas comparten cuerpo y arma; el rol se lee por el rótulo y el color de función.</p>'+
+    if(spec.bodyOnly)return '<div class="inspector-tags"><span class="tag">Nación</span><span class="tag">'+insEsc(entry.role||'Sin rol')+'</span></div>'+
+      '<h3>Animación</h3><div class="pattern-preview-controls" role="group" aria-label="Animación del cuerpo">'+
+      [['unarmed','Reposo'],['run-preview','Carrera'],['fire-preview','Tiro']].map(([key,label])=>
+        '<button type="button" data-pattern-preview="'+key+'" aria-pressed="'+(key==='unarmed')+'">'+label+'</button>').join('')+'</div>'+
       '<h3>Especial del rol</h3><div class="inspector-abilities"><p class="note sub"><b>'+insEsc(kitText(roleInfo.special||''))+'</b> · '+insEsc(kitText(roleInfo.sdesc||''))+'</p></div>';
+    return '<div class="inspector-tags has-help">'+helpTipMarkup('personaje: '+(entry.label||entry.name||''),(entry.bio||'')+' Cuerpo patrón de Nación en LOD alto con la Antimaterial Barrett M82-Air.')+'<span class="tag">Nación · patrón Tripo</span><span class="tag">'+insEsc(entry.role||'Sin rol')+'</span></div>'+
+      '<h3>Especial del rol</h3><div class="inspector-abilities"><p class="note sub"><b>'+insEsc(kitText(roleInfo.special||''))+'</b> · '+insEsc(kitText(roleInfo.sdesc||''))+'</p></div>'+
+      '<details class="nation-inspector-info"><summary>Arma de representación</summary><p class="note sub">Antimaterial Barrett M82-Air · Modelo patrón 5 estrellas · nivel 100. Las tropas de Nación comparten el cuerpo patrón en testeo.</p></details>';
   }
   const weaponBlock=''+
     '<label class="inspector-select"><span>Arma del original · '+((insViewer()&&insViewer().getWeaponFiles()||[]).length)+' disponibles</span><select data-inspector-weapon>'+insWeaponOptions(spec.weapon)+'</select></label>';
@@ -127,6 +132,12 @@ function insRenderPanel(){
   insKicker.textContent=insCurrent.kind==='roles'?'Personaje':insCurrent.kind==='props'?'Desplegable':insCurrent.kind==='glb'?'Laboratorio .glb':'Arma';
   insTitle.textContent=entry?entry.label:insCurrent.label||'Modelo 3D';
   insPanel.innerHTML=entry?insRolePanel(insCurrent,entry):insCurrent.kind==='glb'?insGlbPanel(insCurrent):insCurrent.kind==='props'?insPropPanel(insCurrent):insWeaponPanel(insCurrent);
+  insPanel.querySelectorAll('[data-pattern-preview]').forEach(button=>{button.onclick=()=>{
+    if(!viewer||!viewer.state)return;
+    viewer.state.patternPreview=button.dataset.patternPreview;
+    viewer.state.patternPreviewStart=performance.now()/1000;
+    insPanel.querySelectorAll('[data-pattern-preview]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+  };});
   const oldLab=insPanel.querySelector('.glb-lab');if(oldLab)oldLab.remove();
   if(insCurrent.kind==='glb'&&window.__csnGlbLab&&window.__csnGlbLab.mount)window.__csnGlbLab.mount(insPanel,{kind:insCurrent.labKind||'chars',url:insCurrent.glbUrl,label:insCurrent.label});
   insPanel.querySelectorAll('[data-inspector-skin-step]').forEach(button=>{button.onclick=()=>{
@@ -166,6 +177,7 @@ function insUpdateFire(){
     const file=weaponFileForRef(insCurrent.weapon||'');
     const profile=file&&originalWeaponProfile(file);
     insFire.hidden=false;
+    if(insCurrent.bodyOnly){insFire.hidden=true;insFire.onclick=null;return;}
     if(isNationWorld()){
       insFire.textContent='▶ Probar disparo patrón';
       insFire.onclick=()=>{if(viewer&&viewer.fire){const label=insFire.textContent;insFire.textContent='▶ Reproduciendo…';setTimeout(()=>{insFire.textContent=label;},900);viewer.fire({...insCurrent,weapon:'csn_m82_barrett'});}};
@@ -195,6 +207,7 @@ function insUpdateFire(){
 function insNavEntries(){
   const viewer=insViewer();
   if(!viewer||!insCurrent)return [];
+  if(insCurrent.bodyOnly)return [];
   if(insCurrent.kind==='roles')return (viewer.getRoster()||[]).filter(entry=>!isNationWorld()||entry.own).map(entry=>({
     kind:'roles',key:entry.key,skinIndex:0,weapon:'',
     file:entry.file||'',label:entry.label
@@ -290,20 +303,26 @@ export async function openInspector(spec){
       const viewer0=insViewer();
       const entry0=viewer0&&viewer0.getEntry?viewer0.getEntry(spec.key):null;
       if(!entry0||!entry0.own)return false;
-      spec={...spec,weapon:'csn_m82_barrett',skinIndex:0};
+      spec={...spec,weapon:spec.bodyOnly?'':'csn_m82_barrett',skinIndex:0};
     }
   }
   insBind();
   setCardStagePaused(true);
   const viewer=insViewer();
-  if(viewer&&viewer.state){viewer.state.inspectorOpen=true;viewer.state.inspectorAutoSpin=false;}
+  if(viewer&&viewer.state){viewer.state.inspectorOpen=true;viewer.state.inspectorAutoSpin=false;
+    viewer.state.patternPreview='unarmed';viewer.state.patternPreviewStart=performance.now()/1000;}
   if(insAuto){insAuto.setAttribute('aria-pressed','false');insAuto.classList.remove('on');}
   insRoot.hidden=false;
   document.body.classList.add('inspector-open');
   insWriteSpec({...spec});
+  insRenderPanel();
   scanCardBoxes(insRoot);
   const engine=insEngine();
+  if(insStage)insStage.setAttribute('aria-busy','true');
   if(engine&&insStage)await engine.activate(insStage,insCurrent);
+  if(insStage)insStage.removeAttribute('aria-busy');
+  if(!isInspectorOpen()||!insCurrent||insCurrent.key!==spec.key)return false;
+  if(spec.kind==='weapons'&&spec.pattern){setStageZoom(1.35,false);renderStage();}
   insRenderPanel();
   const navCount=insNavEntries().length;
   if(insPrev)insPrev.hidden=navCount<2;
@@ -314,13 +333,16 @@ export async function openInspector(spec){
 
 export function closeInspector(){
   if(!isInspectorOpen())return;
+  const restoreTroops=!!(insCurrent&&insCurrent.bodyOnly);
   insRoot.hidden=true;
   document.body.classList.remove('inspector-open');
   const viewer=insViewer();
   if(viewer&&viewer.state){viewer.state.inspectorOpen=false;viewer.state.inspectorAutoSpin=false;}
   if(viewer&&viewer.unmount)viewer.unmount();
+  setStageZoom(1,false);
   setCardStagePaused(false);
   scanCardBoxes();
+  if(restoreTroops&&document.getElementById('scr-viewer')?.classList.contains('on'))window.__csnTroopCards?.render();
 }
 
 if(typeof window!=='undefined')window.__csnInspector={open:openInspector,close:closeInspector,isOpen:isInspectorOpen,zoom:()=>stageZoom()};

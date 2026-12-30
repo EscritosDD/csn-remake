@@ -43,6 +43,60 @@ const LODS = [
   { name: 'arma-partida', kind: 'weapon', tris: 10000, tex: 1024, orm: 512, normal: 1024, maxBytes: 200000, maxTotal: 850000 }
 ];
 
+test('la cabeza conserva una influencia rígida en ambos LOD sin alterar el resto', async () => {
+  const { MeshoptDecoder } = await import('../src/render3d/meshopt-decoder.js');
+  const { patternHeadInfluence, stabilizePatternHead } = await import('../src/render3d/assets-pattern.js');
+  await MeshoptDecoder.ready;
+  assert.equal(patternHeadInfluence(0, -0.13, 1.03), 1);
+  assert.equal(patternHeadInfluence(0.35, 0, 0.95), 0);
+  assert.equal(patternHeadInfluence(0, 0, 0.7), 0);
+  for (const name of ['francotirador-alto', 'francotirador-partida']) {
+    const b = fs.readFileSync(path.join(ROOT, 'assets', 'patron', name + '.csnm'));
+    const length = b.readUInt32LE(6), header = JSON.parse(b.subarray(10, 10 + length));
+    const decode = key => {
+      const s = header.streams[key], out = new Uint8Array(s.count * s.stride);
+      MeshoptDecoder.decodeVertexBuffer(out, s.count, s.stride, b.subarray(10 + length + s.offset, 10 + length + s.offset + s.length));
+      return out;
+    };
+    const raw = decode('position'), view = new DataView(raw.buffer), indices = decode('skinIndex');
+    const weights = Float32Array.from(decode('skinWeight'), w => w / 255);
+    const positions = new Float32Array(header.verts * 3);
+    for (let v = 0; v < header.verts; v++) for (let a = 0; a < 3; a++)
+      positions[v * 3 + a] = header.posOffset[a] + (view.getInt16(v * 8 + a * 2, true) + 32767) * header.posScale[a];
+    const original = weights.slice();
+    stabilizePatternHead(positions, indices, weights);
+    const once = weights.slice();
+    stabilizePatternHead(positions, indices, weights);
+    let face = 0;
+    for (let v = 0; v < header.verts; v++) {
+      const i = v * 4, xyz = positions.subarray(v * 3, v * 3 + 3);
+      const sum = w => w[i] + w[i + 1] + w[i + 2] + w[i + 3];
+      assert.ok(Math.abs(sum(weights) - sum(original)) < 1e-5, name + ' suma');
+      for (let k = 0; k < 4; k++) assert.ok(Math.abs(weights[i + k] - once[i + k]) < 1e-5, name + ' idempotencia');
+      if (patternHeadInfluence(...xyz) === 1) {
+        face++;
+        let head = 0;
+        for (let k = 0; k < 4; k++) if (indices[i + k] === 5) head += weights[i + k];
+        assert.ok(Math.abs(head - sum(weights)) < 1e-5, name + ' cabeza rígida');
+      }
+    }
+    assert.ok(face > 100, name + ' zona de cabeza cubierta');
+  }
+});
+
+test('carrera y previsualización libre conservan rotaciones válidas y alternancia', async () => {
+  const { patternPose, patternFk, patternStateFor } = await import('../src/render3d/pattern-motion.js');
+  const a = patternPose('run-free', 0, 0.25, 1), b = patternPose('run-free', 0, 0.75, 1);
+  assert.equal(a.leftOn, false);
+  assert.equal(a.rightOn, false);
+  assert.ok(patternFk(a).pos[16][1] < patternFk(a).pos[19][1]);
+  assert.ok(patternFk(b).pos[19][1] < patternFk(b).pos[16][1]);
+  assert.equal(patternStateFor({ alive: true }, 100, true, true, true).state, 'run');
+  assert.equal(patternStateFor({ alive: true, _shootT: 50 }, 100, true, true, true).state, 'fire');
+  for (const pose of [a, b]) for (const q of Object.values(pose.rot))
+    assert.ok(Math.abs(Math.hypot(...q) - 1) < 1e-5);
+});
+
 test('LOD del patrón dentro de presupuesto de triángulos, peso y texturas', () => {
   for (const lod of LODS) {
     const { header, bytes } = readPack(lod.name);
@@ -131,6 +185,11 @@ test('movimiento propio del patrón sin clips del original y piernas separadas',
   assert.equal(motion.PATTERN_FIRE_MS, 320);
 });
 
+test('el tablero de Nación selecciona el cuerpo propio sin esperar al Archivo original', () => {
+  const world=fs.readFileSync(path.join(ROOT,'src/render3d/world.js'),'utf8');
+  assert.match(world,/\(isNationWorld\(\)\|\|REAL\.ready\)\?makeRealSoldier3\(un\):makeSoldier3\(un\)/);
+});
+
 test('catálogo de Nación con cuerpo patrón y arma equipable por rol', async () => {
   const { PATTERN_CAST, OWN_CAST } = await import('../src/data/cast.js');
   const { ROLES } = await import('../src/data/roles.js');
@@ -162,10 +221,10 @@ test('visor y tarjetas muestran el patrón en LOD alto y partida usa LOD reducid
   assert.match(html, /PATTERN_MODELS\['francotirador-partida'\]/);
   assert.match(html, /attachPatternGun\(un,gun,'partida'\)/);
   assert.match(html, /Antimaterial Barrett M82-Air · Modelo patrón 5 estrellas · nivel 100/);
-  assert.match(html, /Visor 3D · Modelo patrón 5 estrellas · nivel 100/, 'banner 3D en tarjeta y detalle');
-  assert.match(html, /data-weapon-3d-slot hidden/, 'tarjeta: 3D plegado tras el banner');
-  assert.match(html, /data-wd-3d-slot hidden/, 'detalle: 3D plegado tras el banner');
-  assert.match(html, /Tu registro: Nv\./, 'colección rotula tu registro aparte del modelo');
+  assert.match(html, /data-own-3d>Ver 3D/, 'acceso directo desde la tarjeta');
+  assert.match(html, /data-wd-3d>Ver 3D/, 'acceso directo desde la ficha');
+  assert.doesNotMatch(html, /data-weapon-3d-slot|data-wd-3d-slot/, 'sin visor incrustado');
+  assert.match(html, /Tu registro: /, 'el detalle conserva el registro de colección');
   assert.match(html, /PATTERN_VIEW_SPIN_Y/, 'ángulo inicial de apoyo en el visor');
   assert.match(html, /Cuerpo patrón de Nación en LOD alto/);
   assert.match(html, /MeshoptDecoder/);
@@ -198,4 +257,28 @@ test('equipamiento medido: culata, mira y contacto en reposo, marcha y tiro', as
   assert.ok(fire.gun.dir[2] > idle.gun.dir[2] + 0.04, 'tiro: la boca sube con el retroceso');
   assert.ok(fire.gun.butt[1] > idle.gun.butt[1], 'tiro: la culata presiona el hombro');
   assert.equal(motion.PATTERN_VIEW_SPIN_Y, -2.35);
+});
+
+test('presentación relajada y rotaciones de muñeca limitadas', async () => {
+  const { patternPose, patternFk }=await import('../src/render3d/pattern-motion.js');
+  const neutral=patternPose('showcase',1,0,1);
+  const bones=patternFk(neutral).pos;
+  assert.equal(neutral.leftOn,true);
+  assert.equal(neutral.rightOn,true);
+  assert.ok(bones[9][2]<bones[7][2], 'brazos por debajo de los hombros');
+  assert.ok(neutral.gun.dir[2]<-0.10, 'modelo presentado en posición baja');
+  const distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+  assert.ok(distance(neutral.palmL,neutral.gun.support)<0.02,'mano izquierda visible junto al equipo');
+  assert.ok(distance(neutral.palmR,neutral.gun.grip)<0.02,'mano derecha junto al equipo');
+  for(const state of ['showcase','idle','walk','run','run-free','fire','hit','throw','victory','death']){
+    for(const phase of [0,0.25,0.5,0.75]){
+      const pose=patternPose(state,0.32,phase,1);
+      for(const index of [9,13]){
+        const q=pose.rot[index];
+        const angle=2*Math.acos(Math.min(1,Math.abs(q[3])));
+        assert.ok(angle<=1.15001,state+' muñeca '+index);
+        assert.ok(Math.abs(Math.hypot(...q)-1)<1e-5,state+' rotación unitaria');
+      }
+    }
+  }
 });

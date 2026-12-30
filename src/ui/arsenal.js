@@ -10,7 +10,6 @@ import { CSN_WEAPONS } from '../data/weapons-csn.js';
 import { weaponCollectionSummary, weaponProgressInfo } from '../game/weapon-progress.js';
 import { openPackFlow, packPanelMarkup, resumePackFlow } from './pack-opening.js';
 import { ARMAS_PROPIAS, armaPropiaArtInfo, armasPropiasForRole } from '../data/armas-propias.js';
-import { ARMAS_PROPIAS_ART } from '../data/armas-propias-manifest.js';
 import { nationLoadoutSet, nationLoadoutWeapon } from '../data/nation-weapons.js';
 import { weaponFunctionLegendMarkup, weaponFunctionTagMarkup } from './weapon-identity-ui.js';
 import { openOwnWeaponDetail } from './weapon-detail.js';
@@ -22,6 +21,7 @@ export let arsFilter='Todas';
 export let arsOrigin='Todas';
 export let arsSection='weapons';
 let arsNationFilterTouched=false;
+let nationArmorySelected='csn_m82_barrett';
 const arEsc=value=>String(value==null?'':value).replace(/[&<>"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[char]));
 
 export function setArsFilter(v){arsFilter=v;}
@@ -52,23 +52,54 @@ export function ownWeaponCardMarkup(weapon){
   const art=armaPropiaArtInfo(weapon.id,info.tierIndex);
   const stars='★'.repeat(info.stars)+'☆'.repeat(5-info.stars);
   const tierName=info.sovereign?'Suprema · '+info.tierLabel:info.tierLabel;
-  const nextText=info.xpToNext===null?'Nivel máximo de servicio.':'Faltan '+info.xpToNext+' turnos de servicio para el nivel '+(info.level+1)+
-    (info.nextMilestone?'; hito en el nivel '+info.nextMilestone.level+': '+info.nextMilestone.title+'.':'.');
-  return '<article class="catalog-card own-weapon-card metal-'+arEsc(info.metal)+' has-help" data-weapon-id="'+arEsc(weapon.id)+'" data-weapon-open="'+arEsc(weapon.id)+'">'+
-    helpTipMarkup('arma: '+weapon.name,weapon.desc+' '+weapon.slot+' de '+weapon.role+', '+weapon.cat+'. El nivel sube con turnos activos con el arma equipada contra la IA; la estrella, con tecnologías duplicadas de paquetes. '+nextText+(weapon.id==='csn_m82_barrett'?' Abre el arma para ver su modelo 3D patrón en LOD alto.':''))+
+  return '<article class="catalog-card own-weapon-card metal-'+arEsc(info.metal)+'" data-weapon-id="'+arEsc(weapon.id)+'" data-weapon-open="'+arEsc(weapon.id)+'">'+
     '<header><span class="tag own-weapon-role">'+arEsc(weapon.role)+'</span><span class="catalog-count">'+arEsc(weapon.slot)+'</span></header>'+
     '<figure class="own-weapon-art"><img src="'+arEsc(art.thumbPath)+'" width="480" height="359" alt="Arte de '+arEsc(weapon.name)+'" loading="lazy" decoding="async"/><figcaption><b>'+arEsc(tierName)+'</b>'+(art.hasTierArt?'':'<span>Arte estándar</span>')+'</figcaption></figure>'+
     '<div class="card-body">'+weaponFunctionTagMarkup(weapon.id)+
     '<div class="own-weapon-title"><h3>'+arEsc(weapon.name)+'</h3><span class="own-weapon-stars" role="img" aria-label="Tu registro: '+info.stars+' estrellas">'+stars+'</span></div>'+
-    '<p class="own-weapon-line">Tu registro: Nv. <b>'+info.level+'</b> · <span class="own-weapon-seal-inline '+(info.owned?'is-owned':'is-missing')+'">'+(info.owned?'Registrada':'Sin registrar')+'</span></p>'+
-    (weapon.id==='csn_m82_barrett'
-      ?'<button type="button" class="weapon-3d-banner" data-weapon-3d-banner aria-expanded="false"><span>Visor 3D · Modelo patrón 5 estrellas · nivel 100</span><b>Abrir</b></button><div class="weapon-3d-slot" data-weapon-3d-slot hidden></div>'
-      :'')+
     '<div class="wstats own-weapon-stats own-weapon-stats-3"><div><b>'+weapon.dmg+'</b><span>Daño</span></div><div><b>'+weapon.rng+'</b><span>Alcance</span></div><div><b>'+weapon.cost+' ⚡</b><span>Coste</span></div></div>'+
-    '<div class="own-weapon-progress"><div class="own-weapon-bar" role="img" aria-label="Progreso al siguiente nivel: '+info.progressPct+' por ciento"><i style="width:'+info.progressPct+'%"></i></div></div>'+
-    '<div class="card-actions"><button type="button" class="btn primary" data-weapon-detail="'+arEsc(weapon.id)+'" aria-label="Abrir '+arEsc(weapon.name)+'">Abrir</button>'+
-    '<button type="button" class="btn ghost" data-equip-nation="'+arEsc(weapon.id)+'" data-equip-role="'+arEsc(weapon.role)+'">'+(nationLoadoutWeapon('A',weapon.role)===weapon.id?'Equipada':'Equipar')+'</button></div>'+
+    '<div class="card-actions">'+(weapon.id==='csn_m82_barrett'?'<button type="button" class="btn primary" data-own-3d>Ver 3D</button>':'')+
+    '<button type="button" class="btn ghost" data-weapon-detail="'+arEsc(weapon.id)+'" aria-label="Ver ficha de '+arEsc(weapon.name)+'">Ver ficha</button></div>'+
     '</div></article>';
+}
+
+function renderNationArmory(grid,weapons){
+  const weapon=weapons.find(item=>item.id===nationArmorySelected)||weapons[0];
+  if(!weapon){grid.innerHTML='<p class="sub">No hay fichas para este filtro.</p>';return;}
+  nationArmorySelected=weapon.id;
+  const info=weaponProgressInfo(weapon.id);
+  const art=armaPropiaArtInfo(weapon.id,info.tierIndex);
+  const metrics=[['Daño',weapon.dmg,'dmg'],['Alcance',weapon.rng,'rng'],['Coste',weapon.cost,'cost']];
+  const tiles=weapons.map(item=>{
+    const progress=weaponProgressInfo(item.id);
+    const image=armaPropiaArtInfo(item.id,progress.tierIndex);
+    return '<button type="button" class="nation-armory-tile" data-armory-select="'+arEsc(item.id)+'" aria-pressed="'+(item.id===weapon.id)+'">'+
+      '<span class="nation-armory-thumb"><img src="'+arEsc(image.thumbPath)+'" alt="" loading="lazy"/></span>'+
+      '<span>'+arEsc(item.name)+'</span></button>';
+  }).join('');
+  grid.innerHTML='<section class="nation-armory-studio" aria-label="Armería de Nación">'+
+    '<div class="nation-studio nation-armory-hero"><div class="nation-studio-stage nation-armory-stage">'+
+      '<span class="nation-studio-stamp">CSN · ARMERÍA / '+arEsc(weapon.slot)+'</span>'+
+      '<img class="nation-armory-art" src="'+arEsc(art.path)+'" alt="Arte de '+arEsc(weapon.name)+'"/>'+
+      '<span class="nation-studio-stage-foot">Ficha visual</span></div>'+
+    '<div class="nation-studio-info"><span class="nation-studio-kicker">'+arEsc(weapon.role)+'</span>'+
+      '<h2>'+arEsc(weapon.name)+'</h2><p class="nation-studio-sub">'+arEsc(info.tierLabel)+'</p>'+weaponFunctionTagMarkup(weapon.id)+
+      '<div class="nation-armory-metrics">'+metrics.map(([label,value,key])=>{
+        const max=Math.max(...ARMAS_PROPIAS.map(item=>item[key]));
+        return '<div><span>'+label+'</span><b>'+arEsc(value)+'</b><i aria-hidden="true"><em style="width:'+Math.round(value/max*100)+'%"></em></i></div>';
+      }).join('')+'</div><div class="nation-studio-actions">'+
+      (weapon.id==='csn_m82_barrett'?'<button type="button" class="btn primary" data-own-3d>Ver 3D</button>':'')+
+      '<button type="button" class="btn ghost" data-weapon-detail="'+arEsc(weapon.id)+'">Ver ficha</button></div></div></div>'+
+    '<div class="nation-armory-rail-title"><h3>Armas propias</h3><span>'+weapons.length+' fichas</span></div>'+
+    '<div class="nation-armory-rail" aria-label="Elegir ficha">'+tiles+'</div>'+
+    '<details class="nation-catalog-legend"><summary>Funciones</summary>'+weaponFunctionLegendMarkup()+'</details></section>';
+  grid.querySelectorAll('[data-armory-select]').forEach(button=>{button.onclick=()=>{
+    const rail=grid.querySelector('.nation-armory-rail');const left=rail?rail.scrollLeft:0;
+    nationArmorySelected=button.dataset.armorySelect;
+    renderNationArmory(grid,weapons);arBindCards(grid);
+    const next=grid.querySelector('.nation-armory-rail');if(next)next.scrollLeft=left;
+    const selected=grid.querySelector('[data-armory-select="'+nationArmorySelected+'"]');if(selected)selected.focus({preventScroll:true});
+  };});
 }
 
 export function ownWeaponCollectionMarkup(summary){
@@ -103,21 +134,9 @@ function arBindCards(grid){
   const arRebuildKeepScroll=()=>{const y=window.scrollY;buildArsenal();window.scrollTo(0,y);};
   grid.querySelectorAll('[data-equip-nation]').forEach(button=>{button.onclick=event=>{event.stopPropagation();const id=nationLoadoutSet('A',button.dataset.equipRole,button.dataset.equipNation);if(id){toast('Arma equipada para '+button.dataset.equipRole+' en el configurador de Nación.');arRebuildKeepScroll();}};});
   grid.querySelectorAll('[data-weapon-detail]').forEach(button=>{button.onclick=event=>{event.stopPropagation();const weapon=ARMAS_PROPIAS.find(w=>w.id===button.dataset.weaponDetail);if(weapon)openOwnWeaponDetail(weapon,arRebuildKeepScroll);};});
-  /* Visor 3D como banner plegado (orden de Dani, 30/12/2026): el
-     3D no se despliega junto al arte 2D hasta pulsar el banner, y
-     la caja 3D ni existe en el DOM hasta ese momento. */
-  grid.querySelectorAll('[data-weapon-3d-banner]').forEach(button=>{button.onclick=event=>{
+  grid.querySelectorAll('[data-own-3d]').forEach(button=>{button.onclick=event=>{
     event.stopPropagation();
-    const slot=button.parentElement.querySelector('[data-weapon-3d-slot]');
-    if(!slot)return;
-    const open=slot.hidden;
-    if(open&&!slot.firstChild){
-      slot.innerHTML=arCard3dBox({kind:'weapons',key:'csn_m82_barrett',file:'csn_m82_barrett',label:'Antimaterial Barrett M82-Air · Modelo patrón 5 estrellas · nivel 100',pattern:true,inspect:true},'Antimaterial Barrett M82-Air');
-    }
-    slot.hidden=!open;
-    button.setAttribute('aria-expanded',String(open));
-    button.querySelector('b').textContent=open?'Cerrar':'Abrir';
-    if(open)arScan();
+    arOpen({kind:'weapons',key:'csn_m82_barrett',file:'csn_m82_barrett',label:'Antimaterial Barrett M82-Air',pattern:true,inspect:true});
   };});
   grid.querySelectorAll('[data-collection-role]').forEach(button=>{button.onclick=()=>{arsNationFilterTouched=true;arsFilter=button.dataset.collectionRole;buildArsenal();};});
   grid.querySelectorAll('[data-pack-open]').forEach(button=>{button.onclick=event=>{event.stopPropagation();if(!button.disabled)openPackFlow(button.dataset.packOpen,arRebuildKeepScroll);};});
@@ -140,7 +159,7 @@ function arBindCards(grid){
 function arBuildFilters(cats){
   const f=$('#arsFilters');if(!f)return;
   const row=document.createElement('div');row.className='weapon-filter-row';
-  row.innerHTML=cats.map(([cat,count])=>'<button type="button" data-filter-value="'+arEsc(cat)+'" aria-pressed="'+(cat===arsFilter)+'"'+(cat===arsFilter?' class="on"':'')+'>'+arEsc(cat)+' ('+count+')</button>').join('');
+  row.innerHTML=cats.map(([cat,count])=>'<button type="button" data-filter-value="'+arEsc(cat)+'" aria-pressed="'+(cat===arsFilter)+'"'+(cat===arsFilter?' class="on"':'')+'>'+arEsc(cat)+(isNationWorld()?'':' ('+count+')')+'</button>').join('');
   row.querySelectorAll('button').forEach(button=>{button.onclick=()=>{arsNationFilterTouched=true;arsFilter=button.dataset.filterValue;buildArsenal();};});
   f.replaceChildren(row);
 }
@@ -163,6 +182,7 @@ function arSetSection(section){
 
 export function buildArsenal(){
   const original=getWorldMode()===WORLD_ORIGINAL;
+  if(!original&&!arsNationFilterTouched&&arsFilter==='Todas')arsFilter=ROLE_NAMES[0];
   const sectionSeg=$('#arsSectionSeg');
   if(sectionSeg&&!sectionSeg._bound){
     sectionSeg._bound=true;
@@ -182,20 +202,14 @@ export function buildArsenal(){
         '<button type="button" class="btn ghost glb-lab-open" data-glb-lab-open>Probar arma .glb</button></div>'+
         originals.map(arOriginalCardHTML).join('');
     }else{
-      if(!arsNationFilterTouched&&arsFilter==='Todas')arsFilter=ROLE_NAMES[0];
       const own=ARMAS_PROPIAS.filter(weapon=>arsFilter==='Todas'||weapon.role===arsFilter);
-      const skins=Object.values(ARMAS_PROPIAS_ART).reduce((total,tiers)=>total+tiers.filter(tier=>tier!=='estandar').length,0);
-      const collection=weaponCollectionSummary();
-      grid.innerHTML='<div class="catalog-head own-weapons-head has-help" style="grid-column:1/-1">'+
-        helpTipMarkup('armas propias','105 armas de Nación: 7 roles con 10 principales y 5 alternativas cada uno, y '+skins+' skins integradas por peldaño. El nivel sube con tiempo de juego y la estrella con duplicadas de paquetes. En partida todas se representan con la Antimaterial Barrett M82-Air del cuerpo patrón; el arma equipada manda en daño, alcance y coste. Abre un arma para verla grande y explorar sus peldaños y niveles en vista previa de desarrollo.')+
-        '<h2>Armas propias</h2><span class="catalog-count">Colección '+collection.owned+'/'+collection.total+'</span></div>'+
-        ownWeaponCollectionMarkup(collection)+packPanelMarkup()+weaponFunctionLegendMarkup()+own.map(ownWeaponCardMarkup).join('');
+      renderNationArmory(grid,own);
     }
     arBindCards(grid);
   }
   if(isNationWorld()){
     const grid=document.getElementById('deployableGrid');if(grid)grid.innerHTML='';
-    buildNationKitPanel();
+    const kitPanel=document.getElementById('nationKitPanel');if(kitPanel)kitPanel.innerHTML='';
   }else{
     buildDeployables();
     const kitPanel=document.getElementById('nationKitPanel');if(kitPanel)kitPanel.innerHTML='';

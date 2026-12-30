@@ -20,6 +20,117 @@ function decodeStream(buffer,header,name){
   return target;
 }
 
+export function patternHeadInfluence(x,y,z){
+  const smooth=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);};
+  const radius=Math.hypot(x/0.145,(y+0.035)/0.175);
+  return smooth(0.915,0.987,z)*(1-smooth(0.95,1.50,radius));
+}
+
+export function stabilizePatternHead(position,indices,weights){
+  for(let v=0;v<position.length/3;v++){
+    const h=patternHeadInfluence(position[v*3],position[v*3+1],position[v*3+2]);
+    if(h<=0)continue;
+    const start=v*4;
+    let head=-1,smallest=0,total=0;
+    for(let k=0;k<4;k++){
+      const i=start+k,w=weights[i];total+=w;
+      if(indices[i]===5)head=k;
+      if(w<weights[start+smallest])smallest=k;
+    }
+    const current=head<0?0:weights[start+head];
+    const target=Math.min(1,h)*total;
+    if(target<=current)continue;
+    if(head<0)head=smallest;
+    const rest=total-weights[start+head];
+    const scale=rest>1e-8?(total-target)/rest:0;
+    for(let k=0;k<4;k++)if(k!==head)weights[start+k]*=scale;
+    indices[start+head]=5;weights[start+head]=rest>1e-8?target:total;
+  }
+}
+
+export function stabilizePatternBody(position,indices,weights){
+  const smooth=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);};
+  const values=new Float64Array(24);
+  for(let v=0;v<position.length/3;v++){
+    const x=position[v*3],y=position[v*3+1],z=position[v*3+2],ax=Math.abs(x);
+    const upper=smooth(0.46,0.61,z);
+    if(!upper)continue;
+    values.fill(0);
+    const start=v*4;
+    const along=((ax-0.160)*0.280+(z-0.845)*(-0.180))/(0.280**2+0.180**2);
+    const radial=Math.hypot(y-0.010,ax-0.160-along*0.280,z-0.845+along*0.180);
+    const arm=smooth(0.035,0.16,ax)*smooth(-0.12,0.38,along)*
+      (1-smooth(0.04,0.33,radial))*(1-smooth(0.91,1.015,z));
+    const head=Math.max(patternHeadInfluence(x,y,z),smooth(1.015,1.085,z));
+    const neck=(1-head)*smooth(0.855,0.965,z)*(1-smooth(0.145,0.265,ax));
+    const body=1-arm;
+    values[5]=body*head;
+    values[4]=body*neck;
+    const trunk=body*(1-head-neck);
+    const spine=smooth(0.585,0.72,z),chest=smooth(0.70,0.85,z);
+    values[1]=trunk*(1-spine);
+    values[2]=trunk*spine*(1-chest);
+    values[3]=trunk*spine*chest;
+    const clav=x>=0?6:10,shoulder=smooth(-0.05,0.22,along);
+    const fore=smooth(0.32,0.72,along),hand=smooth(0.80,1.08,along);
+    values[clav]=arm*(1-shoulder);
+    values[clav+1]=arm*shoulder*(1-fore);
+    values[clav+2]=arm*shoulder*fore*(1-hand);
+    values[clav+3]=arm*shoulder*fore*hand;
+    const originalArm=smooth(0.29,0.44,ax)*(1-smooth(0.73,0.82,z))*
+      (1-smooth(0.06,0.13,Math.abs(y-0.01)));
+    const fingers=smooth(0.435,0.48,ax)*(1-smooth(0.72,0.80,z));
+    for(let k=0;k<24;k++)values[k]*=upper*(1-originalArm);
+    for(let k=0;k<4;k++){
+      const j=indices[start+k];
+      if(j>=20) {
+        const w=Math.min(values[clav+3],weights[start+k]*fingers*upper*(1-originalArm));
+        values[clav+3]-=w;values[j]+=w;
+      }
+    }
+    for(let k=0;k<4;k++)values[indices[start+k]]+=weights[start+k]*(1-upper+upper*originalArm);
+    const best=[-1,-1,-1,-1,-1];
+    for(let k=0;k<24;k++){
+      for(let j=0;j<5;j++)if(best[j]<0||values[k]>values[best[j]]){
+        for(let n=4;n>j;n--)best[n]=best[n-1];
+        best[j]=k;break;
+      }
+    }
+    const floor=values[best[4]],out=best.slice(0,4).map(k=>Math.max(0,values[k]-floor));
+    const sum=out.reduce((a,b)=>a+b,0);
+    if(sum<1e-10)continue;
+    for(let k=0;k<4;k++){indices[start+k]=best[k];weights[start+k]=out[k]/sum;}
+  }
+  for(let v=0;v<position.length/3;v++){
+    const x=position[v*3],z=position[v*3+2],mix=1-smooth(0.48,0.67,z);
+    if(!mix)continue;
+    values.fill(0);
+    const width=0.002+0.045*smooth(0.42,0.58,z);
+    const leg=1-smooth(0.43,0.64,z),left=smooth(-width,width,x);
+    const thigh=smooth(0.23,0.38,z),foot=1-smooth(0.045,0.15,z);
+    values[1]=(1-leg)*mix;
+    for(let side=0;side<2;side++){
+      const base=side?17:14,w=leg*(side?1-left:left)*mix;
+      values[base]=w*thigh;
+      values[base+1]=w*(1-thigh)*(1-foot);
+      values[base+2]=w*(1-thigh)*foot;
+    }
+    const start=v*4;
+    for(let k=0;k<4;k++)values[indices[start+k]]+=weights[start+k]*(1-mix);
+    const best=[-1,-1,-1,-1,-1];
+    for(let k=0;k<24;k++){
+      for(let j=0;j<5;j++)if(best[j]<0||values[k]>values[best[j]]){
+        for(let n=4;n>j;n--)best[n]=best[n-1];
+        best[j]=k;break;
+      }
+    }
+    const floor=values[best[4]],out=best.slice(0,4).map(k=>Math.max(0,values[k]-floor));
+    const sum=out.reduce((a,b)=>a+b,0);
+    if(sum<1e-10)continue;
+    for(let k=0;k<4;k++){indices[start+k]=best[k];weights[start+k]=out[k]/sum;}
+  }
+}
+
 export function parsePatternPack(arrayBuffer){
   const bytes=new Uint8Array(arrayBuffer);
   const magic=String.fromCharCode(...bytes.slice(0,6));
@@ -58,10 +169,19 @@ function geometryFromPack(header,body){
   geometry.setAttribute('normal',new THREE.Float32BufferAttribute(normal,3));
   geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   if(header.streams.skinIndex){
-    const skinIndex=decodeStream(body,header,'skinIndex');
+    const skinIndex=new Uint8Array(decodeStream(body,header,'skinIndex'));
     const skinWeightRaw=decodeStream(body,header,'skinWeight');
     const skinWeight=new Float32Array(verts*4);
-    for(let i=0;i<verts*4;i++)skinWeight[i]=skinWeightRaw[i]/255;
+    for(let v=0;v<verts;v++){
+      const start=v*4;
+      const sum=skinWeightRaw[start]+skinWeightRaw[start+1]+skinWeightRaw[start+2]+skinWeightRaw[start+3];
+      if(!sum){skinWeight[start]=1;continue;}
+      for(let k=0;k<4;k++)skinWeight[start+k]=skinWeightRaw[start+k]/sum;
+    }
+    if(header.kind==='body'&&header.rig&&header.rig.bones[5].name==='Bip001 Head'){
+      stabilizePatternBody(position,skinIndex,skinWeight);
+      stabilizePatternHead(position,skinIndex,skinWeight);
+    }
     geometry.setAttribute('skinIndex',new THREE.Float32BufferAttribute(new Float32Array(skinIndex),4));
     geometry.setAttribute('skinWeight',new THREE.Float32BufferAttribute(skinWeight,4));
   }

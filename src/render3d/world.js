@@ -6,6 +6,7 @@ import { T3, w2cx, w2cz, mat3, box3, boxGeo3, sharedAsset3, TEX3, procTex3, texM
 import { makeGunProp3 } from './gun.js';
 import { makeSoldier3 } from './fallback-soldier.js';
 import { REAL } from './assets-real.js';
+import { isNationWorld } from '../data/worlds.js';
 import { skState, loadSkirmishGeo, buildSkirmishGeo3, makeDrone3 } from './assets-geo.js';
 import { makeRealSoldier3 } from './soldiers.js';
 import { getRealSpriteImage } from './real-sprites.js';
@@ -282,7 +283,7 @@ export function build3DWorld(){
   world.add(dust);T3.dust=dust;
   /* soldados */
   G.units.forEach(un=>{
-    const mesh=REAL.ready?makeRealSoldier3(un):makeSoldier3(un);
+    const mesh=(isNationWorld()||REAL.ready)?makeRealSoldier3(un):makeSoldier3(un);
     mesh.position.set(w2cx(un.x),0.05+tileWorldY(un.x,un.y),w2cz(un.y));
     T3.unitsGroup.add(mesh);T3.units.set(un.id,mesh);
   });

@@ -21,6 +21,7 @@ export const SAVE_GAME_KEYS=[
   'csn_first_match_v1',
   'csn_daily_challenge_v1',
   'csn_nation_loadout_v1',
+  'csn_nation_skins_v1',
   'csn_chars_v1',
   'radsoldiers_campaign_v1',
   'radsoldiers_coins',
@@ -40,7 +41,7 @@ export const SAVE_GAME_EXCLUDED=[
 
 const SAVE_GAME_JSON_KEYS=new Set([
   'csn_weapon_progress_v2','csn_weapon_progress_v1','csn_weapon_dev_backup_v1','csn_nation_story_v1',
-  'csn_first_match_v1','csn_daily_challenge_v1','csn_nation_loadout_v1','csn_chars_v1','radsoldiers_campaign_v1'
+  'csn_first_match_v1','csn_daily_challenge_v1','csn_nation_loadout_v1','csn_nation_skins_v1','csn_chars_v1','radsoldiers_campaign_v1'
 ]);
 
 export function saveGameChecksum(text){

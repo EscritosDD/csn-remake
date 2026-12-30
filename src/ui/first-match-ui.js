@@ -102,6 +102,8 @@ export function renderFirstMatchPanel(){
   if(!slot)return;
   const nationId=typeof globalThis!=='undefined'&&globalThis.myNation?globalThis.myNation.id:null;
   const isNew=isNationWorld()&&firstMatchIsNew({nationId:nationId,state:firstMatchLoad(),veteran:firstMatchVeteranSignals()});
+  const shortcut=document.getElementById('nationPlayNow');
+  if(shortcut&&shortcut.querySelector('small'))shortcut.querySelector('small').textContent=isNew?'Primera partida':'Partida rápida';
   if(!isNew){slot.innerHTML='';slot.hidden=true;return;}
   slot.hidden=false;
   const mapDef=MAP_DEFS[FIRST_MATCH_ROUTE.map]||{};

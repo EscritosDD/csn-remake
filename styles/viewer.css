@@ -49,3 +49,7 @@
 .viewer-legacy[hidden]{display:none!important}
 
 .viewer-legacy .viewer-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}
+.inspector-stage[aria-busy="true"]::after{
+  content:'Cargando modelo 3D…';position:absolute;inset:0;display:grid;place-items:center;
+  background:var(--stage);color:var(--ink-caqui);pointer-events:none;z-index:3;
+}

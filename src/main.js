@@ -51,7 +51,10 @@ configureTutorial({
   complete:()=>{markTutorialDone();toast('Instrucción completada: ya puedes jugar la Operación Londres.');},
   skip:()=>{markTutorialDone();hideTutorialStep();toast('Instrucción omitida. Puedes repetirla cuando quieras.');}
 });
-document.querySelectorAll('#mainTabs button').forEach(b=>b.onclick=()=>{showScreen('scr-'+b.dataset.tab);if(b.dataset.tab==='arsenal')armTab('armas');});
+document.querySelectorAll('#mainTabs button').forEach(b=>b.onclick=()=>{
+  if(b.dataset.tab==='barracks'){openBarracks();return;}
+  showScreen('scr-'+b.dataset.tab);if(b.dataset.tab==='arsenal')armTab('armas');
+});
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>showScreen('scr-play'));
 setInterval(()=>{if(!isWeekend())$('#guerraCountdown').textContent=fmtCountdown(msToNextSaturday());else if($('#scr-play').classList.contains('on'))refreshGuerra();},1000);
 document.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>openSetup(b.dataset.start));

@@ -11,11 +11,21 @@ export function nationThemeVars(nation){
   return vars;
 }
 
+export function nationAccentColors(nation){
+  const colors=Object.values(nationThemeVars(nation)).filter(color=>{
+    const rgb=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
+    return Math.max(...rgb)-Math.min(...rgb)>=45;
+  });
+  const first=colors[0]||'#c9a227';
+  const distinct=colors.find(color=>color.toLowerCase()!==first.toLowerCase());
+  return {'--nation-accent':first,'--nation-highlight':distinct||'#c9a227'};
+}
+
 export function applyNationTheme(nation,root){
   const el=root||(typeof document!=='undefined'?document.documentElement:null);
   const vars=nationThemeVars(nation);
   if(el){
-    for(const key of Object.keys(vars))el.style.setProperty(key,vars[key]);
+    for(const [key,value] of Object.entries({...vars,...nationAccentColors(nation)}))el.style.setProperty(key,value);
     if(nation&&nation.id)el.dataset.nation=nation.id;
     else delete el.dataset.nation;
   }

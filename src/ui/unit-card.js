@@ -133,6 +133,9 @@ export function updateUI(){
       card.innerHTML=kitText(card.innerHTML)
         .replace(/<img class="(?:ab-ico|class-ico|cov-ico)"[^>]*>/g,'')
         .replace(/ style="background-image:url\('assets\/ui\/orig\/[^']*'\)"/g,'');
+      card.querySelectorAll('.actions button').forEach(button=>{
+        if(button.title)button.setAttribute('aria-label',button.title);
+      });
     }
     const acts=card.querySelector('.actions');
     if(bar){

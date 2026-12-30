@@ -60,7 +60,7 @@ test('cada uso pide su tamano: miniatura en tarjetas y configurador, grande en d
 
 test('Armeria de Nacion abre por rol y la coleccion dice tengo, falta y proximidad', async () => {
   const arsenal = read('src/ui/arsenal.js');
-  assert.match(arsenal, /if\(!arsNationFilterTouched&&arsFilter==='Todas'\)arsFilter=ROLE_NAMES\[0\]/);
+  assert.match(arsenal, /if\(!original&&!arsNationFilterTouched&&arsFilter==='Todas'\)arsFilter=ROLE_NAMES\[0\]/);
   const { ownWeaponCollectionMarkup } = await import('../src/ui/arsenal.js');
   const { ownWeaponDetailMarkup } = await import('../src/ui/weapon-detail.js');
   const { ARMAS_PROPIAS } = await import('../src/data/armas-propias.js');
@@ -147,7 +147,8 @@ test('norma UX en Nacion: 18 px, objetivos 48/56, foco visible y movimiento redu
 test('el color nunca informa solo y no hay iconos decorativos nuevos en Nacion', () => {
   assert.match(read('src/ui/unit-card.js'), /Cobertura '\+tileCov\+' \(−'/);
   assert.match(read('src/ui/unit-card.js'), /'J1 · '\+aliveCount\('A'\)/);
-  assert.match(read('src/ui/arsenal.js'), /Tecnología registrada|Sin registrar/);
+  assert.match(read('src/ui/weapon-detail.js'), /Tu registro: /);
+  assert.match(read('src/ui/nation-team.js'), /armas registradas/);
   const emoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
   for (const file of ['src/ui/pack-opening.js', 'src/ui/story-ui.js', 'src/ui/nation-live-ui.js', 'src/ui/setup-preview.js']) {
     const text = read(file).replace(/[⚡★→←]/g, '');

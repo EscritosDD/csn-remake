@@ -12,6 +12,7 @@ import { rolePortraitURL, showScreen } from './ui-shell.js';
 import { ABILITY_CATALOG, ABILITY_IMPL, CLASS_LABEL } from './abilities.js';
 import { setArsSection } from './arsenal.js';
 import { helpTipMarkup } from './help-tip.js';
+import { renderNationTeam } from './nation-team.js';
 
 export const COINS_KEY='radsoldiers_coins';
 
@@ -31,6 +32,11 @@ export function renderAbilityCatalog(){
 export function renderBarracks(){
   const el=document.getElementById('barrContent'),nt=document.getElementById('barrNation');
   if(!el)return;
+  if(isNationWorld()){
+    if(nt)nt.textContent='';
+    renderNationTeam(el);
+    return;
+  }
   const originalWorld=getWorldMode()===WORLD_ORIGINAL;
   if(nt)nt.innerHTML=originalWorld
     ?(myNation?('<b>'+myNation.name+'</b>'+(myNation.pers?' · '+myNation.pers.name:'')+' · Monedas: '+coinsGet()+' · skins: Estándar, Camuflaje, Clase y Nación'):('Sin nación elegida · Monedas: '+coinsGet()))

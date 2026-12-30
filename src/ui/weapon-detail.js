@@ -1,19 +1,15 @@
 import { armaPropiaArtInfo } from '../data/armas-propias.js';
-import { nationLoadoutSet, nationLoadoutWeapon } from '../data/nation-weapons.js';
-import { auNationWeapon } from '../audio/sound.js';
 import { weaponProgressInfo } from '../game/weapon-progress.js';
 import {
   weaponDevApply, weaponDevBackup, weaponDevPreviewInfo, weaponDevPreviewInit,
   weaponDevPreviewSet, weaponDevRevert, weaponDevTierLabel
 } from '../game/weapon-dev.js';
 import { closeModal, showModal } from '../game/turn.js';
-import { scanCardBoxes } from '../viewer/card-stage.js';
 import { toast } from './ui-shell.js';
 import { weaponFunctionTagMarkup } from './weapon-identity-ui.js';
 import { helpTipMarkup } from './help-tip.js';
 
 const wdEsc=value=>String(value==null?'':value).replace(/[&<>"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[char]));
-const wdSpecAttr=spec=>'data-card-spec=\''+JSON.stringify(spec).replace(/'/g,'&#39;')+'\'';
 
 function wdRealLine(info){
   return 'Tu registro: '+(info.owned?'registrada':'sin registrar')+' · '+info.tierLabel+
@@ -40,18 +36,17 @@ export function ownWeaponDetailMarkup(weapon,preview){
   const backup=weaponDevBackup(weapon.id);
   const isBarrett=weapon.id==='csn_m82_barrett';
   const help=weapon.desc+' El nivel sube con turnos activos con el arma equipada contra la IA; la estrella, con tecnologías duplicadas de paquetes.'+
-    (isBarrett?' El modelo 3D es la Antimaterial Barrett M82-Air del patrón Tripo, en LOD alto, representada a 5 estrellas y nivel 100; tu registro guardado es el de la línea «Tu registro» y el arte 2D cambia con el peldaño que explores. El visor 3D va plegado tras su banner para no compactarse con el arte 2D.':'');
+    (isBarrett?' El modelo 3D del patrón se muestra a 5 estrellas y nivel 100. El arte 2D cambia con el peldaño que explores.':'');
   return '<section class="own-weapon-detail metal-'+wdEsc(view.metal)+' has-help" data-weapon-detail-root aria-label="Detalle de '+wdEsc(weapon.name)+'">'+
     helpTipMarkup('arma: '+weapon.name,help)+
     '<p class="pack-kicker">'+wdEsc(weapon.role)+' · '+wdEsc(weapon.slot)+' · '+wdEsc(weapon.cat)+'</p>'+
     '<h2>'+wdEsc(weapon.name)+'</h2>'+weaponFunctionTagMarkup(weapon.id)+
     '<figure class="own-weapon-detail-art"><img data-wd-art src="'+wdEsc(art.path)+'" alt="Arte grande de '+wdEsc(weapon.name)+' en '+wdEsc(view.tierLabel)+'"/>'+
     '<figcaption><b data-wd-tierlabel>'+wdEsc(view.tierLabel)+'</b> <span data-wd-artnote'+(art.hasTierArt?' hidden':'')+'>· arte estándar, sin skin de este peldaño</span></figcaption></figure>'+
-    (isBarrett?'<button type="button" class="weapon-3d-banner" data-wd-3d-banner aria-expanded="false"><span>Visor 3D · Modelo patrón 5 estrellas · nivel 100</span><b>Abrir</b></button>'+
-      '<div class="weapon-3d-slot" data-wd-3d-slot hidden></div>':'')+
+    (isBarrett?'<button type="button" class="btn primary" data-wd-3d>Ver 3D</button>':'')+
     '<div class="wstats own-weapon-stats"><div><b>'+weapon.dmg+'</b><span>Daño</span></div><div><b>'+weapon.rng+'</b><span>Alcance</span></div><div><b>'+weapon.cost+' ⚡</b><span>Coste</span></div><div><b data-wd-bonus>+'+Math.round(view.bonus*100)+' %</b><span>Bonus</span></div></div>'+
     '<p class="own-weapon-real" data-wd-real>'+wdEsc(wdRealLine(info))+'</p>'+
-    '<div class="own-weapon-dev has-help">'+
+    '<details class="own-weapon-dev has-help"><summary>Desarrollo y niveles</summary>'+
     helpTipMarkup('desarrollo: vista previa','Herramienta de testeo. Explorar peldaños y niveles solo cambia esta vista y su arte 2D: tu nivel y tu estrella guardados no se tocan. «Aplicar a mi colección» sí escribe ese peldaño y nivel en tu registro, guardando antes una copia del registro anterior para poder revertirlo con «Revertir al registro anterior», también tras cerrar y volver. Solo puede haber un cambio de desarrollo sin revertir. Si juegas partidas entre aplicar y revertir, revertir restaura la copia y descarta lo ganado con esa arma desde la aplicación.')+
     '<h3>Desarrollo · vista previa</h3>'+
     '<p class="own-weapon-dev-note" data-wd-note>Solo vista previa: tu registro no cambia hasta aplicar.</p>'+
@@ -69,10 +64,8 @@ export function ownWeaponDetailMarkup(weapon,preview){
     '<button type="button" class="btn ghost" data-wd-apply'+(view.differs||!info.owned?'':' disabled')+'>Aplicar a mi colección</button>'+
     '<button type="button" class="btn ghost" data-wd-revert'+(backup?'':' hidden')+'>Revertir al registro anterior</button>'+
     '<button type="button" class="btn ghost" data-wd-reset>Mi registro</button>'+
-    '</div></div>'+
+    '</div></details>'+
     '<div class="pack-actions">'+
-    '<button type="button" class="btn ghost pack-btn" data-wd-equip>'+(nationLoadoutWeapon('A',weapon.role)===weapon.id?'Equipada en tu escuadra':'Equipar en mi escuadra')+'</button>'+
-    '<button type="button" class="btn ghost pack-btn" data-wd-sound>Escuchar sonido</button>'+
     '<button type="button" class="btn primary pack-main-btn" id="ownWeaponDetailClose">Volver a la colección</button>'+
     '</div></section>';
 }
@@ -83,21 +76,11 @@ export function openOwnWeaponDetail(weapon,onChange){
   showModal(ownWeaponDetailMarkup(weapon,preview));
   const root=document.querySelector('[data-weapon-detail-root]');
   if(!root)return false;
-  if(typeof scanCardBoxes==='function')scanCardBoxes(document.getElementById('modalBox')||root);
   const q=sel=>root.querySelector(sel);
-  const banner3d=q('[data-wd-3d-banner]');
-  if(banner3d)banner3d.onclick=()=>{
-    const slot=q('[data-wd-3d-slot]');
-    if(!slot)return;
-    const open=slot.hidden;
-    if(open&&!slot.firstChild){
-      slot.innerHTML='<div class="card-3d-box own-weapon-3d" '+wdSpecAttr({kind:'weapons',key:weapon.id,file:weapon.id,label:'Antimaterial Barrett M82-Air · Modelo patrón 5 estrellas · nivel 100',pattern:true,inspect:true})+' aria-label="Modelo 3D de la Antimaterial Barrett M82-Air"><img class="card-3d-thumb is-loading" alt="" hidden/><span class="card-3d-badge">3D</span></div>'+
-        '<p class="own-weapon-3d-note">Modelo patrón 5 estrellas · nivel 100 · toca para ampliar y girar</p>';
-    }
-    slot.hidden=!open;
-    banner3d.setAttribute('aria-expanded',String(open));
-    banner3d.querySelector('b').textContent=open?'Cerrar':'Abrir';
-    if(open&&typeof scanCardBoxes==='function')scanCardBoxes(root);
+  const view3d=q('[data-wd-3d]');
+  if(view3d)view3d.onclick=()=>{
+    closeModal();
+    window.__csnInspector?.open({kind:'weapons',key:weapon.id,file:weapon.id,label:weapon.name,pattern:true,inspect:true});
   };
   const note=q('[data-wd-note]');
   let applied=false;
@@ -168,18 +151,9 @@ export function openOwnWeaponDetail(weapon,onChange){
     toast('Desarrollo: registro anterior de '+weapon.name+' restaurado.');
     if(onChange)onChange();
   };
-  q('[data-wd-equip]').onclick=event=>{
-    const id=nationLoadoutSet('A',weapon.role,weapon.id);
-    if(id){
-      event.target.textContent='Equipada en tu escuadra';
-      toast('Arma equipada para '+weapon.role+' en el configurador de Nación.');
-      if(onChange)onChange();
-    }
-  };
-  q('[data-wd-sound]').onclick=()=>auNationWeapon(null,weapon.id);
   q('#ownWeaponDetailClose').onclick=()=>closeModal();
   update();
-  const select=q('[data-wd-tier]');
-  if(select&&select.focus)select.focus();
+  const first=q('[data-wd-3d]')||q('summary');
+  if(first)first.focus();
   return true;
 }

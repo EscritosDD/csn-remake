@@ -125,7 +125,7 @@ function thumbKey(spec){
   /* Los 7 roles de Nación comparten cuerpo patrón y Barrett en testeo:
      una sola miniatura para las siete tarjetas, no siete renders del
      LOD alto (90.000 triángulos y 5 pasadas con readPixels cada uno). */
-  if(spec.pattern&&spec.kind==='roles')return 'pattern-role|'+(spec.weapon||'');
+  if(spec.pattern&&spec.kind==='roles')return 'pattern-role|'+(spec.bodyOnly?'body':spec.weapon||'');
   return [spec.kind,spec.key,spec.skinIndex||0,spec.weapon||'',spec.file||''].join('|');
 }
 

@@ -122,10 +122,9 @@ test('detalle grande: arte por peldaño, visor 3D solo con modelo y controles ma
   const barrett = ARMAS_PROPIAS[0];
   const detail = ownWeaponDetailMarkup(barrett);
   assert.match(detail, /Desarrollo · vista previa/);
-  assert.match(detail, /data-wd-3d-banner[^>]*aria-expanded="false"/, 'visor 3D como banner plegado');
-  assert.match(detail, /Visor 3D · Modelo patrón 5 estrellas · nivel 100/);
-  assert.match(detail, /data-wd-3d-slot hidden/, 'el 3D no viene desplegado con el arte 2D');
-  assert.doesNotMatch(detail, /data-card-spec=/, 'sin caja 3D hasta pulsar el banner');
+  assert.match(detail, /data-wd-3d>Ver 3D/, 'visor 3D directo');
+  assert.doesNotMatch(detail, /data-wd-3d-slot|data-card-spec=/, 'sin caja 3D incrustada');
+  assert.match(detail, /<details class="own-weapon-dev has-help"><summary>/, 'desarrollo plegado');
   assert.equal((detail.match(/<option value=/g) || []).length, 16, '16 peldaños navegables');
   assert.match(detail, /16\/16 · Suprema · 5★ Soberano/);
   assert.match(detail, /data-wd-tier-step="-1"[^>]*>◀</);
@@ -138,7 +137,7 @@ test('detalle grande: arte por peldaño, visor 3D solo con modelo y controles ma
   assert.match(detail, /Vista: peldaño 1 de 16 · 1★ Bronce · Nv\. 1/);
   assert.ok(detail.includes('tu nivel y tu estrella guardados no se tocan'), 'la protección se declara');
   const other = ownWeaponDetailMarkup(ARMAS_PROPIAS[1]);
-  assert.doesNotMatch(other, /data-wd-3d-banner/, 'sin modelo no hay banner 3D');
+  assert.doesNotMatch(other, /data-wd-3d/, 'sin modelo no hay acceso 3D');
   const preview = weaponDevPreviewSet(weaponDevPreviewInit('csn_awm_charger'), { tierIndex: 14, level: 75 });
   const explored = ownWeaponDetailMarkup(ARMAS_PROPIAS[1], preview);
   assert.match(explored, /assets\/armas-propias\/csn_awm_charger\/star5-oro\.jpg/, 'el arte 2D sigue al peldaño');
@@ -155,11 +154,13 @@ test('colección escaneable: decisión visible y explicación tras la interrogac
   const weapon = ARMAS_PROPIAS[1];
   const card = ownWeaponCardMarkup(weapon);
   const seen = visible(card);
-  for (const kept of [weapon.name, '1★ Bronce', 'Nv. 1', 'Sin registrar', String(weapon.dmg), 'Daño', 'Alcance', 'Coste', 'Abrir', 'Equipar']) {
+  for (const kept of [weapon.name, '1★ Bronce', String(weapon.dmg), 'Daño', 'Alcance', 'Coste', 'Ver ficha']) {
     assert.ok(seen.includes(kept), 'decisión visible en tarjeta: ' + kept);
   }
+  assert.doesNotMatch(seen, /Equipar|Sin registrar|Tu registro: Nv/);
   assert.ok(!seen.includes(weapon.desc), 'la descripción vive en el banner');
-  assert.ok(card.includes(weapon.desc), 'la descripción no se pierde');
+  const { ownWeaponDetailMarkup } = await import('../src/ui/weapon-detail.js');
+  assert.ok(ownWeaponDetailMarkup(weapon).includes(weapon.desc), 'la descripción queda en la ficha');
   assert.doesNotMatch(card, /data-wd-|own-weapon-dev|◀|▶/, 'sin controles de desarrollo en la tarjeta');
   assert.ok(seen.length < 170, 'tarjeta sobria: ' + seen.length + ' caracteres visibles');
   const collection = ownWeaponCollectionMarkup({
