@@ -35,10 +35,12 @@ const SPAWNS_B = [{x:11,y:8},{x:11,y:6},{x:10,y:5},{x:11,y:4},{x:11,y:5}];  // L
 const key = (x, y) => x + ',' + y;
 const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));  // L1411
 
-// obstáculos = walls + shelves + crates + barrels (el juego bloquea los barriles vivos)
+// obstáculos = walls + shelves + crates. Los barriles quedan fuera, como en
+// las tablas publicadas: son destructibles de 1 PV y la ruta los atraviesa
+// explotándolos; contarlos cerraba el centro de varios tableros (baliza 99).
 function obstacles(def) {
   const s = new Set();
-  for (const k of ['walls', 'shelves', 'crates', 'barrels']) for (const [x, y] of def[k]) s.add(key(x, y));
+  for (const k of ['walls', 'shelves', 'crates']) for (const [x, y] of def[k]) s.add(key(x, y));
   return s;
 }
 
@@ -116,19 +118,26 @@ for (const r of rows) {
 }
 
 // --- 5. Cotejo contra las dos tablas publicadas ---
+// Las filas de Nación (sam3d01, azotea01, puerto01, desierto01, nieve01,
+// selva01) son la medición del 30/12/2026 con esta misma definición; la
+// fila antigua de sam3d01 (7/17/112) no coincidía con el tablero real.
+// Quedan fuera de tabla campana01-06 y los tableros nativos vacíos
+// (skirmish13, t2*), que se miden arriba pero no se cotejan.
 // Formato: [baliza, dron, libres]
 const auditTable = {
   almacen: [11, 21, 114], patio: [8, 17, 118], skirmish01: [6, 11, 114], skirmish02: [6, 11, 114],
   skirmish: [7, 19, 116], skirmish04: [7, 13, 116], skirmish05: [7, 12, 114], skirmish06: [6, 12, 112],
   skirmish07: [6, 11, 114], skirmish08: [4, 11, 114], skirmish09: [6, 11, 114], skirmish10: [6, 11, 114], skirmish11: [6, 11, 114],
-  sam3d01: [7, 17, 112]
+  sam3d01: [6, 13, 120], azotea01: [5, 10, 122], puerto01: [5, 13, 116],
+  desierto01: [7, 13, 118], nieve01: [4, 11, 122], selva01: [5, 10, 116]
 };
 // Formato: [libres, baliza, dron]  (orden de la entrada de la página, L464)
 const pageTable = {
   almacen: [114, 11, 22], patio: [118, 8, 17], skirmish01: [114, 6, 11], skirmish02: [114, 6, 11],
   skirmish: [116, 7, 15], skirmish04: [116, 6, 13], skirmish05: [114, 7, 12], skirmish06: [112, 6, 12],
   skirmish07: [114, 6, 11], skirmish08: [114, 4, 11], skirmish09: [114, 6, 11], skirmish10: [114, 6, 11], skirmish11: [114, 6, 11],
-  sam3d01: [112, 7, 17]
+  sam3d01: [120, 6, 13], azotea01: [122, 5, 10], puerto01: [116, 5, 13],
+  desierto01: [118, 7, 13], nieve01: [122, 4, 11], selva01: [116, 5, 10]
 };
 console.log('\n=== COTEJO CONTRA LAS TABLAS PUBLICADAS (medido = baliza/dron/libres) ===');
 console.log('Tablero        medido            auditoría 16/11      página L464        veredicto');

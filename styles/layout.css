@@ -895,3 +895,10 @@ html[data-world="nation"] .arcade-hero.heroOrigen{min-height:0;padding:34px 28px
   .skirmish-grid .mode-card h3,.guerra-banner h3{font-size:28px}
   .quick-tile{min-height:88px}
 }
+
+.map-group-head{grid-column:1/-1;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);border-left:4px solid var(--amber);padding:6px 10px;margin-top:4px}
+#setupArea .seg.mapGrid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+#setupArea .seg.mapGrid button{min-height:48px}
+#setupArea .seg.mapGrid button[data-nation-map]{font-size:18px;line-height:1.2;min-height:56px;padding:10px 12px}
+.setupAreaCompact .mapGrid{max-height:360px}
+.setup-map-preview span{font-size:18px;line-height:1.45}

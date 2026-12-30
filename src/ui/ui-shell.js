@@ -2,6 +2,7 @@ import { NATIONS, NATION_ART } from '../data/nations.js';
 import { ROLES, ROLE_NAMES, BODIES, DEFAULT_SQUADS, ROLE_PORTRAIT } from '../data/roles.js';
 import { WEAPONS } from '../data/weapons.js';
 import { CAMPAIGN_MISSIONS, TUTORIAL_MISSION, SKIRMISH_GEO, MAP_DEFS, rosterKey } from '../data/maps.js';
+import { NATION_MAP_IDS, nationMapInfo, nationMapModesText } from '../data/nation-maps.js';
 import { renderCampaignRadio, showMissionBriefing, renderCampaignMap } from './campaign-ui.js';
 import { campaignProgressLabel, campaignTallyMarkup, campaignDaveLine } from './campaign-tally.js';
 import { mapPreviewURL, squadCardMarkup, fillSquadSelects, updateSquadCard } from './setup-preview.js';
@@ -386,7 +387,9 @@ export function refreshSetupPreview(){
   const mapId=mission?mission.map:setup.map;
   const def=MAP_DEFS[mapId]||{};
   const src=mapPreviewURL(mapId,MAP_DEFS,SKIRMISH_GEO);
-  el.innerHTML='<img src="'+src+'" alt="Vista de '+def.name+'"/><div><b>'+(mission?mission.title:def.name||mapId)+'</b><span>'+(mission?mission.brief:(setup.mode==='guerra'?'Captura de baliza por nación':'Mapa y objetivo de esta partida'))+'</span></div>';
+  const nInfo=nationMapInfo(mapId);
+  const sub=mission?mission.brief:(nInfo?('Teatro: '+nInfo.theatre+' · Modos: '+nationMapModesText(mapId)+'. '+nInfo.desc):(setup.mode==='guerra'?'Captura de baliza por nación':'Mapa y objetivo de esta partida'));
+  el.innerHTML='<img src="'+src+'" alt="Vista de '+def.name+'"/><div><b>'+(mission?mission.title:def.name||mapId)+'</b><span>'+sub+'</span></div>';
 }
 
 
@@ -442,7 +445,9 @@ export function openSetup(mode,missionIdx){
 
 export function syncMapSeg(){
   const original=getWorldMode()===WORLD_ORIGINAL;
-  const nacionOnly=new Set(['sam3d01','azotea01']);
+  const nacionOnly=new Set(NATION_MAP_IDS);
+  const nationHead=document.getElementById('mapNationHead');
+  if(nationHead)nationHead.style.display=original?'none':'';
   document.querySelectorAll('#mapSeg button').forEach(x=>{
     x.style.display=(original&&nacionOnly.has(x.dataset.map))?'none':'';
   });

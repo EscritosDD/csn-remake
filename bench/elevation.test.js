@@ -183,10 +183,10 @@ test('azotea01: simetría 180 en todas las familias, sin solapes y baliza pareja
   assert.ok(board.pathDist({ x: 1, y: 5 }, { x: 10, y: 6 }) < 99);
 });
 
-test('el selector ofrece azotea01 y el mundo original lo oculta con sam3d01', () => {
+test('el selector ofrece azotea01 en la rotación y el mundo original oculta la rotación', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const shell = fs.readFileSync(path.join(root, 'src', 'ui', 'ui-shell.js'), 'utf8');
-  assert.match(html, /<button data-map="azotea01" title="Azotea · Plataforma central">Azotea<\/button>/);
-  assert.match(shell, /const nacionOnly=new Set\(\['sam3d01','azotea01'\]\)/);
+  assert.match(html, /<button data-map="azotea01" data-nation-map="1" title="Azotea · Plataforma central — Eliminación · Baliza · Dominación · Escolta">Azotea · Plataforma central<\/button>/);
+  assert.match(shell, /const nacionOnly=new Set\(NATION_MAP_IDS\)/);
   assert.match(shell, /if\(original&&nacionOnly\.has\(setup\.map\)\)setup\.map='almacen'/);
 });
