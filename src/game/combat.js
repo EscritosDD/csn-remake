@@ -136,7 +136,7 @@ export function startGame(squadA,squadB){
   $('#log').innerHTML='';
   log('Despliegue en el mapa '+G.map.name+'. Modo: '+(effMode(G)==='eliminacion'?'Eliminación':effMode(G)==='dominacion'?'Dominación':effMode(G)==='escolta'?'Escolta del dron':G.mode==='guerra'?'Guerra de Naciones · Captura de baliza':'Captura de baliza')+(G.mode==='campana'?(' · Campaña Misión '+(G.campaignMission+1)+' · '+CAMPAIGN_MISSIONS[G.campaignMission].title):'')+(G.mode==='tutorial'?(' · '+TUTORIAL_MISSION.title):'')+(storyChapter?(' · Historia de Nación · '+storyChapter.title):'')+' · Dificultad IA: '+G.difficulty+' · '+squadA.length+' contra '+squadB.length+'.');
   if(effMode(G)==='dominacion')log('⬢ Dominación: mantén las zonas (Depósito, Centro, Muelle) hasta el inicio de tu siguiente turno (desde la ronda 2): +1 punto por zona y +1 extra si dominas las tres. Gana quien llegue a '+DOM_TARGET+' puntos.');
-  if(effMode(G)==='escolta')log('🤖 Escolta: el dron averiado ('+G.drone.hp+'/'+G.drone.maxHp+' PV) espera en (2,6). Pega un soldado a él (daño reducido a ~la mitad mientras tenga escolta pegado), pulsa «Guiar dron» (2 ⚡) y toca la casilla destino: máximo '+ESCORT_GUIDES_PER_ROUND+' guiados por ronda. Si pisa la extracción del este (columnas 11–12, filas 6–7), gana la escolta; si el dron cae o pasan '+ESCORT_MAX_ROUNDS+' rondas, gana la defensa.');
+  if(effMode(G)==='escolta')log('Escolta: el dron averiado ('+G.drone.hp+'/'+G.drone.maxHp+' PV) espera en (2,6). Pega un soldado a él (daño reducido a ~la mitad mientras tenga escolta pegado), pulsa «Guiar dron» (2 ⚡) y toca la casilla destino: máximo '+ESCORT_GUIDES_PER_ROUND+' guiados por ronda. Si pisa la extracción del este (columnas 11–12, filas 6–7), gana la escolta; si el dron cae o pasan '+ESCORT_MAX_ROUNDS+' rondas, gana la defensa.');
   G.units.filter(u=>u.team==='A'&&u.vetLevel>0).forEach(u=>log('★ '+u.role+' entra con veterania nivel '+u.vetLevel+': +'+(u.vetLevel*25)+' PV y +'+u.vetLevel+' ⚡ por las misiones que ya sobrevivió.'));
   if(G.mode==='guerra')log('⚑ '+myNation.name+' contra '+rivalNation.name+'. Que gane tu nación.');
   if(storyChapter)log('Historia de Nación · '+storyChapter.title+'. Objetivo: '+storyChapter.objective+' Dirección musical: '+storyChapter.music);
@@ -225,8 +225,8 @@ export function damage(target,dmg,srcLabel,srcTeam){
 
 export function explodeBarrel(b,srcLabel,srcTeam){
   if(!isNationWorld())try{auPlay('sfx/weapons/cluster_explode.mp3',0.6);}catch(e){}
-  if(!b.alive)return;b.alive=false;G.lastMoveUndo=null;FX.shake=11;sfx('boom');fxBurst(b.x,b.y,22,'#ffb03a');fxFloat(b.x,b.y,'💥','#ffe1a8');if(typeof fx3Explosion==='function')fx3Explosion(b.x,b.y,'expl');
-  log('💥 ¡Barril explotado por '+srcLabel+'! 70 de daño en las casillas adyacentes.');
+  if(!b.alive)return;b.alive=false;G.lastMoveUndo=null;FX.shake=11;sfx('boom');fxBurst(b.x,b.y,22,'#ffb03a');fxFloat(b.x,b.y,'EXPLOSIÓN','#ffe1a8');if(typeof fx3Explosion==='function')fx3Explosion(b.x,b.y,'expl');
+  log('¡Barril explotado por '+srcLabel+'! 70 de daño en las casillas adyacentes.');
   G.units.filter(u=>u.alive&&cheb(u,b)<=1).forEach(u=>damage(u,70,'La explosión del barril',srcTeam));
   if(G.drone&&G.drone.alive&&cheb(G.drone,b)<=1)damage(G.drone,70,'La explosión del barril',srcTeam);
   G.map.obstacles.filter(o=>o.type==='crate'&&cheb(o,b)<=1).forEach(o=>{o.hp-=70;});
@@ -252,7 +252,7 @@ export function applyShotDamage(shooter){
         if(!dx&&!dy)continue;const nx=target.x+dx,ny=target.y+dy;
         if(nx<0||ny<0||nx>=W||ny>=H)continue;
         if(blocked(nx,ny)||G.units.some(o=>o!==target&&o.alive&&o.x===nx&&o.y===ny))continue;
-        target.x=nx;target.y=ny;target.dx=nx;target.dy=ny;log('💥 El empujón de '+weaponDisplayName(weaponName)+' desplaza a '+target.role+' a ('+(nx+1)+','+(ny+1)+').');checkMines(target);break;
+        target.x=nx;target.y=ny;target.dx=nx;target.dy=ny;log('El empujón de '+weaponDisplayName(weaponName)+' desplaza a '+target.role+' a ('+(nx+1)+','+(ny+1)+').');checkMines(target);break;
       }
     }
     if(crit&&target.x!=null)fxFloat(target.x,target.y-0.25,'¡CRÍTICO!','#ffd94d');
@@ -345,8 +345,8 @@ export function setOverwatch(u){
   if(u.energy<3){toast('La vigilancia cuesta 3 ⚡.');return;}
   G.lastMoveUndo=null;
   spendEnergy(u,3);u.overwatch=true;
-  fxFloat(u.x,u.y,'👁 VIGILANCIA','#ffd98a');
-  log('👁 '+u.role+' ('+u.team+') se queda en vigilancia: disparará al primer enemigo que se mueva a su alcance.');
+  fxFloat(u.x,u.y,'VIGILANCIA','#ffd98a');
+  log(''+u.role+' ('+u.team+') se queda en vigilancia: disparará al primer enemigo que se mueva a su alcance.');
   updateUI();draw();
 }
 
@@ -365,7 +365,7 @@ export function checkOverwatch(mover){
        vigilancia se queda puesta y el que se mueve pasa sin tiro. */
     if(ww&&hitChance(wch,mover,ww)>0){
       wch.overwatch=false;
-      log('👁 ¡Vigilancia! '+wch.role+' ('+wch.team+') dispara sobre '+mover.role+' al moverse.');
+      log('¡Vigilancia! '+wch.role+' ('+wch.team+') dispara sobre '+mover.role+' al moverse.');
       tryShoot(wch,mover,wch.weapon,null,{freeCost:true,isOverwatch:true,hitPenalty:10,noReturn:true,silent:true});
     }
   }
@@ -384,7 +384,7 @@ export function maybeDropLoot(){
   const kinds=[['salud','Salud'],['municion','Munición mejorada'],['analgesico','Analgésicos'],['espiritu','Espíritu de equipo']];
   const pk=kinds[Math.floor(rng()*kinds.length)];
   G.lootBoxes.push({x:pick[0],y:pick[1],kind:pk[0]});
-  log('📦 Cae una caja de '+pk[1]+' en ('+(pick[0]+1)+','+(pick[1]+1)+'). Quien se plante encima la recoge.');
+  log('Cae una caja de '+pk[1]+' en ('+(pick[0]+1)+','+(pick[1]+1)+'). Quien se plante encima la recoge.');
 }
 
 export function pickupLoot(u){
@@ -392,10 +392,10 @@ export function pickupLoot(u){
   const idx=G.lootBoxes.findIndex(b=>b.x===u.x&&b.y===u.y);
   if(idx<0)return;
   const box=G.lootBoxes.splice(idx,1)[0];
-  if(box.kind==='salud'){u.hp=Math.min(u.maxHp,u.hp+75);log('📦 '+u.role+' recoge la caja de Salud: +75 PV (ahora '+u.hp+').');}
-  else if(box.kind==='municion'){u.buffDmg=0.20;u.buffDmgT=2;log('📦 '+u.role+' recoge la caja de Munición mejorada: +20 % de daño durante 2 turnos.');}
-  else if(box.kind==='analgesico'){u.buffArmor=0.78;u.buffArmorT=2;log('📦 '+u.role+' recoge la caja de Analgésicos: −22 % de daño recibido durante 2 turnos.');}
-  else {G.units.filter(a=>a.alive&&a.team===u.team).forEach(a=>{a.energy=Math.min(a.maxEnergy,a.energy+3);});log('📦 '+u.role+' abre la caja de Espíritu de equipo: +3 ⚡ a toda la escuadra.');}
+  if(box.kind==='salud'){u.hp=Math.min(u.maxHp,u.hp+75);log(''+u.role+' recoge la caja de Salud: +75 PV (ahora '+u.hp+').');}
+  else if(box.kind==='municion'){u.buffDmg=0.20;u.buffDmgT=2;log(''+u.role+' recoge la caja de Munición mejorada: +20 % de daño durante 2 turnos.');}
+  else if(box.kind==='analgesico'){u.buffArmor=0.78;u.buffArmorT=2;log(''+u.role+' recoge la caja de Analgésicos: −22 % de daño recibido durante 2 turnos.');}
+  else {G.units.filter(a=>a.alive&&a.team===u.team).forEach(a=>{a.energy=Math.min(a.maxEnergy,a.energy+3);});log(''+u.role+' abre la caja de Espíritu de equipo: +3 ⚡ a toda la escuadra.');}
   playOnce(u,'pickup');
 }
 

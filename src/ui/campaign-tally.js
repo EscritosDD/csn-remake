@@ -24,7 +24,7 @@ export function campaignProgressLabel(progress,missions){
 
 export function campaignTallyMarkup(progress,missions){
   const t=campaignTally(progress,missions);
-  return '<div class="tally-line">'+campaignProgressLabel(progress,missions)+'</div><div class="tally-bar"><i style="width:'+t.pct+'%"></i></div><div class="tally-reward">🪙 '+t.reward+' · '+(t.complete?'OPERACIÓN COMPLETADA':(t.tutorialDone?'Dave listo · '+t.done+' misiones':(t.done?'Racha en curso':'')))+'</div>';
+  return '<div class="tally-line">'+campaignProgressLabel(progress,missions)+'</div><div class="tally-bar"><i style="width:'+t.pct+'%"></i></div><div class="tally-reward">'+t.reward+' · '+(t.complete?'OPERACIÓN COMPLETADA':(t.tutorialDone?'Dave listo · '+t.done+' misiones':(t.done?'Racha en curso':'')))+'</div>';
 }
 
 export function campaignDaveLine(progress,missions){
@@ -53,5 +53,5 @@ export function campaignMissionCardMarkup(mission,index,state,stars,thumb){
     '<span class="mission-num">'+(state==='done'?'✓':(index+1))+'</span>'+
     '<span class="mission-copy"><b>Misión '+(index+1)+' · '+tallyEsc(m.title)+'</b><small>'+tallyEsc(campaignObjectiveLabel(m.objective))+'</small><p>'+tallyEsc(m.brief)+'</p></span>'+
     '<span class="mission-stars">'+tallyStars(stars)+'</span>'+
-    (locked?'<span class="ch-lock" aria-hidden="true">🔒</span>':'')+'</button>';
+    (locked?'<span class="ch-lock">Bloqueada</span>':'')+'</button>';
 }

@@ -49,6 +49,6 @@ export async function quickFlash(ctx){
   startGame(DEFAULT_SQUADS[4].map(mk),DEFAULT_SQUADS[4].map(mkB));
   const cmd=ctx.G?ctx.G.units.find(u=>u.team==='A'&&u.role==='Comando'&&u.alive):null;
   if(cmd)selectUnit(cmd);
-  toast('Tu Comando va seleccionado y lleva 2 aturdidoras M84: acércalo al enemigo, pulsa «Aturdidora M84» y deja caer el fogonazo sobre un grupo. Los aturdidos llevarán el 💫 encima, no devolverán el fuego y empezarán su turno con −6 ⚡ y −25 de puntería.');
+  toast('Tu Comando va seleccionado y lleva 2 aturdidoras M84: acércalo al enemigo, pulsa «Aturdidora M84» y deja caer el fogonazo sobre un grupo. Los aturdidos llevarán la marca ATURDIDO encima, no devolverán el fuego y empezarán su turno con −6 ⚡ y −25 de puntería.');
   if(VIEW_MODE!=='3d')toast('La vista 3D no ha arrancado en este dispositivo: la prueba de la M84 se juega igual en la vista clásica.');
 }

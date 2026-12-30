@@ -171,14 +171,14 @@ function insUpdateFire(){
   }
   if(insCurrent.kind==='weapons'){
     if(insCurrent.csn||insCurrent.pattern){insFire.hidden=true;return;}
-    insFire.hidden=false;insFire.textContent='🔊 Escuchar sonido original';
+    insFire.hidden=false;insFire.textContent='Escuchar sonido original';
     insFire.onclick=()=>auWeaponFile(weaponFileForRef(insCurrent.weapon||insCurrent.file)||insCurrent.file);
     return;
   }
   if(insCurrent.kind==='props'){
     const prop=DEPLOYABLES.find(item=>item.key===insCurrent.key);
     if(!prop||!prop.sfx){insFire.hidden=true;return;}
-    insFire.hidden=false;insFire.textContent='🔊 Escuchar sonido del desplegable';
+    insFire.hidden=false;insFire.textContent='Escuchar sonido del desplegable';
     insFire.onclick=()=>auDeployable(insCurrent.key);
     return;
   }

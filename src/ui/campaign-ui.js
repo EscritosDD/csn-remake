@@ -32,7 +32,7 @@ function campaignMapWorldMarkup(c){
     const done=cityProgress(c,city);
     const locked=!c.done&&c.next<city.from;
     return '<button class="cmap-city'+(locked?' locked':'')+'" type="button" data-cmap-city="'+city.id+'"'+(locked?' disabled':'')+'>'+
-      '<span class="cmap-city-pin">●</span><b>'+esc(city.name)+'</b><small>'+esc(city.sub)+'</small><span class="cmap-city-prog">'+done+' superadas</span>'+(locked?'<span class="ch-lock" aria-hidden="true">🔒</span>':'')+'</button>';
+      '<span class="cmap-city-pin">●</span><b>'+esc(city.name)+'</b><small>'+esc(city.sub)+'</small><span class="cmap-city-prog">'+done+' superadas</span>'+(locked?'<span class="ch-lock">Bloqueada</span>':'')+'</button>';
   }).join('');
   return '<div class="campaign-map world"><div class="cmap-globe"><img src="assets/ui/original/GeoEarth_01.png" alt="Mapa del mundo"/><p class="cmap-globe-cap">TOMA MISIONES POR TODO EL MUNDO</p></div><div class="cmap-cities">'+cities+'</div><p class="sub cmap-hint">Elige una ciudad para ver sus misiones. La siguiente misión está marcada en vino.</p></div>';
 }
@@ -49,7 +49,7 @@ function campaignMapCityMarkup(c,city){
       out+='<button class="cmap-node '+state+'" type="button" data-campaign-brief="'+i+'"'+(state==='locked'?' disabled':'')+' title="Misión '+(i+1)+' · '+esc(m?m.title:'')+'">'+
         '<span class="cmap-node-num">'+(state==='done'?'✓':(i+1))+'</span>'+
         '<span class="cmap-node-stars">'+tallyStars(stars)+'</span>'+
-        (state==='locked'?'<span class="ch-lock" aria-hidden="true">🔒</span>':'')+'</button>';
+        (state==='locked'?'<span class="ch-lock">Bloqueada</span>':'')+'</button>';
     }
     return out+'</div>';
   }).join('');

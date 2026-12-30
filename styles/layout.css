@@ -404,7 +404,7 @@ button img.ab-ico{width:18px;height:18px;vertical-align:-3px;margin-right:6px;bo
 
 .ch-ico{width:34px;height:34px;border-radius:8px;background:#1d221c;object-fit:contain}
 
-.ch-lock{width:20px;height:20px;opacity:.8}
+.ch-lock{display:inline-block;padding:2px 8px;border:1.5px solid var(--line-strong);border-radius:999px;font-size:18px;font-weight:700;letter-spacing:.02em;color:var(--ink)}
 
 .ab-catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
 
@@ -790,7 +790,7 @@ body.campaign-mode .arcade-hero{display:none}
 .cmap-node.done{border-color:var(--ink-oliva);color:var(--ink-oliva)}
 .cmap-node.current{border-color:var(--ink-vino-bright);background:var(--ink-vino);color:#fff;box-shadow:0 0 0 3px rgba(156,48,64,.35)}
 .cmap-node.locked{opacity:.45;cursor:not-allowed}
-.cmap-node .ch-lock{position:absolute;top:-4px;right:-4px;font-size:12px}
+.cmap-node .ch-lock{position:absolute;top:-14px;right:-34px;font-size:18px;background:var(--surface)}
 .cmap-hint{margin:12px 0 0}
 @media(max-width:900px){.cmap-cities{grid-template-columns:1fr}.cmap-globe img{height:200px}}
 .campaign-hub .mission-grid .campaign-mission{display:grid;grid-template-columns:76px 34px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;min-height:118px;padding:10px}

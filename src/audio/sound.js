@@ -203,4 +203,4 @@ export function auMusicStop(){if(AU_MUSIC){try{AU_MUSIC.pause();}catch(e){}AU_MU
 
 export function auStopAmbient(){if(AU_AMBIENT){try{AU_AMBIENT.pause();}catch(e){}AU_AMBIENT=null;}}
 
-export function renderSoundBtn(){const b=document.getElementById('soundBtn');if(b)b.textContent=soundOn?'🔊 Sonido: sí':'🔇 Sonido: no';}
+export function renderSoundBtn(){const b=document.getElementById('soundBtn');if(b)b.textContent=soundOn?'Sonido: sí':'Sonido: no';}

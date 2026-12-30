@@ -47,7 +47,7 @@ export function endTurn(){
     const before=G.smoke.length;
     G.smoke.forEach(s=>{if(s.team===next)s.left--;});
     G.smoke=G.smoke.filter(s=>s.left>0);
-    if(G.smoke.length<before)log('💨 Una cortina de humo de M18 se disipa: la visión vuelve a pasar por esas casillas.');
+    if(G.smoke.length<before)log('Una cortina de humo de M18 se disipa: la visión vuelve a pasar por esas casillas.');
   }
   /* Buffs de las cajas de habilidad: envejecen al empezar el turno de su dueño. */
   G.units.filter(x=>x.alive&&x.team===next).forEach(x=>{
@@ -72,11 +72,11 @@ export function endTurn(){
      despeja aquí, al acabar ESE turno suyo y no antes: así un aliado
      cegado por el fogonazo propio durante el turno de su bando no se
      libra sin pagarlo, y un enemigo cegado lo paga entero en el suyo. */
-  G.units.filter(u=>u.team===G.turn&&u.stunned&&!u.stunFresh).forEach(u=>{u.stunned=false;log('💫 '+u.role+' ('+u.team+') se despeja del fogonazo de la M84: vuelve a ver y a oír con normalidad.');});
+  G.units.filter(u=>u.team===G.turn&&u.stunned&&!u.stunFresh).forEach(u=>{u.stunned=false;log(''+u.role+' ('+u.team+') se despeja del fogonazo de la M84: vuelve a ver y a oír con normalidad.');});
   G.turn=next;G.selected=null;setTurnSeed(G.round,next);sfx('turn');showTurnBanner(next,G.round);
   G.units.filter(u=>u.team===next).forEach(u=>{
     let pen=(u.suppressed?2:0);
-    if(u.stunned&&u.stunFresh){pen+=STUN_ENERGY_PEN;u.stunFresh=false;log('💫 '+u.role+' ('+next+') empieza su turno aturdido por la M84: −'+STUN_ENERGY_PEN+' ⚡ de salida y −'+STUN_AIM_PEN+' de puntería en cada tiro de este turno.');}
+    if(u.stunned&&u.stunFresh){pen+=STUN_ENERGY_PEN;u.stunFresh=false;log(''+u.role+' ('+next+') empieza su turno aturdido por la M84: −'+STUN_ENERGY_PEN+' ⚡ de salida y −'+STUN_AIM_PEN+' de puntería en cada tiro de este turno.');}
     u.energy=u.maxEnergy-pen;if(u.energy<0)u.energy=0;u._wpEnergyStart=u.energy;
     u.suppressed=false;u.captainUsed=false;u.movedThisTurn=false;u.hasShot=false;u.overwatch=false;
     if(u.invisible){u.invisTurns--;if(u.invisTurns<0)u.invisible=false;}

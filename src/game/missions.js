@@ -40,7 +40,7 @@ export function placeMine(u,x,y){
      partida es el bando que la colocó; si la coloca la IA, el
      jugador solo sabe que hay una mina nueva en algún sitio. */
   const vis=(G.opp==='local'||u.team==='A');
-  log('💥 '+u.role+' ('+u.team+') coloca una Claymore M18A1'+(vis?(' en ('+(x+1)+','+(y+1)+')'):' en algún punto del tablero')+': oculta para el enemigo, '+MINE_DMG+' de daño a quien la pise.');
+  log(''+u.role+' ('+u.team+') coloca una Claymore M18A1'+(vis?(' en ('+(x+1)+','+(y+1)+')'):' en algún punto del tablero')+': oculta para el enemigo, '+MINE_DMG+' de daño a quien la pise.');
   G.actionMode='move';updateUI();draw();
 }
 
@@ -50,8 +50,8 @@ export function checkMines(u){
   if(!m||m.team===u.team)return;
   G.lastMoveUndo=null;
   G.mines=G.mines.filter(mm=>mm!==m);
-  FX.shake=9;if(!isNationWorld())try{auPlay('sfx/weapons/landmine_explode.mp3',0.6);}catch(e){}fxBurst(u.x,u.y,16,'#ffb03a');fxFloat(u.x,u.y,'💥','#ffe1a8');if(typeof fx3Explosion==='function')fx3Explosion(u.x,u.y,'expl');
-  log('💥 ¡'+u.role+' ('+u.team+') pisa la Claymore M18A1 colocada en ('+(u.x+1)+','+(u.y+1)+')! La mina se consume en la explosión.');
+  FX.shake=9;if(!isNationWorld())try{auPlay('sfx/weapons/landmine_explode.mp3',0.6);}catch(e){}fxBurst(u.x,u.y,16,'#ffb03a');fxFloat(u.x,u.y,'EXPLOSIÓN','#ffe1a8');if(typeof fx3Explosion==='function')fx3Explosion(u.x,u.y,'expl');
+  log('¡'+u.role+' ('+u.team+') pisa la Claymore M18A1 colocada en ('+(u.x+1)+','+(u.y+1)+')! La mina se consume en la explosión.');
   damage(u,MINE_DMG,'La explosión de la Claymore M18A1',m.team);
   checkWin();
 }
@@ -61,8 +61,8 @@ export const FLASH_COST=2,FLASH_RANGE=4,STUN_ENERGY_PEN=6,STUN_AIM_PEN=25;
 export function applyStun(t){
   const was=t.stunned;
   t.stunned=true;t.stunFresh=true;
-  if(t.overwatch){t.overwatch=false;log('👁 La vigilancia de '+t.role+' ('+t.team+') se rompe con el fogonazo de la M84.');}
-  log('💫 '+t.role+' ('+t.team+') queda '+(was?'aturdido otra vez':'aturdido')+': en su próximo turno empezará con −'+STUN_ENERGY_PEN+' ⚡, disparará con −'+STUN_AIM_PEN+' de puntería y hasta entonces no devuelve el fuego ni puede vigilar.');
+  if(t.overwatch){t.overwatch=false;log('La vigilancia de '+t.role+' ('+t.team+') se rompe con el fogonazo de la M84.');}
+  log(''+t.role+' ('+t.team+') queda '+(was?'aturdido otra vez':'aturdido')+': en su próximo turno empezará con −'+STUN_ENERGY_PEN+' ⚡, disparará con −'+STUN_AIM_PEN+' de puntería y hasta entonces no devuelve el fuego ni puede vigilar.');
 }
 
 export function throwFlash(u,x,y){
@@ -105,7 +105,7 @@ export function guideDrone(u,x,y){
     const ff2=angleToFacing(fx-u.x,fy-u.y);if(ff2!=null)u.facing=ff2;
     u.x=fx;u.y=fy;u.movedThisTurn=true;checkMines(u);checkOverwatch(u);pickupLoot(u);
   }
-  log('🤖 '+u.role+' guía el dron de ('+(fx+1)+','+(fy+1)+') a ('+(x+1)+','+(y+1)+') · −2 ⚡. Al dron le quedan '+d.hp+' PV y '+d.movesLeft+' guiados esta ronda.');
+  log(''+u.role+' guía el dron de ('+(fx+1)+','+(fy+1)+') a ('+(x+1)+','+(y+1)+') · −2 ⚡. Al dron le quedan '+d.hp+' PV y '+d.movesLeft+' guiados esta ronda.');
   if(isExtraction(x,y)){d.delivered=true;log('⇪ ¡El dron pisa la zona de extracción!');}
   G.actionMode='move';checkWin();updateUI();draw();
 }
@@ -123,7 +123,7 @@ export function useSpecial(u,target){
       if(u.energy<3){toast('Reparar el dron cuesta 3 ⚡.');return;}
       G.lastMoveUndo=null;spendEnergy(u,3);u.heals--;playOnce(u,'interact');target.hp=Math.min(target.maxHp,target.hp+80);
       fxFloat(target.x,target.y,'+80 PV','#8df09a');if(typeof fx3Explosion==='function')fx3Explosion(target.x,target.y,'heal');
-      log('🔧 '+u.role+' repara el dron sobre la marcha: +80 PV (ahora '+target.hp+'/'+target.maxHp+').');
+      log(''+u.role+' repara el dron sobre la marcha: +80 PV (ahora '+target.hp+'/'+target.maxHp+').');
       G.actionMode='move';updateUI();draw();return;
     }
     if(u.role==='Francotirador'&&u.team!=='A'){
@@ -140,7 +140,7 @@ export function useSpecial(u,target){
   if(role==='Espía'||hasCharIcon(u,'CharAbility_17_Ghost_alpha')){
     if(u.energy<3){toast('Invisibilidad cuesta 3 ⚡.');return;}
     G.lastMoveUndo=null;spendEnergy(u,3);u.invisible=true;u.invisTurns=1;
-    fxFloat(u.x,u.y,'👁 INVISIBLE','#c8a8ff');
+    fxFloat(u.x,u.y,'INVISIBLE','#c8a8ff');
     log(u.role+' ('+u.team+') activa invisibilidad: no puede ser objetivo este turno.');updateUI();draw();return;
   }
   if(role==='Francotirador'||hasCharIcon(u,'CharAbility_42_Sniper_Rifle_Specialization_alpha')){
@@ -311,9 +311,9 @@ export function endGame(winner,reason){
     else extra='<p>'+G.rivalNation.name+' se lleva el punto esta vez. Tu nación conserva sus <b>'+(lsGet(LS_WINS)||0)+'</b> victorias en este dispositivo.</p>';
   }
   if(effMode(G)==='escolta'&&G.drone&&!debriefMatch){
-    if(winner==='A'&&G.drone.delivered)extra='<p>🤖 El dron llegó a la extracción con <b>'+G.drone.hp+' PV</b> de '+G.drone.maxHp+': la escolta cumple su misión y la defensa se queda mirando la zona vacía.</p>';
-    else if(!G.drone.alive)extra='<p>🤖 El dron quedó destruido en la casilla ('+(G.drone.x+1)+','+(G.drone.y+1)+'). Sin dron no hay extracción: la defensa se impone.</p>';
-    else extra='<p>🤖 El dron sobrevivió con <b>'+G.drone.hp+' PV</b> en la casilla ('+(G.drone.x+1)+','+(G.drone.y+1)+'), pero la partida se decidió por eliminación antes de que llegara a la extracción.</p>';
+    if(winner==='A'&&G.drone.delivered)extra='<p>El dron llegó a la extracción con <b>'+G.drone.hp+' PV</b> de '+G.drone.maxHp+': la escolta cumple su misión y la defensa se queda mirando la zona vacía.</p>';
+    else if(!G.drone.alive)extra='<p>El dron quedó destruido en la casilla ('+(G.drone.x+1)+','+(G.drone.y+1)+'). Sin dron no hay extracción: la defensa se impone.</p>';
+    else extra='<p>El dron sobrevivió con <b>'+G.drone.hp+' PV</b> en la casilla ('+(G.drone.x+1)+','+(G.drone.y+1)+'), pero la partida se decidió por eliminación antes de que llegara a la extracción.</p>';
   }
   let campaignButtons='';
   if(G.mode==='campana'){
@@ -330,7 +330,7 @@ export function endGame(winner,reason){
       const isLast=idx>=CAMPAIGN_MISSIONS.length-1;
       saveCampaign(Object.assign({},c,{next:isLast?CAMPAIGN_MISSIONS.length:Math.max(c.next,idx+1),vet:vet,done:isLast?true:c.done,medals:medals}));
       const gained=G.units.filter(u=>u.team==='A'&&u.alive).map(u=>u.name).join(', ')||'ninguno';
-      extra='<div class="score-big">'+'★'.repeat(stars)+'☆'.repeat(3-stars)+'</div><p><b>Misión '+(idx+1)+' superada.</b> Bajas aliadas: '+casualties+' · rondas: '+G.round+'/'+(mission&&mission.turnLimit)+'. Veterania ganada por sobrevivir: '+gained+'. Esos soldados empiezan la siguiente misión con +25 PV y +1 ⚡ más por cada nivel.</p>'+(radioLines(mission.id)[0]?'<p class="sub">📻 '+radioLines(mission.id)[0]+'</p>':'')+(isLast?'<div class="score-big">OPERACIÓN COMPLETADA</div><p>Has cerrado las '+CAMPAIGN_MISSIONS.length+' misiones de Operación Londres.</p>':'<p>Siguiente misión: <b>'+CAMPAIGN_MISSIONS[idx+1].title+'</b> · '+CAMPAIGN_MISSIONS[idx+1].brief+'</p>');
+      extra='<div class="score-big">'+'★'.repeat(stars)+'☆'.repeat(3-stars)+'</div><p><b>Misión '+(idx+1)+' superada.</b> Bajas aliadas: '+casualties+' · rondas: '+G.round+'/'+(mission&&mission.turnLimit)+'. Veterania ganada por sobrevivir: '+gained+'. Esos soldados empiezan la siguiente misión con +25 PV y +1 ⚡ más por cada nivel.</p>'+(radioLines(mission.id)[0]?'<p class="sub">Radio: '+radioLines(mission.id)[0]+'</p>':'')+(isLast?'<div class="score-big">OPERACIÓN COMPLETADA</div><p>Has cerrado las '+CAMPAIGN_MISSIONS.length+' misiones de Operación Londres.</p>':'<p>Siguiente misión: <b>'+CAMPAIGN_MISSIONS[idx+1].title+'</b> · '+CAMPAIGN_MISSIONS[idx+1].brief+'</p>');
       campaignButtons=isLast?'':'<button class="btn primary big" id="resNext" type="button">Siguiente misión ▶</button>';
     } else {
       saveCampaign(Object.assign({},c,{medals:medals}));
@@ -344,7 +344,7 @@ export function endGame(winner,reason){
     const c=loadCampaign();
     saveCampaign(Object.assign({},c,{tutorialDone:true}));
     if(winner==='A'){
-      extra='<div class="score-big">INSTRUCCIÓN COMPLETADA</div><p>Has seleccionado, te has movido a cobertura, disparado, lanzado una granada, cerrado un turno y eliminado a un rival. Dave ya no hace falta en el campo de instrucción.</p>'+(radioLines(TUTORIAL_MISSION.id).slice(-1)[0]?'<p class="sub">📻 '+radioLines(TUTORIAL_MISSION.id).slice(-1)[0]+'</p>':'');
+      extra='<div class="score-big">INSTRUCCIÓN COMPLETADA</div><p>Has seleccionado, te has movido a cobertura, disparado, lanzado una granada, cerrado un turno y eliminado a un rival. Dave ya no hace falta en el campo de instrucción.</p>'+(radioLines(TUTORIAL_MISSION.id).slice(-1)[0]?'<p class="sub">Radio: '+radioLines(TUTORIAL_MISSION.id).slice(-1)[0]+'</p>':'');
       campaignButtons='<button class="btn primary big" id="resStart" type="button">Empezar Operación Londres ▶</button>';
     } else {
       extra='<p><b>Instrucción interrumpida.</b> Puedes repetirla cuando quieras desde el panel de campaña.</p>';

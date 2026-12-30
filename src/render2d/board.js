@@ -193,7 +193,7 @@ export function draw(){
     rr(px+S*.18,py+S*.3,S*.64,S*.48,5);ctx.fillStyle='#c98f12';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#6e4d05';ctx.stroke();
     rr(px+S*.18,py+S*.3,S*.64,S*.13,5);ctx.fillStyle='#f2b234';ctx.fill();
     ctx.fillStyle='#fff7d6';ctx.font='700 '+Math.round(S*.3)+'px Barlow';ctx.textAlign='center';
-    ctx.fillText(b.kind==='salud'?'✚':b.kind==='municion'?'▲':b.kind==='analgesico'?'💊':'⚑',px+S/2,py+S*.68);ctx.textAlign='left';
+    ctx.fillText(b.kind==='salud'?'✚':b.kind==='municion'?'▲':b.kind==='analgesico'?'◆':'⚑',px+S/2,py+S*.68);ctx.textAlign='left';
   });
   /* plataforma de la torreta central */
   drawPlatform(S);
@@ -264,7 +264,7 @@ export function draw(){
     }
     ctx.beginPath();ctx.arc(cx+drift*0.4,cy,S*0.4,0,7);ctx.fillStyle='rgba(214,219,224,'+(0.34*fade).toFixed(2)+')';ctx.fill();
     ctx.font='700 10px Barlow';ctx.textAlign='center';ctx.fillStyle='rgba(30,34,38,.75)';
-    ctx.fillText('💨 '+(sm.left>1?'2 rondas':'última ronda'),cx,py+S-6);ctx.textAlign='left';
+    ctx.fillText(''+(sm.left>1?'2 rondas':'última ronda'),cx,py+S-6);ctx.textAlign='left';
   });
   /* Aturdidos por la M84: estrellas dando vueltas sobre la cabeza y
      su rótulo, sobre el soldado y en su posición interpolada, para
@@ -275,7 +275,7 @@ export function draw(){
     const cx=rx*S+S/2, topY=ry*S+2;
     const wob=REDUCED_MOTION?0:Math.sin(FX.t/280+un.id*2.1)*S*0.05;
     ctx.font=Math.round(S*.3)+'px Barlow';ctx.textAlign='center';
-    ctx.fillText('💫',cx+wob,topY+S*.3);ctx.textAlign='left';
+    ctx.fillText('✸',cx+wob,topY+S*.3);ctx.textAlign='left';
     rr(cx-32,topY+S*.34,64,14,7);ctx.fillStyle='rgba(24,20,4,.78)';ctx.fill();
     ctx.font='700 9.5px Barlow';ctx.textAlign='center';ctx.fillStyle='#ffd23e';
     ctx.fillText('ATURDIDO',cx,topY+S*.34+10.5);ctx.textAlign='left';
@@ -337,7 +337,7 @@ export function drawDrone(S){
   if(d.hp>0){rr(bx+1.6,by+1.6,(bw-3.2)*d.hp/d.maxHp,5.8,2.9);ctx.fillStyle=d.hp>d.maxHp*0.3?lg(bx,by,bx,by+9,[[0,'#8df09a'],[1,'#3fb950']]):lg(bx,by,bx,by+9,[[0,'#ff9a8a'],[1,'#e5484d']]);ctx.fill();}
   ctx.font='700 10.5px Barlow';ctx.textAlign='center';
   rr(cx-24,bodyY+S*.2,48,14,7);ctx.fillStyle='rgba(10,10,8,.66)';ctx.fill();
-  ctx.fillStyle='#ffd98a';ctx.fillText('🤖 DRON',cx,bodyY+S*.2+10.5);ctx.textAlign='left';
+  ctx.fillStyle='#ffd98a';ctx.fillText('DRON',cx,bodyY+S*.2+10.5);ctx.textAlign='left';
 }
 
 export function drawDeployed(t,S){

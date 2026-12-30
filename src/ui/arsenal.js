@@ -43,7 +43,7 @@ function arOriginalCardHTML(file){
     '<div class="card-body"><h3>'+arEsc(info.name||file)+'</h3><p class="real">'+arEsc((info.uses||[]).join(' · ')||'Sin equivalente CSN')+'</p>'+
     '<div class="wstats"><div><b>'+arEsc(info.verts||'?')+'</b><span>Vértices</span></div><div><b>'+arEsc((info.texSize||[]).join('×'))+'</b><span>Textura</span></div><div><b>'+arEsc((info.dims||[]).join(' × '))+'</b><span>Medidas</span></div></div>'+
     '<p class="note sub">'+arEsc(info.roles||'Sin asignación específica en el original.')+'</p>'+
-    '<div class="card-actions"><button type="button" class="btn ghost" data-au-file="'+arEsc(file)+'">🔊 Escuchar sonido original</button><button type="button" class="btn ghost" data-inspector-open>Ampliar</button></div></div></article>';
+    '<div class="card-actions"><button type="button" class="btn ghost" data-au-file="'+arEsc(file)+'">Escuchar sonido original</button><button type="button" class="btn ghost" data-inspector-open>Ampliar</button></div></div></article>';
 }
 
 function arOwnWeaponCardHTML(weapon){
@@ -109,7 +109,7 @@ function arDeployableCardHTML(prop){
   const spec={kind:'props',key:prop.key,file:prop.file,label:prop.label,inspect:true};
   return '<article class="catalog-card"><header><span class="tag amber">Juego original</span><span class="catalog-count">'+arEsc(prop.key)+'</span></header>'+
     arCard3dBox(spec,prop.label)+
-    '<div class="card-body"><h3>'+arEsc(prop.label)+'</h3><p class="note">'+arEsc(prop.note)+'</p><p class="note sub">Malla '+arEsc(prop.file)+' · Textura '+arEsc(prop.tex)+'</p><button type="button" class="btn ghost" data-au-deployable="'+arEsc(prop.key)+'">🔊 Escuchar sonido</button> <button type="button" class="inspector-open" data-inspector-open>Ver en 3D ampliado →</button></div></article>';
+    '<div class="card-body"><h3>'+arEsc(prop.label)+'</h3><p class="note">'+arEsc(prop.note)+'</p><p class="note sub">Malla '+arEsc(prop.file)+' · Textura '+arEsc(prop.tex)+'</p><button type="button" class="btn ghost" data-au-deployable="'+arEsc(prop.key)+'">Escuchar sonido</button> <button type="button" class="inspector-open" data-inspector-open>Ver en 3D ampliado →</button></div></article>';
 }
 
 function arBindCards(grid){
@@ -175,7 +175,7 @@ export function buildArsenal(){
     if(original){
       const originals=originalFiles.filter(file=>arCategoryHit((WEAPONS_ORIGINAL[file]||{}).cat||'Otros',arsFilter));
       grid.innerHTML='<div class="catalog-head" style="grid-column:1/-1"><h2>Armas</h2><span class="catalog-count">'+originalFiles.length+' originales</span>'+
-        '<button type="button" class="btn ghost glb-lab-open" data-glb-lab-open>📥 Probar arma .glb</button></div>'+
+        '<button type="button" class="btn ghost glb-lab-open" data-glb-lab-open>Probar arma .glb</button></div>'+
         originals.map(arOriginalCardHTML).join('');
     }else{
       if(!arsNationFilterTouched&&arsFilter==='Todas')arsFilter=ROLE_NAMES[0];

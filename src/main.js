@@ -84,7 +84,7 @@ async function launchConfigured(){
   if(!mission)return;
   G.campaignName=mission.id;G.campaignTitle=mission.title;G.campaignTurnLimit=mission.turnLimit;
   const lines=radioLines(mission.id);
-  if(lines[0]){toast('📻 '+lines[0]);log('📻 '+lines[0]);}
+  if(lines[0]){toast('Radio: '+lines[0]);log('Radio: '+lines[0]);}
   if(setup.mode==='tutorial')startTutorialFlow();
 }
 async function deployStoryChapter(chapterId){
@@ -393,7 +393,7 @@ const COMMANDER_CRATE_ABILITIES=[
 ];
 const TUT_TEXTS={
   undo:'Deshacer: vuelve atrás el último movimiento de tu soldado en este turno (botón ↶ del panel de acción).',
-  settings:'Ajustes: el botón de sonido (🔊) silencia o activa los efectos; la cámara se ajusta con Q/E, +/− y C.',
+  settings:'Ajustes: el botón «Sonido» silencia o activa los efectos; la cámara se ajusta con Q/E, +/− y C.',
   home:'Inicio: desde la partida, «Abandonar» te devuelve al menú sin borrar tu nación ni las monedas.',
   confirm:'Confirmar: «Terminar turno» cierra tu turno y deja actuar al rival. La vista 2D/3D se cambia sin tocar la partida.'
 };

@@ -17,7 +17,7 @@ export function placeCover(u,x,y){
   G.lastMoveUndo=null;spendEnergy(u,COVER_COST);u.covers--;
   G.map.obstacles.push({type:'shelf',x,y,hp:60,cover:true});
   playOnce(u,'interact');sfx('place');
-  log('🧱 '+u.role+' despliega cobertura en ('+(x+1)+','+(y+1)+'): 60 PV, estorba el paso y da cobertura. Quedan '+u.covers+'.');
+  log(''+u.role+' despliega cobertura en ('+(x+1)+','+(y+1)+'): 60 PV, estorba el paso y da cobertura. Quedan '+u.covers+'.');
   G.actionMode='move';updateUI();draw();
 }
 
@@ -43,7 +43,7 @@ export function sweepDetect(u,x,y){
   let found=0;
   G.units.filter(e=>e.alive&&e.team!==u.team&&e.invisible&&cheb(e,{x,y})<=1).forEach(e=>{e.invisible=false;e.invisTurns=0;found++;});
   playOnce(u,'interact');sfx('place');
-  log('📡 '+u.role+' barre la zona de ('+(x+1)+','+(y+1)+'): '+(found?('revela '+found+' enemigo(s) invisible(s).'):'no hay invisibles en el radio.'));
+  log(''+u.role+' barre la zona de ('+(x+1)+','+(y+1)+'): '+(found?('revela '+found+' enemigo(s) invisible(s).'):'no hay invisibles en el radio.'));
   G.actionMode='move';updateUI();draw();
 }
 
@@ -58,7 +58,7 @@ export function fireOrbital(u,x,y){
   G.lastMoveUndo=null;spendEnergy(u,ORB_COST);u.orbitals--;playOnce(u,'throw');sfx('boom');FX.shake=Math.max(FX.shake,10);
   if(typeof fx3Explosion==='function')fx3Explosion(x,y,'expl');
   fxBurst(x,y,18,'#8fd8ff');
-  log('🛰 '+u.role+' ('+u.team+') pide el láser orbital sobre ('+(x+1)+','+(y+1)+'): '+ORB_DMG+' de daño en esa casilla (no hay salpicadura).');
+  log(''+u.role+' ('+u.team+') pide el láser orbital sobre ('+(x+1)+','+(y+1)+'): '+ORB_DMG+' de daño en esa casilla (no hay salpicadura).');
   G.units.filter(t=>t.alive&&t.x===x&&t.y===y).forEach(t=>damage(t,ORB_DMG,'El láser orbital',u.team));
   if(G.drone&&G.drone.alive&&G.drone.x===x&&G.drone.y===y)damage(G.drone,ORB_DMG,'El láser orbital',u.team);
   G.actionMode='move';checkWin();updateUI();draw();
@@ -74,7 +74,7 @@ export function throwTranq(u,target){
   if(cheb(u,target)>TRANQ_RANGE){toast('El tranquilizante alcanza '+TRANQ_RANGE+' casillas.');return;}
   G.lastMoveUndo=null;spendEnergy(u,TRANQ_COST);u.tranqs--;playOnce(u,'throw');sfx('flash');
   applyStun(target);
-  log('💉 '+u.role+' dispara el tranquilizante a '+target.role+': queda aturdido su siguiente turno (sin daño).');
+  log(''+u.role+' dispara el tranquilizante a '+target.role+': queda aturdido su siguiente turno (sin daño).');
   G.actionMode='move';checkWin();updateUI();draw();
 }
 
@@ -95,7 +95,7 @@ export function waterCannon(u,target){
     px=nx;py=ny;
   }
   if(px!==target.x||py!==target.y){target.x=px;target.y=py;target.dx=px;target.dy=py;checkMines(target);}
-  log('💦 '+u.role+' ('+u.team+') dispara el cañón de agua: empuja a '+target.role+' hasta ('+(target.x+1)+','+(target.y+1)+') sin daño.');
+  log(''+u.role+' ('+u.team+') dispara el cañón de agua: empuja a '+target.role+' hasta ('+(target.x+1)+','+(target.y+1)+') sin daño.');
   G.actionMode='move';updateUI();draw();
 }
 
@@ -108,7 +108,7 @@ export function useToolkit(u){
   if(cheb(u,t)>TOOL_RANGE){toast('El kit alcanza '+TOOL_RANGE+' casillas.');return;}
   G.lastMoveUndo=null;spendEnergy(u,TOOL_COST);u.toolkits--;
   t.hp=Math.min(t.maxHp,t.hp+TOOL_HEAL);playOnce(u,'interact');sfx('place');
-  log('🔧 '+u.role+' repara la torreta de ('+(t.x+1)+','+(t.y+1)+'): +'+TOOL_HEAL+' PV (ahora '+t.hp+'/'+t.maxHp+').');
+  log(''+u.role+' repara la torreta de ('+(t.x+1)+','+(t.y+1)+'): +'+TOOL_HEAL+' PV (ahora '+t.hp+'/'+t.maxHp+').');
   updateUI();draw();
 }
 
@@ -121,7 +121,7 @@ export function useShield(u){
   if(u.energy<SHIELD_COST){toast('El escudo cuesta '+SHIELD_COST+' ⚡.');return;}
   G.lastMoveUndo=null;spendEnergy(u,SHIELD_COST);u.shields--;u.shieldT=SHIELD_TURNS;
   playOnce(u,'interact');sfx('place');
-  log('🛡 '+u.role+' levanta el escudo antidisturbios: recibe un 55 % del daño durante '+SHIELD_TURNS+' turno.');
+  log(''+u.role+' levanta el escudo antidisturbios: recibe un 55 % del daño durante '+SHIELD_TURNS+' turno.');
   updateUI();draw();
 }
 
@@ -135,7 +135,7 @@ export function fireArtillery(u,x,y){
   G.lastMoveUndo=null;spendEnergy(u,ARTY_COST);u.arty--;playOnce(u,'throw');sfx('boom');FX.shake=Math.max(FX.shake,13);
   if(typeof fx3Explosion==='function')fx3Explosion(x,y,'expl');
   fxBurst(x,y,26,'#ff9640');
-  log('💥 '+u.role+' ('+u.team+') pide artillería sobre ('+(x+1)+','+(y+1)+'): '+ARTY_DMG+' de daño en el centro y 35 alrededor.');
+  log(''+u.role+' ('+u.team+') pide artillería sobre ('+(x+1)+','+(y+1)+'): '+ARTY_DMG+' de daño en el centro y 35 alrededor.');
   G.units.filter(t=>t.alive&&cheb(t,{x,y})<=1).forEach(t=>damage(t,t.x===x&&t.y===y?ARTY_DMG:35,'La artillería',u.team));
   if(G.drone&&G.drone.alive&&cheb(G.drone,{x,y})<=1)damage(G.drone,G.drone.x===x&&G.drone.y===y?ARTY_DMG:35,'La artillería',u.team);
   G.map.obstacles.filter(o=>cheb(o,{x,y})<=1).forEach(o=>{if(o.type==='crate')o.hp-=ARTY_DMG;});
@@ -157,7 +157,7 @@ export function throwTrunk(u,x,y){
   if(!cells.length){toast('La línea no cabe en el tablero desde ahí.');return;}
   G.lastMoveUndo=null;spendEnergy(u,TRUNK_COST);u.trunks--;playOnce(u,'throw');sfx('boom');FX.shake=Math.max(FX.shake,10);
   cells.forEach(c=>{if(typeof fx3Explosion==='function')fx3Explosion(c.x,c.y,'expl');fxBurst(c.x,c.y,14,'#b8d94e');});
-  log('🌳 '+u.role+' ('+u.team+') golpea con el Trunkquilizer en línea: '+TRUNK_DMG+' de daño en '+cells.length+' casillas.');
+  log(''+u.role+' ('+u.team+') golpea con el Trunkquilizer en línea: '+TRUNK_DMG+' de daño en '+cells.length+' casillas.');
   G.units.filter(t=>t.alive&&cells.some(c=>c.x===t.x&&c.y===t.y)).forEach(t=>damage(t,TRUNK_DMG,'El Trunkquilizer',u.team));
   if(G.drone&&G.drone.alive&&cells.some(c=>c.x===G.drone.x&&c.y===G.drone.y))damage(G.drone,TRUNK_DMG,'El Trunkquilizer',u.team);
   G.map.obstacles.filter(o=>cells.some(c=>c.x===o.x&&c.y===o.y)).forEach(o=>{if(o.type==='crate')o.hp-=TRUNK_DMG;});
@@ -174,7 +174,7 @@ export function throwBees(u,target){
   if(cheb(u,target)>BEES_RANGE){toast('La bomba de abejas alcanza '+BEES_RANGE+' casillas.');return;}
   G.lastMoveUndo=null;spendEnergy(u,BEES_COST);u.bees--;playOnce(u,'throw');
   target.beesT=BEES_TURNS;target.beesTeam=u.team;
-  log('🐝 '+u.role+' lanza la bomba de abejas a '+target.role+': '+BEES_DMG+' de daño por turno durante '+BEES_TURNS+' turnos.');
+  log(''+u.role+' lanza la bomba de abejas a '+target.role+': '+BEES_DMG+' de daño por turno durante '+BEES_TURNS+' turnos.');
   G.actionMode='move';updateUI();draw();
 }
 
@@ -190,7 +190,7 @@ export function throwMolotov(u,x,y){
   G.lastMoveUndo=null;spendEnergy(u,MOLOTOV_COST);u.molotovs--;playOnce(u,'throw');sfx('boom');
   if(typeof fx3Proj==='function')fx3Proj(u,{x,y},'m67');
   G.smoke.push({x,y,team:u.team,left:MOLOTOV_TURNS,kind:'fuego'});
-  log('🔥 '+u.role+' ('+u.team+') lanza un molotov a ('+(x+1)+','+(y+1)+'): fuego de '+MOLOTOV_TURNS+' rondas, '+MOLOTOV_DMG+' de daño por turno en radio 1 (no corta la visión).');
+  log(''+u.role+' ('+u.team+') lanza un molotov a ('+(x+1)+','+(y+1)+'): fuego de '+MOLOTOV_TURNS+' rondas, '+MOLOTOV_DMG+' de daño por turno en radio 1 (no corta la visión).');
   G.actionMode='move';updateUI();draw();
 }
 
@@ -216,7 +216,7 @@ export function teleportUnit(u,x,y){
   G.lastMoveUndo=null;spendEnergy(u,TELE_COST);u.teleports--;
   const fx0=u.x,fy0=u.y;u.x=x;u.y=y;u.dx=x;u.dy=y;u.movedThisTurn=true;
   playOnce(u,'interact');sfx('flash');
-  log('🌀 '+u.role+' se teletransporta de ('+(fx0+1)+','+(fy0+1)+') a ('+(x+1)+','+(y+1)+').');
+  log(''+u.role+' se teletransporta de ('+(fx0+1)+','+(fy0+1)+') a ('+(x+1)+','+(y+1)+').');
   checkMines(u);checkOverwatch(u);pickupLoot(u);
   G.actionMode='move';updateUI();draw();
 }
@@ -234,7 +234,7 @@ export function throwSmoke(u,x,y){
   if(!G.smoke)G.smoke=[];
   const tiles=[{x,y},{x:x+1,y},{x:x-1,y},{x,y:y+1},{x,y:y-1}].filter(t=>t.x>=0&&t.y>=0&&t.x<W&&t.y<H);
   tiles.forEach(t=>{if(!smokeAt(t.x,t.y))G.smoke.push({x:t.x,y:t.y,team:u.team,left:SMOKE_TURNS,untilRound:G.round+SMOKE_TURNS});});
-  log('💨 '+u.role+' ('+u.team+') lanza una M18: cortina de humo sobre ('+(x+1)+','+(y+1)+') y sus casillas adyacentes. La visión a través del humo queda bloqueada '+SMOKE_TURNS+' rondas; el movimiento, no.');
+  log(''+u.role+' ('+u.team+') lanza una M18: cortina de humo sobre ('+(x+1)+','+(y+1)+') y sus casillas adyacentes. La visión a través del humo queda bloqueada '+SMOKE_TURNS+' rondas; el movimiento, no.');
   fxBurst(x,y,10,'#cfd4d9');
   G.actionMode='move';updateUI();draw();
 }

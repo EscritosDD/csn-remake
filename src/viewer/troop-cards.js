@@ -74,7 +74,7 @@ export function renderTroopCards(characters,files){
   const visible=worldRoster.map((entry,index)=>({entry,index})).filter(({entry})=>
     (tcState.role==='Todas'||(entry.role||'Sin rol')===tcState.role));
   grid.innerHTML='<div class="catalog-head" style="grid-column:1/-1"><h2>Personajes</h2><span class="catalog-count">'+worldRoster.length+' tropas'+(original?' · '+tcWeaponFiles.length+' armas':'')+'</span>'+
-    '<button type="button" class="btn ghost glb-lab-open" data-glb-lab-open>📥 Probar personaje .glb</button></div>'+
+    '<button type="button" class="btn ghost glb-lab-open" data-glb-lab-open>Probar personaje .glb</button></div>'+
     (visible.length?visible.map(({entry,index})=>tcTroopCardHTML(entry,index)).join(''):'<p class="sub" style="grid-column:1/-1">No hay tropas para este filtro.</p>');
   visible.forEach(({entry})=>{const card=grid.querySelector('[data-troop-key="'+tcEsc(entry.key)+'"]');if(card){
     const open=card.querySelector('[data-inspector-open]');if(open)open.onclick=event=>{event.stopPropagation();tcOpenCard(card);};

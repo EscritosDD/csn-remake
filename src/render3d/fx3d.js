@@ -138,7 +138,7 @@ export function updateHover3D(w,h){
       if(p>0){
         const flk=foe.role&&isFlanked(sel,foe),covLvl=coverLevel(foe,sel);
         const fo=falloffFactor(sel,foe,w2),eff=Math.max(1,Math.round(w2.dmg*fo));
-        txt='Acierto '+p+'% · '+eff+' daño'+(fo<1?' · −'+Math.round((1-fo)*100)+'% distancia':'')+(flk?' · ⚡ Flanqueo':covLvl>0?' · 🛡️ Cobertura '+covLvl+' (−'+[0,12,25,40][covLvl]+'%)':'');
+        txt='Acierto '+p+'% · '+eff+' daño'+(fo<1?' · −'+Math.round((1-fo)*100)+'% distancia':'')+(flk?' · ⚡ Flanqueo':covLvl>0?' · Cobertura '+covLvl+' (−'+[0,12,25,40][covLvl]+'%)':'');
         cls=covLvl>0?'cov':'';
       } else {
         txt=foe.invisible?'Invisible':(smokeBlocksLOS(sel,foe)?'Sin tiro · humo M18':'Sin tiro · fuera de alcance/VDV');
@@ -148,21 +148,21 @@ export function updateHover3D(w,h){
     } else if(bar&&(G.actionMode==='shoot'||G.actionMode==='pistol')){
       const w2=G.actionMode==='pistol'?WEAPONS[PISTOL]:WEAPONS[sel.weapon];
       const ok=cheb(sel,bar)<=w2.rng&&hasLOS(sel,bar)&&!smokeBlocksLOS(sel,bar);
-      txt=ok?'💥 Barril · 70 daño en área':'Sin tiro al barril';cls=ok?'':'bad';wy=1.25;show=true;
+      txt=ok?'Barril · 70 daño en área':'Sin tiro al barril';cls=ok?'':'bad';wy=1.25;show=true;
     } else if(ob&&ob.type==='crate'&&(G.actionMode==='shoot'||G.actionMode==='pistol')){
       const w2=G.actionMode==='pistol'?WEAPONS[PISTOL]:WEAPONS[sel.weapon];
       const ok=cheb(sel,ob)<=w2.rng&&hasLOS(sel,ob)&&!smokeBlocksLOS(sel,ob);
-      txt=ok?('📦 Caja · '+ob.hp+'/'+ob.maxHp+' PV'):'Sin tiro a la caja';cls=ok?'':'bad';wy=1.1;show=true;
+      txt=ok?('Caja · '+ob.hp+'/'+ob.maxHp+' PV'):'Sin tiro a la caja';cls=ok?'':'bad';wy=1.1;show=true;
     } else if(G.actionMode==='grenade'&&cheb(sel,hoverTile)<=3&&cheb(sel,hoverTile)>0){
-      txt='💣 Granada M67 · 75 daño área';wy=0.95;show=true;
+      txt='Granada M67 · 75 daño área';wy=0.95;show=true;
     } else if(G.actionMode==='smoke'&&cheb(sel,hoverTile)<=4&&cheb(sel,hoverTile)>0){
-      txt='💨 Cortina M18 · 2 rondas';wy=0.95;show=true;
+      txt='Cortina M18 · 2 rondas';wy=0.95;show=true;
     } else if(G.actionMode==='flash'&&cheb(sel,hoverTile)<=4){
       txt='✸ Aturdidora M84 · −6⚡ / −25%';wy=0.95;show=true;
     } else if(G.actionMode==='move'&&reachable(sel,sel.energy).has(hx+','+hy)){
       const cost=reachable(sel,sel.energy).get(hx+','+hy);moveCost=cost;
       const hasC=[[1,0],[-1,0],[0,1],[0,-1]].some(dd=>!!obAt(hx+dd[0],hy+dd[1]));
-      txt='−'+cost+' ⚡'+(hasC?' · 🛡️ Cobertura aquí':'');cls=hasC?'cov':'';wy=0.95;show=true;
+      txt='−'+cost+' ⚡'+(hasC?' · Cobertura aquí':'');cls=hasC?'cov':'';wy=0.95;show=true;
     }
   }
   if(!show){setEnergyPreview(0);tip.style.display='none';return;}
@@ -215,15 +215,15 @@ export function updateUnitHuds3D(w,h){
     if(!un.alive)return;
     const rx=un.dx!=null?un.dx:un.x,ry=un.dy!=null?un.dy:un.y;
     const tags=[];
-    if(un.overwatch)tags.push('👁');
-    if(un.stunned)tags.push('💫');
-    if(un.invisible)tags.push('👻');
+    if(un.overwatch)tags.push('VIGILANCIA');
+    if(un.stunned)tags.push('ATURDIDO');
+    if(un.invisible)tags.push('INVISIBLE');
     if(un.suppressed)tags.push('−2⚡');
     syncEntity('u:'+un.id,rx,ry,un.hp,un.maxHp,un.team,tags.join(' '),un.vetLevel,un.energy,un.maxEnergy,G.selected===un);
   });
   if(G.drone&&G.drone.alive){
     const d=G.drone,rx=d.dx!=null?d.dx:d.x,ry=d.dy!=null?d.dy:d.y;
-    syncEntity('drone',rx,ry,d.hp,d.maxHp,'A','🤖 DRON',0);
+    syncEntity('drone',rx,ry,d.hp,d.maxHp,'A','DRON',0);
   }
   T3.hudPool.forEach((rec,k)=>{if(!seen.has(k)){rec.el.remove();T3.hudPool.delete(k);}});
 }
