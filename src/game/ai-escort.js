@@ -1,6 +1,6 @@
 import { cheb, angleToFacing } from '../core/geometry.js';
 import { reachable, blocked, pathDist, coverLevel, hasLOS, heightAt, moveCostOf, hitChance } from './board.js';
-import { aiHeightAdjust } from './ai-height.js';
+import { aiHeightAdjust, aiTurretSpot } from './ai-height.js';
 import { spendEnergy, explodeBarrel, checkOverwatch, pickupLoot, tryShoot, throwGrenade, canHealSpecial, unitHasAction } from './combat.js';
 import { escortExt, isExtraction, domZones, inDomZone } from '../ui/ui-shell.js';
 import { checkMines, placeMine, mineAt, deployTurret, throwFlash, guideDrone, useSpecial, FLASH_COST, FLASH_RANGE } from './missions.js';
@@ -219,7 +219,8 @@ export function aiEscort({u,G,drone,w,enemies,target,hardAI}){
         if(!u.alive||!G||G.over)return true;
         if(unitHasAction(u,'deploy')&&u.energy>=5&&(d.x>=3||enemies.some(e=>cheb(u,e)<=7))&&!G.deployed.some(t=>t.alive&&t.team===u.team)){
           const spots=[[1,0],[0,1],[0,-1],[-1,0]].map(dd=>({x:u.x+dd[0],y:u.y+dd[1]})).filter(p=>p.x>=0&&p.y>=0&&p.x<W&&p.y<H&&!blocked(p.x,p.y));
-          if(spots.length)deployTurret(u,spots[0].x,spots[0].y);
+          const spot=aiTurretSpot(u,spots,blocked);
+          if(spot)deployTurret(u,spot.x,spot.y);
         }
         if(unitHasAction(u,'smoke')&&(u.smokes||0)>0&&u.energy>=2&&!smokeAt(d.x,d.y)){
           const shooterThreat=enemies.find(e=>cheb(e,d)<=8&&hasLOS(e,d)&&!smokeBlocksLOS(e,d));

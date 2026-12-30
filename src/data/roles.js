@@ -16,6 +16,17 @@ export const ROLES={
 
 export const ROLE_NAMES=Object.keys(ROLES);
 
+export const NATION_ROLE_CAP=2;
+
+export function nationRoleCapExceeded(roles){
+  const counts={};
+  for(const role of roles||[]){
+    counts[role]=(counts[role]||0)+1;
+    if(counts[role]>NATION_ROLE_CAP)return role;
+  }
+  return null;
+}
+
 export const DEFAULT_SQUADS={2:['Comando','Francotirador'],4:['Comando','Francotirador','Médico','Ingeniero'],5:['Comando','Francotirador','Médico','Ingeniero','Espía']};
 
 export const ROLE_LOOK={

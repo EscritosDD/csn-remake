@@ -120,7 +120,7 @@ async function mirror() {
         });
         rec.rounds.push(r.rounds);
         if (!r.over) rec.guard++;
-        else if (!r.winner) { rec.draws++; score += 0.25; }
+        else if (!r.winner || r.winner === 'draw') { rec.draws++; score += 0.25; }
         else if (r.winner === 'A') { rec.winsA++; score += 0.5; }
         else rec.winsB++;
         if (!rec.heat) rec.heat = r.heat;
@@ -171,7 +171,7 @@ async function ablation() {
         const r = await playGame(g, { mode, map, fmt: 5, seed, world: g.WORLD_ORIGINAL, ...squads });
         pair.rounds += r.rounds;
         if (!r.over) pair.guard++;
-        else if (!r.winner) pair.draws++;
+        else if (!r.winner || r.winner === 'draw') pair.draws++;
         else if (r.winner === side) pair.candWins++;
         const k = side + ':' + entry.role + ':' + entry.weapon;
         const st = r.stats[k] || { dmg: 0, kills: 0, acts: 0 };

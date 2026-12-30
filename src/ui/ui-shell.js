@@ -1,5 +1,5 @@
 import { NATIONS, NATION_ART } from '../data/nations.js';
-import { ROLES, ROLE_NAMES, BODIES, DEFAULT_SQUADS, ROLE_PORTRAIT } from '../data/roles.js';
+import { ROLES, ROLE_NAMES, BODIES, DEFAULT_SQUADS, ROLE_PORTRAIT, NATION_ROLE_CAP, nationRoleCapExceeded } from '../data/roles.js';
 import { WEAPONS } from '../data/weapons.js';
 import { CAMPAIGN_MISSIONS, TUTORIAL_MISSION, SKIRMISH_GEO, MAP_DEFS, rosterKey } from '../data/maps.js';
 import { NATION_MAP_IDS, nationMapInfo, nationMapModesText } from '../data/nation-maps.js';
@@ -614,7 +614,20 @@ export function squadRows(containerId,team){
     };
     csel.onchange=()=>{if(!setup.squadChars[team])setup.squadChars[team]={};setup.squadChars[team][i]=csel.value;paint();};
     wsel.onchange=()=>{if(nation&&!fixedDef&&!aiRival)nationLoadoutSet(team,rsel.value||role,wsel.value);paint();};
-    rsel.onchange=fill;fill();
+    let lastRole=rsel.value||role;
+    rsel.onchange=()=>{
+      if(nation&&!fixedDef){
+        const roles=[...el.querySelectorAll('select[data-kind="role"]')].map(x=>x.value);
+        if(nationRoleCapExceeded(roles)){
+          rsel.value=lastRole;
+          toast('En Nación caben como máximo '+NATION_ROLE_CAP+' soldados del mismo rol por escuadra.');
+          return;
+        }
+      }
+      lastRole=rsel.value;
+      fill();
+    };
+    fill();
   }
 }
 

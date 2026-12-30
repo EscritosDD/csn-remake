@@ -116,7 +116,7 @@ test('el configurador ofrece la rotación con teatro y modos y conserva los comp
   assert.match(css, /\.map-group-head\{[^}]*font-size:18px/);
 });
 
-test('la IA valora la altura según el alcance y defiende la baliza con tiro limpio', async () => {
+test('la IA valora la altura según el alcance y aguanta la baliza aunque no tenga tiro limpio', async () => {
   const { aiHeightAdjust, aiObjectiveHold } = await import('../src/game/ai-height.js');
   assert.ok(aiHeightAdjust(1, 0, 9) < aiHeightAdjust(1, 0, 5));
   assert.ok(aiHeightAdjust(1, 0, 5) < aiHeightAdjust(1, 0, 3));
@@ -125,10 +125,10 @@ test('la IA valora la altura según el alcance y defiende la baliza con tiro lim
   assert.equal(aiHeightAdjust(1, 1, 9), 0);
   assert.ok(aiHeightAdjust(0, 1, 9) > 0);
   assert.equal(aiObjectiveHold('baliza', true, true), true);
-  assert.equal(aiObjectiveHold('baliza', true, false), false);
+  assert.equal(aiObjectiveHold('baliza', true, false), true);
   assert.equal(aiObjectiveHold('baliza', false, true), false);
   assert.equal(aiObjectiveHold('eliminacion', true, true), false);
   const ai = fs.readFileSync(path.join(root, 'src', 'game', 'ai.js'), 'utf8');
   assert.match(ai, /aiHeightAdjust\(heightAt\(x,y\)/);
-  assert.match(ai, /aiObjectiveHold\(effMode\(G\),inBeacon\(u\.x,u\.y\),hasCleanShot\)/);
+  assert.match(ai, /aiObjectiveHold\(effMode\(G\),inBeacon\(u\.x,u\.y\)\)/);
 });

@@ -2,9 +2,9 @@ import { secondaryWeaponId } from '../data/nation-kit.js';
 import { WEAPONS, PISTOL } from '../data/weapons.js';
 import { cheb, dist, angleToFacing } from '../core/geometry.js';
 import { rng } from '../core/rng.js';
-import { effMode, domZones, domControl, inDomZone, isExtraction } from '../ui/ui-shell.js';
+import { effMode, domZones, domControl, inDomZone, isExtraction, escortExt } from '../ui/ui-shell.js';
 import { blocked, coverLevel, coverBonus, hasLOS, heightAt, hitChance, inBeacon, moveCostOf, obAt, pathDist, reachable, smokeAt, smokeBlocksLOS } from './board.js';
-import { aiHeightAdjust, aiObjectiveHold } from './ai-height.js';
+import { aiHeightAdjust, aiObjectiveHold, aiBeaconApproach, aiTurretSpot } from './ai-height.js';
 import { log, playOnce, checkOverwatch, pickupLoot, tryShoot, unitHasAction, canSnipeSpecial, throwGrenade } from './combat.js';
 import { checkMines, mineAt, placeMine, deployTurret, captureTurret, throwFlash, useSpecial, FLASH_COST, FLASH_RANGE, MINE_COST } from './missions.js';
 import { throwGas, placeCover, sweepDetect, throwTranq, waterCannon, useToolkit, useShield, fireArtillery, throwBees, throwMolotov, placeHealthCrate, throwSmoke, GAS_COST, COVER_COST, SWEEP_COST, TRANQ_COST, TRANQ_RANGE, WATER_COST, WATER_RANGE, TOOL_COST, TOOL_RANGE, SHIELD_COST, ARTY_COST, ARTY_RANGE, BEES_COST, BEES_RANGE, MOLOTOV_COST, CRATE_COST } from './gadgets.js';
@@ -16,7 +16,28 @@ export function aiUnitAct(u){
     setTimeout(()=>{
       if(!G||G.over||!u.alive)return res();
       const enemies=G.units.filter(e=>e.alive&&e.team!==u.team&&!e.invisible);
-      if(!enemies.length)return res();
+      if(!enemies.length){
+        if(!G.units.some(e=>e.alive&&e.team!==u.team))return res();
+        const drone0=(effMode(G)==='escolta'&&G.drone&&G.drone.alive)?G.drone:null;
+        let goal0={x:5,y:5};
+        if(drone0&&u.team==='A')goal0=drone0;
+        else if(drone0)goal0=escortExt()[0];
+        else if(effMode(G)==='dominacion')goal0=domZones()[1].tiles[0];
+        else if(BEACON&&BEACON.length)goal0=BEACON[0];
+        const inObj0=effMode(G)==='baliza'?inBeacon(u.x,u.y):(drone0&&u.team==='A'?dist(u,drone0)<=1:cheb(u,goal0)<=1);
+        if(!inObj0&&!u.movedThisTurn&&u.energy>=moveCostOf(u)){
+          const reach0=reachable(u,Math.max(0,u.energy-3));
+          let best0=null,bestS0=1e9;
+          reach0.forEach((d,k)=>{const [x,y]=k.split(',').map(Number);const sc=pathDist({x,y},goal0)*3+d*0.45+aiHeightAdjust(heightAt(x,y),0,WEAPONS[u.weapon].rng);if(sc<bestS0){bestS0=sc;best0={x,y,d};}});
+          if(best0&&(best0.x!==u.x||best0.y!==u.y)){
+            const ff=angleToFacing(best0.x-u.x,best0.y-u.y);if(ff!=null)u.facing=ff;
+            u.x=best0.x;u.y=best0.y;u.energy-=best0.d;u.movedThisTurn=true;checkMines(u);checkOverwatch(u);pickupLoot(u);
+            if(!u.alive||!G||G.over)return res();
+          }
+        }
+        if(u.alive&&u.energy>=3&&!u.overwatch&&!u.stunned){u.energy-=3;u.overwatch=true;log('IA: '+u.role+' se queda en vigilancia.');}
+        return res();
+      }
       enemies.sort((a,b)=>dist(u,a)-dist(u,b));
       let target=enemies[0];
       const w=WEAPONS[u.weapon];
@@ -50,7 +71,8 @@ export function aiUnitAct(u){
       /* Ingeniero Veterano/Élite: despliega su torreta si le queda energía tras acercarse */
       if(hardAI&&u.role==='Ingeniero'&&u.energy>=5&&!G.deployed.some(t=>t.alive&&t.team===u.team)){
         const spots=[[1,0],[-1,0],[0,1],[0,-1]].map(d=>({x:u.x+d[0],y:u.y+d[1]})).filter(p=>!blocked(p.x,p.y));
-        if(spots.length&&cheb(u,target)<=6){deployTurret(u,spots[0].x,spots[0].y);}
+        const spot=aiTurretSpot(u,spots,blocked);
+        if(spot&&cheb(u,target)<=6){deployTurret(u,spot.x,spot.y);}
       }
       if(u.role==='Espía'&&u.energy>=6&&cheb(u,target)>3&&cheb(u,target)<=8){useSpecial(u,null);}
       /* Capitán Veterano/Élite: da su orden al aliado con más arma y menos energía */
@@ -86,24 +108,28 @@ export function aiUnitAct(u){
           goal=nearestZTile(zone);goalZone=zone;
         }
       } else if(drone){
-        /* Escolta: la defensa juega el objetivo, no solo a eliminar:
-           marcha a interceptar al dron y se planta en su ruta; quien ya
-           lo tiene a tiro y con visión no se mueve y le dispara. */
-        goal=drone;
-      } else if(effMode(G)==='baliza'&&!inBeacon(u.x,u.y)&&(hardAI||rng()<0.65)){
+        /* Escolta: la defensa juega el objetivo, no solo a eliminar.
+           Quien ya tiene el dron cerca lo encara; el resto se planta
+           en la extracción en vez de abandonar el este persiguiéndolo:
+           medido en el Ciclo 8, partir la defensa empeora el agregado. */
+        if(cheb(u,drone)<=w.rng+2)goal=drone;
+        else goal=escortExt().slice().sort((a,b)=>pathDist(u,a)-pathDist(u,b))[0];
+      } else if(effMode(G)==='baliza'&&!inBeacon(u.x,u.y)&&(hardAI||rng()<(G.difficulty==='recluta'?0.5:0.85))){
         goal=BEACON.slice().sort((a,b)=>pathDist(u,a)-pathDist(u,b))[0];
       }
       const hasCleanShot=target&&cheb(u,target)<=w.rng&&hasLOS(u,target)&&!smokeBlocksLOS(u,target);
       const lateStall=(!goalZone&&!drone&&G.round>=12);
       const holdFireDom=goalZone&&hasCleanShot&&(w.rng>=8||enemies.some(e=>cheb(u,e)<=4));
-      const holdObjective=aiObjectiveHold(effMode(G),inBeacon(u.x,u.y),hasCleanShot);
-      if(!u.movedThisTurn&&!holdObjective&&(goalZone?(!inDomZone(u.x,u.y,goalZone)&&!holdFireDom):(cheb(u,goal)>w.rng||!hasLOS(u,goal)||smokeBlocksLOS(u,goal)))){
+      const holdObjective=aiObjectiveHold(effMode(G),inBeacon(u.x,u.y));
+      const goalIsBeacon=effMode(G)==='baliza'&&goal&&BEACON.some(b=>b.x===goal.x&&b.y===goal.y);
+      const goalIsExtraction=!!drone&&goal&&isExtraction(goal.x,goal.y);
+      if(!u.movedThisTurn&&!holdObjective&&(goalZone?(!inDomZone(u.x,u.y,goalZone)&&!holdFireDom):(goalIsBeacon?!inBeacon(u.x,u.y):(goalIsExtraction?cheb(u,goal)>1:(cheb(u,goal)>w.rng||!hasLOS(u,goal)||smokeBlocksLOS(u,goal)))))){
         const canRecruitSkip=G.difficulty==='recluta';
         const reserveBudget=(u.energy>w.cost&&cheb(u,goal)<=w.rng+4)?w.cost:((!drone&&!lateStall&&G.round>=2&&u.energy>=moveCostOf(u)+3&&!canRecruitSkip)?3:0);
         const reach=reachable(u,Math.max(0,u.energy-reserveBudget));
         let best=null,bestScore=1e9;
         const distW=lateStall?4.8:(G.round>=10?3.4:(G.round<=2?2.8:2.5));
-        const optApproach=goalZone?(w.rng>=8?4:1):(lateStall?0:(G.round>=10?(w.rng>=8?4:2):(w.rng>=8?(G.round===1?10:7):(w.rng>=5?4:(G.round<=2?2:2)))));
+        const optApproach=goalZone?(w.rng>=8?4:1):(goalIsExtraction?0:(goalIsBeacon?aiBeaconApproach(w.rng,G.units.filter(a=>a.alive&&a.team===u.team&&a!==u).length):(lateStall?0:(G.round>=10?(w.rng>=8?4:2):(w.rng>=8?(G.round===1?10:7):(w.rng>=5?4:(G.round<=2?2:2)))))));
         const alliesNow=G.units.filter(a=>a.alive&&a.team===u.team&&a!==u);
         reach.forEach((d,k)=>{
           const [x,y]=k.split(',').map(Number);
@@ -298,8 +324,8 @@ export function aiUnitAct(u){
       /* Escolta: si el dron está sin escolta pegada o tocado, concentrar fuego; si está bien escoltado, castiga al escolta crítico o presiona al dron */
       if(drone&&cheb(u,drone)<=w.rng&&hasLOS(u,drone)&&hitChance(u,drone,w)>0){
         if(hardAI&&unitHasAction(u,'special')&&canSnipeSpecial(u)&&!drone.movedThisTurn&&u.energy>=w.cost+3){useSpecial(u,drone);return res();}
-        const weakEscort=G.units.some(a=>a.alive&&a.team==='A'&&a.hp<=50&&cheb(u,a)<=w.rng&&hasLOS(u,a)&&!smokeBlocksLOS(u,a));
-        if(!droneGuarded||!weakEscort){
+        const hittableEscort=G.units.some(a=>a.alive&&a.team==='A'&&!a.invisible&&cheb(u,a)<=w.rng&&hasLOS(u,a)&&!smokeBlocksLOS(u,a)&&hitChance(u,a,w)>0);
+        if(!droneGuarded||drone.hp<=120||!hittableEscort){
           let dshots=0;
           const maxDShots=(!droneGuarded||hardAI)?3:(drone.hp<=170?2:1);
           while(u.energy>=w.cost&&dshots<maxDShots&&G.drone&&G.drone.alive){if(!tryShoot(u,drone,u.weapon,null))break;dshots++;}
@@ -320,7 +346,7 @@ export function aiUnitAct(u){
       const maxShots=(G.round===1&&w.rng>=8)?1:3;
       while(target&&u.energy>=w.cost&&shots<maxShots){if(!tryShoot(u,target,u.weapon,null))break;shots++;if(!target.alive)target=pickShootTarget();}
       if(u.energy>=1&&target&&cheb(u,target)<=3&&u.energy<w.cost)tryShoot(u,target,secondaryWeaponId(),null);
-      if(u.alive&&u.energy>=3&&shots===0&&!u.overwatch&&!u.stunned&&!lateStall&&rng()<(G.round===1?0.5:0.75)){u.energy-=3;u.overwatch=true;log('IA: '+u.role+' se queda en vigilancia.');}
+      if(u.alive&&u.energy>=3&&shots===0&&!u.overwatch&&!u.stunned&&rng()<((effMode(G)==='baliza'&&inBeacon(u.x,u.y))||(drone&&isExtraction(u.x,u.y))?1:(G.round===1?0.5:0.75))){u.energy-=3;u.overwatch=true;log('IA: '+u.role+' se queda en vigilancia.');}
       res();
     },420);
   });
