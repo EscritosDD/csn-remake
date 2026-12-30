@@ -409,7 +409,7 @@ export function endGame(winner,reason){
       if(dailyRecord.reward)packGrant('academia','desafio-diario');
     }
     const dailyLinkParam=dailyLinkEncode(G.dailyChallenge,dailyResult,G.dailyMoves||[]);
-    const dailyBase=typeof window!=='undefined'&&window.location?window.location.origin+window.location.pathname:'';
+    const dailyBase=typeof window!=='undefined'&&window.location?(window.location.origin&&window.location.origin!=='null'?window.location.origin+window.location.pathname:window.location.href.split(/[?#]/)[0]):'';
     const dailyUrl=dailyLinkParam?dailyBase+'?reto='+dailyLinkParam:null;
     G._daily={challenge:G.dailyChallenge,result:dailyResult,record:dailyRecord,
       linkParam:dailyLinkParam,url:dailyUrl,
