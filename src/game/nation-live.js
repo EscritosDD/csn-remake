@@ -11,7 +11,7 @@ export const NATION_LIVE_SCORE_MAX=100;
 export const NATION_LIVE_CENICIENTA_COUNT=3;
 export const NATION_LIVE_CENICIENTA_NEGATIVE_FACTOR=0.5;
 export const NATION_LIVE_CENICIENTA_AIM_BONUS=2;
-export const NATION_LIVE_EXCLUDED_MODES=['guerra','campana','tutorial'];
+export const NATION_LIVE_EXCLUDED_MODES=['guerra','campana','tutorial','historia'];
 
 export function nationLiveTodayStr(now){
   const d=now instanceof Date?now:new Date();

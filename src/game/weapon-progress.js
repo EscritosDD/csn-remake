@@ -306,7 +306,7 @@ export function packAwardForMatch(result,state){
   const data=wpState(state);
   const gate=result||{};
   const eligible=!!gate.nationWorld&&gate.opp==='ia'&&gate.mode!=='campana'&&
-    gate.mode!=='tutorial'&&!gate.isTutorial;
+    gate.mode!=='historia'&&gate.mode!=='tutorial'&&!gate.isTutorial;
   if(!eligible)return {eligible:false,awards:[],streak:data.meta.streak,packs:packCounts(data),state:data};
   const day=typeof gate.day==='string'?gate.day:packDayKey(gate.now);
   const awards=[];

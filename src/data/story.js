@@ -36,31 +36,46 @@ export const STORY_ERAS = [
 export const STORY_CHAPTERS = [
   {
     id: 'el-relevo', title: 'El relevo', era: 'gran-guerra', nations: ['fr'],
-    mode: 'eliminacion', map: 'patio', mechanic: 'Cobertura y supresión: aguantar la línea.',
+    mode: 'baliza', map: 'nieve01', mechanic: 'Cobertura y supresión: aguantar la línea.',
+    theatre: 'Frente occidental · trincheras', objective: 'Aguanta la baliza central durante 5 turnos sin que la facción rival entre en la zona, o elimina a su escuadra.',
+    squad: ['Comando', 'Artillero', 'Médico', 'Ingeniero'], rivalName: 'Columna de la Niebla',
+    rival: ['Comando', 'Francotirador', 'Espía'], difficulty: 'recluta',
     note: 'El frente occidental se estancó en trincheras que apenas se movían en años. Relevos como este se hacían de noche y en silencio, porque sostener unos metros costaba vidas. La simulación estudia esa paciencia: cubrir, esperar y no regalar la posición.',
     music: 'Armónica y piano de salón; el motivo francés entra en un clarinete cansado.'
   },
   {
     id: 'barro-y-alambre', title: 'Barro y alambre', era: 'gran-guerra', nations: ['ca'],
-    mode: 'eliminacion', map: 'skirmish04', mechanic: 'Avance por cobertura entre obstáculos.',
+    mode: 'eliminacion', map: 'selva01', mechanic: 'Avance por cobertura entre obstáculos.',
+    theatre: 'Frente occidental · terreno roto', objective: 'Avanza de cobertura en cobertura y elimina a la escuadra rival de ejercicio.',
+    squad: ['Comando', 'Espía', 'Francotirador', 'Capitán'], rivalName: 'Partida del Alambre',
+    rival: ['Comando', 'Artillero', 'Ingeniero', 'Médico'], difficulty: 'veterano',
     note: 'Las tropas canadienses se ganaron fama de tropas de asalto en los frentes de barro y alambre de espino. Cada avance se preparaba con artillería y se pagaba en terreno ganado a palmos. Aquí se estudia el salto corto de cobertura en cobertura.',
     music: 'Marcha de banda con tambor sordo; el motivo canadiense en metales graves.'
   },
   {
     id: 'la-cota', title: 'La cota', era: 'gran-guerra', nations: ['au'],
     mode: 'dominacion', map: 'azotea01', mechanic: 'Primera altura: dominar el terreno elevado.',
+    theatre: 'Colinas del frente occidental', objective: 'Domina las tres zonas y llega a 10 puntos antes que la facción rival; la zona central está en la altura.',
+    squad: ['Francotirador', 'Comando', 'Ingeniero', 'Médico'], rivalName: 'Guardia de la Cota',
+    rival: ['Francotirador', 'Comando', 'Espía', 'Artillero'], difficulty: 'recluta',
     note: 'Las unidades australianas pelearon lejos de casa, de las playas de Galípoli a las colinas de Francia. Tomar una cota era ver antes y disparar mejor, y también quedar expuesto a todo el frente. La altura se estudia aquí como ventaja y como riesgo.',
     music: 'Canción de trinchera a coro bajo; el motivo australiano en armónica y guitarra.'
   },
   {
     id: 'el-convoy', title: 'El convoy', era: 'gran-guerra', nations: ['gb'],
-    mode: 'escolta', map: 'skirmish02', mechanic: 'Escolta: proteger el suministro en movimiento.',
+    mode: 'escolta', map: 'puerto01', mechanic: 'Escolta: proteger el suministro en movimiento.',
+    theatre: 'Ruta de suministro hacia el frente', objective: 'Guía el vehículo de suministro, representado por el dron averiado, hasta la extracción del este en 15 rondas.',
+    squad: ['Comando', 'Médico', 'Ingeniero', 'Artillero'], rivalName: 'Interdicción del Muelle',
+    rival: ['Francotirador', 'Comando', 'Espía', 'Artillero'], difficulty: 'veterano',
     note: 'Sin convoyes no había frente: munición, comida y correo llegaban por caminos batidos por la artillería. Protegerlos era un trabajo sin gloria y decisivo. La simulación pone el acento en acompañar, no en perseguir.',
     music: 'Ragtime contenido con cuerdas; el motivo británico en trompa lejana.'
   },
   {
     id: 'llegan-los-refuerzos', title: 'Llegan los refuerzos', era: 'gran-guerra', nations: ['us'],
-    mode: 'baliza', map: 'skirmish01', mechanic: 'Baliza contrarreloj: llegar antes de que caiga la línea.',
+    mode: 'baliza', map: 'desierto01', mechanic: 'Baliza contrarreloj: llegar antes de que caiga la línea.',
+    theatre: 'Frente occidental · 1918', objective: 'Toma la baliza central y aguántala durante 5 turnos sin rival dentro, o elimina a la escuadra rival.',
+    squad: ['Capitán', 'Comando', 'Artillero', 'Médico'], rivalName: 'Reserva de Ejercicio',
+    rival: ['Comando', 'Espía', 'Artillero', 'Ingeniero'], difficulty: 'normal',
     note: 'La llegada de tropas estadounidenses en 1918 inclinó una guerra agotada. Para los soldados que aguantaban desde 1914, ver refuerzos frescos era ver el final. El capítulo estudia la urgencia de llegar a tiempo a un punto que se apaga.',
     music: 'Ragtime de piano más vivo; el motivo estadounidense entra con la banda completa.'
   },
