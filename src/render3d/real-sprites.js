@@ -11,13 +11,13 @@ export const REAL_SPRITES={renderer:null,scene:null,camera:null,failed:false,cac
 
 export const REAL_SPRITE_FEET=0.77;
 
-export function realSpriteKey(un){return un.role+'|'+un.weapon+'|'+(un.weaponTier==null?'':un.weaponTier)+'|'+un.skin+'|'+(un.skin==='nacion'&&un.nation?un.nation.id:'std')+'|'+(un.charKey||un.name||'')+'|'+(un.charTexture||'')+'|'+(un.charMesh||'');}
+export function realSpriteKey(un){return un.role+'|'+un.weapon+'|'+(un.weaponTier==null?'':un.weaponTier)+'|'+un.skin+'|'+(un.skin==='nacion'&&un.nation?un.nation.id:'std')+'|'+(un.charKey||un.name||'')+'|'+(un.charTexture||'');}
 
 export function realSpriteUnit(role,weapon,skin,nation,char){
   const r=ROLES[role];if(!r)return null;
   const body=BODIES[r.body]||BODIES.medio;
-  const tex=(char&&(char.charTexture||char.texture))||'',mesh=(char&&(char.charMesh||char.mesh))||'';
-  return {id:700+ROLE_NAMES.indexOf(role),team:'A',role:role,weapon:weapon||r.weapons[0],skin:skin||'nacion',nation:nation||NATIONS[0],x:0,y:0,dx:0,dy:0,hp:body.hp,maxHp:body.hp,energy:body.energy,maxEnergy:body.energy,alive:true,invisible:false,body:r.body,facing:0,charKey:characterKey(char),charName:char?char.name:role,charTexture:tex,charMesh:mesh};
+  const tex=(char&&(char.charTexture||char.texture))||'';
+  return {id:700+ROLE_NAMES.indexOf(role),team:'A',role:role,weapon:weapon||r.weapons[0],skin:skin||'nacion',nation:nation||NATIONS[0],x:0,y:0,dx:0,dy:0,hp:body.hp,maxHp:body.hp,energy:body.energy,maxEnergy:body.energy,alive:true,invisible:false,body:r.body,facing:0,charKey:characterKey(char),charName:char?char.name:role,charTexture:tex};
 }
 
 export function initRealSpriteRenderer(){
@@ -44,7 +44,7 @@ export const SPRITE_AIM_CT={fire2h:0.40,fireBurst:0.35,fireHeavy:0.45,fireMini:0
 
 export function poseSpriteClip(un,grp,clip,ct,clipKey){
   const pack=CLIPLIB.pack;if(!pack||!clip)return false;
-  const ud=grp.userData;if(ud&&ud.meshy&&!ud.animatable)return false;
+  const ud=grp.userData;
   if(!ud||!ud.bones||!ud.bindLocal||!ud.curQ)return false;
   ud._clipKey=clipKey||'';
   const tq=new THREE.Quaternion(),tp=new THREE.Vector3(),tp2=new THREE.Vector3(),pelvis=new THREE.Vector3();

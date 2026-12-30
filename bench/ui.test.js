@@ -67,7 +67,7 @@ test('el retrato usa la piel y el personaje reales, y se actualiza tras el recor
   assert.match(html, /rolePortraitURL\(u\.role,u,skin,\{nation:nation,authored:true\}\)/);
   assert.match(html, /renderRealSprite\(u,\{authored:!!o\.authored\}\)/);
   assert.match(html, /charTexture\|\|char\.texture/);
-  assert.match(html, /charMesh\|\|char\.mesh/);
+  assert.doesNotMatch(html, /charMesh/);
   assert.match(html, /el\.dataset\.portraitKey!==pkey\)return/);
   assert.match(html, /data-portrait-key=/);
   assert.match(html, /im\.onerror=\(\)=>\{delete PORTRAIT_CACHE\[pkey\];\}/);

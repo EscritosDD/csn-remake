@@ -282,7 +282,7 @@ test('la captura auditoriza el visor y la verificacion la ejecuta', () => {
   assert.ok(cap.includes("mapId.startsWith('viewer:')"));
   assert.ok(cap.includes("result.viewerAudit = result.viewer"));
   assert.ok(verify.includes('viewer:audit-all'));
-  for (const mode of ['soap', 'sneaky', 'megan', 'sister', 'rpg', 'fire', 'pistol', 'pistolfire', 'assaultfire', 'mp5kfire', 'campaign1', 'meshy09', 'mp5k', 'minigun', 'inspector', 'setup']) {
+  for (const mode of ['soap', 'sneaky', 'megan', 'sister', 'rpg', 'fire', 'pistol', 'pistolfire', 'assaultfire', 'mp5kfire', 'campaign1', 'generico', 'mp5k', 'minigun', 'inspector', 'setup']) {
     assert.ok(cap.includes(mode + ':'), 'falta modo de captura ' + mode);
   }
   assert.ok(cap.includes('inspectorAudit'));
@@ -313,44 +313,34 @@ test('assets/soldier solo contiene los siete cuerpos IPA originales', () => {
   const files = ['Francotirador', 'Artillero', 'Espia', 'Medico', 'Ingeniero', 'Comando', 'Capitan'];
   for (const f of files) {
     const m = conteoOBJ(path.join(ROOT, 'assets', 'soldier', f + '.obj'));
-    assert.ok(m.v < 1600, f + ' tiene ' + m.v + ' vértices (Meshy no debe estar en soldier)');
-    assert.ok(m.f < 4000, f + ' tiene ' + m.f + ' caras (Meshy no debe estar en soldier)');
-    assert.equal(/Meshy/i.test(m.txt), false, f + ' lleva cabecera Meshy');
+    assert.ok(m.v < 1600, f + ' tiene ' + m.v + ' vértices');
+    assert.ok(m.f < 4000, f + ' tiene ' + m.f + ' caras');
+    assert.equal(/Meshy/i.test(m.txt), false, f + ' lleva cabecera ajena');
   }
   assert.equal(fs.readdirSync(path.join(ROOT, 'assets', 'soldier')).filter(f => f.endsWith('.obj')).length, 7);
 });
 
-test('los cinco diseños Meshy siguen intactos en assets/personajes_propios', () => {
-  const files = ['Francotirador', 'Artillero', 'Espia', 'Medico', 'Ingeniero'];
-  for (const f of files) {
-    const m = conteoOBJ(path.join(ROOT, 'assets', 'personajes_propios', f + '.obj'));
-    assert.ok(m.f >= 4000, f + ' ya no conserva la malla Meshy completa');
-    assert.ok(fs.existsSync(path.join(ROOT, 'assets', 'personajes_propios', f + '_rig.json')));
-    assert.ok(fs.existsSync(path.join(ROOT, 'assets', 'personajes_propios', f + '_tex.png')));
-  }
+test('los 6 cuerpos propios están borrados y no queda rastro en catálogo ni assets', () => {
+  assert.equal(fs.existsSync(path.join(ROOT, 'assets', 'personajes_propios')), false, 'assets/personajes_propios debe estar borrado');
+  const cast = fs.readFileSync(path.join(ROOT, 'src', 'data', 'cast.js'), 'utf8');
+  assert.doesNotMatch(cast, /MESHY_CAST|Diseño Meshy|Francotirador de España|own:09|own:14/);
+  assert.doesNotMatch(html, /personajes_propios|MESHY_CAST|loadMeshyModel|Diseño Meshy/);
+  const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert.doesNotMatch(indexHtml, /Meshy|Francotirador de España/);
+  assert.match(indexHtml, /Escuadra genérica provisional por rol/);
 });
 
 test('sin alphaTest especular y sin parches por nombre de personaje', () => {
   assert.doesNotMatch(html, /alphaTest:\s*0\.5/);
   assert.doesNotMatch(html, /if\s*\(\s*entry\.name\s*===/);
-  assert.match(html, /if\(ud&&ud\.meshy\)return/);
 });
 
-test('el visor no aplica pose, clips ni retarget a los Meshy esculpidos y sí a los animables', () => {
-  const loader = block('async function loadViewerMeshy(entry){', '\n  function makeViewerRiggedModel');
-  assert.match(loader, /if\(entry\.animatable\)\{/);
-  assert.match(loader, /animatable:true,grip:true,baseRestQ,baseParents/);
-  assert.match(loader, /poseViewerRest\(model,idleForWeapon\(entry\.weapon\|\|''\),0\)/);
-  assert.match(loader, /\{ meshy:true,role:entry\.role \}/);
-  assert.match(html, /if\(ud&&ud\.meshy&&!ud\.animatable\)return false;\s*if\(!clip/);
-  assert.match(html, /const ud=mesh\.userData;if\(ud&&ud\.meshy&&!ud\.animatable\)return;/);
-  const cast = fs.readFileSync(path.join(ROOT, 'src', 'data', 'cast.js'), 'utf8');
-  for (const key of ['own:09', 'own:10', 'own:11', 'own:12', 'own:13']) {
-    const line = cast.split('\n').find(l => l.includes("key:'" + key + "'"));
-    assert.ok(line && line.includes('sculptedWeapon:true') && !line.includes('animatable:true'), key + ' debe seguir esculpido y sin animar');
-  }
-  const own14 = cast.split('\n').find(l => l.includes("key:'own:14'"));
-  assert.ok(own14 && own14.includes('animatable:true') && own14.includes('sculptedWeapon:false') && own14.includes('canGrip:true'), 'own:14 debe ser animable y poder empuñar');
+test('Nación usa representación genérica provisional por rol en visor, tarjetas y Cuartel', () => {
+  assert.match(html, /OWN_CAST\.map\(character=>\{ const body=character\.body;/);
+  assert.match(html, /key:'own:'\+character\.name/);
+  assert.match(html, /worldCharacters=\(\)=>viewerCharacters\.filter\(entry=>getWorldMode\(\)===WORLD_ORIGINAL\?!entry\.own:!!entry\.own\)/);
+  assert.match(html, /Representación genérica provisional por rol hasta el modelo definitivo de CSN/);
+  assert.match(html, /if\(isNationWorld\(\)\)return OWN_CAST\.filter\(c=>c\.role===role\);/);
 });
 
 test('el visor usa el cargador de armas compartido sin alias temporales', () => {
@@ -375,7 +365,7 @@ test('Configurar partida permite elegir personaje por ranura', () => {
   assert.match(html, /out\.push\(\{role,weapon,charKey\}\);/);
   assert.match(html, /function charForKey\(role,key\)\{/);
   assert.match(html, /def\.charKey\?charForKey\(def\.role,def\.charKey\)/);
-  assert.match(html, /MESHY_CAST\.map\(c=>\(\{\.\.\.c,key:c\.key/);
+  assert.match(html, /OWN_CAST\.map\(character=>/);
   assert.match(html, /geometry\.deleteAttribute\('skinWeight'\)[\s\S]{0,400}side:THREE\.FrontSide/);
 });
 

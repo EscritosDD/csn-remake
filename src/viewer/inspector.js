@@ -62,7 +62,7 @@ function insWeaponOptions(current){
 
 function insAbilities(entry){
   const list=CHARACTER_ABILITIES[entry.name]||[];
-  if(entry.mesh)return '<p class="note sub">Diseño propio CSN: sin habilidades del original.</p>';
+  if(entry.own)return '<p class="note sub">Representación genérica provisional por rol: sin habilidades del original.</p>';
   if(!list.length)return '<p class="note sub">Sin habilidades legibles del original.</p>';
   return list.map(ability=>{
     const obj=ability.obj?ABILITY_OBJECTS[ability.obj]:null;
@@ -72,7 +72,7 @@ function insAbilities(entry){
 }
 
 function insRolePanel(spec,entry){
-  const csn=!!entry.mesh;
+  const csn=!!entry.own;
   const entries=entry.skins||[];
   const labels=entries.map(insSkinLabel);
   const skinIndex=Number(spec.skinIndex)||0;
@@ -80,9 +80,9 @@ function insRolePanel(spec,entry){
   const skins='<button type="button" class="inspector-skin-step" data-inspector-skin-step="-1" aria-label="Skin anterior"'+(entries.length<2?' disabled':'')+'>‹</button>'+
     '<span class="inspector-skin-name" data-inspector-skin-name="'+skinIndex+'">'+insEsc(skinName)+'</span>'+
     '<button type="button" class="inspector-skin-step" data-inspector-skin-step="1" aria-label="Skin siguiente"'+(entries.length<2?' disabled':'')+'>›</button>';
-  const weaponBlock=csn?'<p class="note sub">Modelo Meshy propio: sin pose, clips ni retarget y sin acople de arma.</p>':
+  const weaponBlock=(csn?'<p class="note sub">Representación genérica provisional por rol hasta el modelo definitivo de CSN.</p>':'')+
     '<label class="inspector-select"><span>Arma del original · '+((insViewer()&&insViewer().getWeaponFiles()||[]).length)+' disponibles</span><select data-inspector-weapon>'+insWeaponOptions(spec.weapon)+'</select></label>';
-  return '<div class="inspector-tags"><span class="tag'+(csn?'':' amber')+'">'+(csn?'CSN':'Juego original')+'</span><span class="tag">'+insEsc(entry.role||'Sin rol')+'</span></div>'+
+  return '<div class="inspector-tags"><span class="tag'+(csn?'':' amber')+'">'+(csn?'CSN provisional':'Juego original')+'</span><span class="tag">'+insEsc(entry.role||'Sin rol')+'</span></div>'+
     '<p class="inspector-bio">'+insEsc(entry.bio||'')+'</p>'+
     '<h3>Skin</h3><div class="inspector-skins">'+skins+'</div>'+weaponBlock+
     '<h3>Habilidades del original</h3><div class="inspector-abilities">'+insAbilities(entry)+'</div>';
@@ -159,7 +159,6 @@ function insUpdateFire(){
   }
   if(insCurrent.kind==='roles'){
     const entry=viewer&&viewer.getEntry(insCurrent.key);
-    if(entry&&entry.mesh){insFire.hidden=true;return;}
     const file=weaponFileForRef(insCurrent.weapon||'');
     const profile=file&&originalWeaponProfile(file);
     insFire.hidden=false;
@@ -189,7 +188,7 @@ function insNavEntries(){
   if(!viewer||!insCurrent)return [];
   if(insCurrent.kind==='roles')return (viewer.getRoster()||[]).map(entry=>({
     kind:'roles',key:entry.key,skinIndex:0,weapon:'',
-    file:entry.file||entry.mesh||'',label:entry.label
+    file:entry.file||'',label:entry.label
   }));
   if(insCurrent.kind==='weapons')return (viewer.getWeaponFiles()||[]).map(file=>({
     kind:'weapons',key:file,file,weapon:file,label:(WEAPONS_ORIGINAL[file]||{}).name||file

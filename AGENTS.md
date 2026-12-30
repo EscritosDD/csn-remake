@@ -61,7 +61,7 @@
 
 ## Notas para el visor
 - `src/viewer/main.js` depende de globals exponidas por el bridge de `main.js` (`ROLES`, `WEAPONS`, `CLIPLIB`, `REAL`, etc.).
-- El visor no aplica pose, clips ni retarget a los modelos Meshy.
+- Nación usa representación genérica provisional por rol (OWN_CAST sobre cuerpos IPA) hasta el modelo definitivo de Dani; los 6 cuerpos propios anteriores están borrados.
 - Las armas comparten el cargador del juego; no reintroducir alias temporales de carga.
 - `mount()` debe reenganchar el modelo sin saltos y alinear la plataforma.
 

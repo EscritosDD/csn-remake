@@ -78,11 +78,11 @@ export function ensureCardStage(stageEl){
     scene.add(new THREE.HemisphereLight(0xe7f0d9,0x30372b,2));
     const key=new THREE.DirectionalLight(0xffedc2,2.4);key.position.set(3,5,4);scene.add(key);
     const fill=new THREE.DirectionalLight(0x9bb8d1,1.1);fill.position.set(-4,2,-3);scene.add(fill);
-    const meshyFill=new THREE.DirectionalLight(0xd7ebff,1.8);meshyFill.position.set(-3,2,5);meshyFill.intensity=0;scene.add(meshyFill);
-    const meshyRim=new THREE.DirectionalLight(0xffd9a8,2.2);meshyRim.position.set(3,4,-4);meshyRim.intensity=0;scene.add(meshyRim);
+    const fillLight=new THREE.DirectionalLight(0xd7ebff,1.8);fillLight.position.set(-3,2,5);fillLight.intensity=0;scene.add(fillLight);
+    const rimLight=new THREE.DirectionalLight(0xffd9a8,2.2);rimLight.position.set(3,4,-4);rimLight.intensity=0;scene.add(rimLight);
     const spin=new THREE.Group();scene.add(spin);
     const platform=new THREE.Mesh(new THREE.CircleGeometry(1,48),new THREE.MeshStandardMaterial({color:0x30382a,roughness:0.9,metalness:0}));platform.rotation.x=-Math.PI/2;scene.add(platform);
-    stage={renderer,scene,camera:new THREE.PerspectiveCamera(36,1,0.01,80),spin,platform,meshyFill,meshyRim,baseLights:scene.children.slice(0,3),baseDistance:3,stageEl:stageEl||null};
+    stage={renderer,scene,camera:new THREE.PerspectiveCamera(36,1,0.01,80),spin,platform,fillLight,rimLight,baseLights:scene.children.slice(0,3),baseDistance:3,stageEl:stageEl||null};
     updateCamera();
     return stage;
   }catch(error){
@@ -216,7 +216,7 @@ export function renderThumbnail(spec,model){
   const saved=stage.spin.children.slice();
   const savedRotation=stage.spin.rotation.clone();
   const platformVisible=stage.platform.visible;
-  const savedFill=stage.meshyFill.intensity,savedRim=stage.meshyRim.intensity;
+  const savedFill=stage.fillLight.intensity,savedRim=stage.rimLight.intensity;
   const savedCamera={fov:stage.camera.fov,aspect:stage.camera.aspect,baseDistance:stage.baseDistance,position:stage.camera.position.clone()};
   const savedBase=stage.baseLights?stage.baseLights.map(light=>light.intensity):null;
   let centered=null,fallbackScale=null,tune=presentation&&spec?presentation(spec)||null:null;
@@ -224,9 +224,9 @@ export function renderThumbnail(spec,model){
     while(stage.spin.children.length){const child=stage.spin.children[0];stage.spin.remove(child);releaseTree(child);}
     if(!spec||!thumbnailTexturesReady(model))return null;
     stage.platform.visible=false;
-    stage.meshyFill.intensity=model.userData&&model.userData.meshy?1.8:0;
-    stage.meshyRim.intensity=model.userData&&model.userData.meshy?2.2:0;
-    if(tune&&stage.baseLights){tune.lights.forEach((value,index)=>{stage.baseLights[index].intensity=value;});stage.meshyRim.intensity=tune.rim||0;}
+    stage.fillLight.intensity=0;
+    stage.rimLight.intensity=0;
+    if(tune&&stage.baseLights){tune.lights.forEach((value,index)=>{stage.baseLights[index].intensity=value;});stage.rimLight.intensity=tune.rim||0;}
     stage.spin.rotation.set(0,0,0);
     stage.renderer.clear(true,true,true);
     if(typeof restPose==='function')restPose(model);
@@ -292,7 +292,7 @@ export function renderThumbnail(spec,model){
     for(const child of saved)stage.spin.add(child);
     stage.spin.rotation.copy(savedRotation);
     stage.platform.visible=platformVisible;
-    stage.meshyFill.intensity=savedFill;stage.meshyRim.intensity=savedRim;
+    stage.fillLight.intensity=savedFill;stage.rimLight.intensity=savedRim;
     if(tune&&savedBase)tune.lights.forEach((value,index)=>{stage.baseLights[index].intensity=savedBase[index];});
     stage.camera.fov=savedCamera.fov;stage.camera.aspect=savedCamera.aspect;
     stage.camera.position.copy(savedCamera.position);stage.camera.updateProjectionMatrix();

@@ -1,12 +1,11 @@
 import { shadeHex } from '../render2d/sprites.js';
 import { ROLES, gameplayModelPresentation } from '../data/roles.js';
-import { sculptedWeaponUnit, ownCastEntry } from '../data/cast.js';
 import { mat3, box3, makeContactShadow3, nationTintColor, camoTexture, emblemTexture, soldierColors3, toonGrad3 } from './scene.js';
 import { TEAM_A_HEX, TEAM_B_HEX, TEAM_B, SELECT_LIME_HEX } from './env.js';
 import { makeGunAnchor, attachRealGun } from './assets-weapons.js';
 import { attachNationGunTint } from './nation-gun.js';
 import { REAL, bodySpecForUnit } from './assets-real.js';
-import { MESHY_MODELS, validatedRigBoneInverses, sameRigBoneOrder } from './assets-meshy.js';
+import { validatedRigBoneInverses, sameRigBoneOrder } from './assets-rig.js';
 import { worldRotationsFromLocal } from './clips.js';
 
 export function makeGlbSoldier3(un){
@@ -69,20 +68,16 @@ export function makeRealSoldier3(un){
      las mallas propias ya traen su proporcion. */
   const lk=roleLook(un.role);
   const tilt=new THREE.Group();spin.add(tilt);
-  /* Prefer the authored Meshy or role model when available. */
-  const meshy=(!window.__forceBaseModel&&un.charMesh&&MESHY_MODELS[un.charMesh])||null;
-  const ownEntry=meshy?ownCastEntry(un):null;
-  const ownAnimatable=!!(ownEntry&&ownEntry.animatable);
-  const bodySpec=!meshy&&!window.__forceBaseModel?bodySpecForUnit(un):null;
+  const bodySpec=!window.__forceBaseModel?bodySpecForUnit(un):null;
   const bodyRec=bodySpec&&REAL.byBody[bodySpec.key]?REAL.byBody[bodySpec.key]:null;
-  tilt.rotation.x=(meshy&&!meshy.zUp)?0:-Math.PI/2;
+  tilt.rotation.x=-Math.PI/2;
   const castTex=(un.charTexture&&REAL.castTex)?REAL.castTex[un.charTexture]:null;
-  const RD=meshy||bodyRec||((!window.__forceBaseModel&&REAL.byRole&&REAL.byRole[un.role])||REAL);
-  const authored=!!meshy||!!bodyRec||RD!==REAL;
+  const RD=bodyRec||((!window.__forceBaseModel&&REAL.byRole&&REAL.byRole[un.role])||REAL);
+  const authored=!!bodyRec||RD!==REAL;
   const presentation=gameplayModelPresentation(un.role,authored);
   spin.scale.set(presentation.scale[0],presentation.scale[1],presentation.scale[2]);
-  const exactTex=(meshy||bodyRec)&&castTex?castTex:null;
-  const roleTex=exactTex||(meshy&&meshy.tex)||RD.tex||(REAL.texByRole&&REAL.texByRole[un.role])||REAL.tex;
+  const exactTex=bodyRec&&castTex?castTex:null;
+  const roleTex=exactTex||RD.tex||(REAL.texByRole&&REAL.texByRole[un.role])||REAL.tex;
   const data=RD.data;
   const bones=data.bones.map(b=>{
     const bone=new THREE.Bone();bone.name=b.name;
@@ -113,7 +108,7 @@ export function makeRealSoldier3(un){
   /* Equipo enemigo: el uniforme se tine calido para que no se confunda con
      el tuyo ni de espaldas. El bando A conserva el color natural. */
   if(un.skin==='camuflaje'){try{const ct=camoTexture();if(ct){mat.map=ct;mat.color.set(0xffffff);}}catch(e){}}
-  if(un.skin==='estandar'&&!castTex&&!meshy&&!presentation.preserveTexture){
+  if(un.skin==='estandar'&&!castTex&&!presentation.preserveTexture){
     try{const cn=un.name||charNameFor(un.role);const ce=OWN_CAST.concat(ORIG_CAST).find(c=>c.name===cn);if(ce&&ce.tint)mat.color.copy(new THREE.Color(ce.tint)).lerp(new THREE.Color('#ffffff'),0.42);}catch(e){}
   }
   if(un.skin==='clase'&&ROLES[un.role]){mat.color.copy(new THREE.Color(ROLES[un.role].color)).lerp(new THREE.Color('#ffffff'),0.30);}
@@ -134,9 +129,8 @@ export function makeRealSoldier3(un){
   mesh.add(bones[0]);
   if(mesh.isSkinnedMesh)mesh.bind(skeleton,new THREE.Matrix4());
   tilt.add(mesh);
-  const sculpted=sculptedWeaponUnit(un);
-  const gun=makeGunAnchor(un);gun.position.set(0.14,0.62,-0.02);gun.visible=!sculpted;g.add(gun);
-  if(!sculpted){attachRealGun(un,gun);attachNationGunTint(un,gun);}
+  const gun=makeGunAnchor(un);gun.position.set(0.14,0.62,-0.02);g.add(gun);
+  attachRealGun(un,gun);attachNationGunTint(un,gun);
   /* Mochila de rol, construida en código a la espalda (el frente del grupo
      es +X, por donde sale el arma): es lo que distingue a cada rol de un
      vistazo sobre la misma malla del IPA, igual que el arma de su rol. */
@@ -190,9 +184,9 @@ export function makeRealSoldier3(un){
      del rig base con el que se hornearon los clips. Se aplica el clip como
      delta en espacio mundial para respetar los ejes locales de cada rig. */
   const parents=data.bones.map(b=>b.parent);
-  const baseData=!meshy&&RD!==REAL&&sameRigBoneOrder(REAL.data&&REAL.data.bones,data.bones)?REAL.data:null;
-  const baseRestQ=baseData?baseData.bones.map(b=>new THREE.Quaternion(b.quat[0],b.quat[1],b.quat[2],b.quat[3])):(ownAnimatable&&meshy.baseRestQ?meshy.baseRestQ.map(q=>q.clone()):null);
-  const sourceParents=baseData?baseData.bones.map(b=>b.parent):(baseRestQ&&meshy.baseRestParents?meshy.baseRestParents:parents);
+  const baseData=RD!==REAL&&sameRigBoneOrder(REAL.data&&REAL.data.bones,data.bones)?REAL.data:null;
+  const baseRestQ=baseData?baseData.bones.map(b=>new THREE.Quaternion(b.quat[0],b.quat[1],b.quat[2],b.quat[3])):null;
+  const sourceParents=baseData?baseData.bones.map(b=>b.parent):parents;
   const bindWorldQ=worldRotationsFromLocal(bindLocal,parents);
   const baseRestWorldQ=baseRestQ?worldRotationsFromLocal(baseRestQ,sourceParents):null;
   const byName={};data.bones.forEach((b,i)=>{byName[b.name]=i;});
@@ -210,7 +204,7 @@ export function makeRealSoldier3(un){
      Soldier_Heavy, Agent, Medic, Engineer, Commander): no se escala nada. */
   /* The 3D viewer's authored models already contain their proportions and
      equipment. ROLE_LOOK and procedural gear are only for the generic body. */
-  mesh.scale.setScalar(meshy?meshy.scale:0.95);
+  mesh.scale.setScalar(0.95);
 
   if(presentation.addRoleGear){
   /* Tocados por rol sobre la malla real, colgados del hueso Head: su Z
@@ -288,6 +282,6 @@ export function makeRealSoldier3(un){
     }
   }
   }
-  g.userData={real:true,meshy:!!meshy&&!ownAnimatable,animatable:!meshy||ownAnimatable,body:bodyRec?(bodySpec&&bodySpec.key):null,segs:segs,selRing:selRing,baseMesh:base,contactSh:contactSh,baseChev:chev,bones:bones,mesh3:mesh,gun:gun,bindLocal:bindLocal,baseRestQ:baseRestQ,baseRestWorldQ:baseRestWorldQ,isClassRig:!!baseRestQ,bindWorldQ:bindWorldQ,parents:parents,sourceParents:sourceParents,sourcePoseQ:data.bones.map(()=>new THREE.Quaternion()),sourceWorldQ:data.bones.map(()=>new THREE.Quaternion()),targetWorldQ:data.bones.map(()=>new THREE.Quaternion()),targetLocalQ:data.bones.map(()=>new THREE.Quaternion()),byName:byName,curQ:bindLocal.map(q=>q.clone()),curRootP:new THREE.Vector3(),walkPh:Math.random()*6.28,bindPos:data.bones.map(b=>new THREE.Vector3(b.pos[0],b.pos[1],b.pos[2])),curDelta:new THREE.Vector3(),clipPhase:Math.random()*10,hitColor:mat.color.clone()};
+  g.userData={real:true,animatable:true,body:bodyRec?(bodySpec&&bodySpec.key):null,segs:segs,selRing:selRing,baseMesh:base,contactSh:contactSh,baseChev:chev,bones:bones,mesh3:mesh,gun:gun,bindLocal:bindLocal,baseRestQ:baseRestQ,baseRestWorldQ:baseRestWorldQ,isClassRig:!!baseRestQ,bindWorldQ:bindWorldQ,parents:parents,sourceParents:sourceParents,sourcePoseQ:data.bones.map(()=>new THREE.Quaternion()),sourceWorldQ:data.bones.map(()=>new THREE.Quaternion()),targetWorldQ:data.bones.map(()=>new THREE.Quaternion()),targetLocalQ:data.bones.map(()=>new THREE.Quaternion()),byName:byName,curQ:bindLocal.map(q=>q.clone()),curRootP:new THREE.Vector3(),walkPh:Math.random()*6.28,bindPos:data.bones.map(b=>new THREE.Vector3(b.pos[0],b.pos[1],b.pos[2])),curDelta:new THREE.Vector3(),clipPhase:Math.random()*10,hitColor:mat.color.clone()};
   return g;
 }

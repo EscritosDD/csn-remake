@@ -21,7 +21,7 @@ d('ESCORT_START',()=>r.ESCORT_START);d('FLASH_COST',()=>r.FLASH_COST);d('FX',()=
 d('GRID_CACHE',()=>r.GRID_CACHE);d('GUN_MESH_CACHE',()=>r.GUN_MESH_CACHE);d('HAS_THREE',()=>r.HAS_THREE);d('LEAF_SVG',()=>r.LEAF_SVG);
 d('LS_CAMPAIGN',()=>r.LS_CAMPAIGN);d('LS_CHARS',()=>r.LS_CHARS);d('LS_NATION',()=>r.LS_NATION);d('LS_SOUND',()=>r.LS_SOUND);
 d('MAP_DEFS',()=>r.MAP_DEFS);d('MAPS_ORIGINAL',()=>r.MAPS_ORIGINAL);d('MAP_PIECES',()=>r.MAP_PIECES);d('MEM_STORE',()=>r.MEM_STORE);
-d('MESHY_CAST',()=>r.MESHY_CAST);d('MESHY_MODELS',()=>r.MESHY_MODELS);d('MINE_DMG',()=>r.MINE_DMG);d('MOLOTOV_COST',()=>r.MOLOTOV_COST);
+d('MINE_DMG',()=>r.MINE_DMG);d('MOLOTOV_COST',()=>r.MOLOTOV_COST);
 d('MUSIC_TRACKS',()=>r.MUSIC_TRACKS);d('NATIONS',()=>r.NATIONS);d('NATION_ART',()=>r.NATION_ART);d('NATIVE_GRID',()=>r.NATIVE_GRID,v=>{r.NATIVE_GRID=v;});
 d('NATIVE_MAP_IDS',()=>r.NATIVE_MAP_IDS);d('ORB_COST',()=>r.ORB_COST);d('ORIG_CAST',()=>r.ORIG_CAST);d('OWN_CAST',()=>r.OWN_CAST);
 d('PISTOL',()=>r.PISTOL);d('PORTRAIT_CACHE',()=>r.PORTRAIT_CACHE);d('REAL',()=>r.REAL);d('REAL_SPRITES',()=>r.REAL_SPRITES);
@@ -78,7 +78,7 @@ d('hasCharIcon',()=>r.hasCharIcon);d('hasLOS',()=>r.hasLOS);d('hash2',()=>r.hash
 d('hoverTile',()=>r.hoverTile,v=>{r.hoverTile=v;});d('inBeacon',()=>r.inBeacon);d('inDomZone',()=>r.inDomZone);d('init3D',()=>r.init3D);
 d('initRealSpriteRenderer',()=>r.initRealSpriteRenderer);d('isExtraction',()=>r.isExtraction);d('isFlanked',()=>r.isFlanked);d('isMobileGL3',()=>r.isMobileGL3);
 d('isSoftwareGL3',()=>r.isSoftwareGL3);d('isWeekend',()=>r.isWeekend);d('lg',()=>r.lg);d('loadCampaign',()=>r.loadCampaign);
-d('loadChars',()=>r.loadChars);d('loadMeshyModel',()=>r.loadMeshyModel);d('loadRealSoldier',()=>r.loadRealSoldier);d('loadSkirmishGeo',()=>r.loadSkirmishGeo);
+d('loadChars',()=>r.loadChars);d('loadRealSoldier',()=>r.loadRealSoldier);d('loadSkirmishGeo',()=>r.loadSkirmishGeo);
 d('loadSkirmishTop',()=>r.loadSkirmishTop);d('log',()=>r.log);d('lsGet',()=>r.lsGet);d('lsRemove',()=>r.lsRemove);
 d('lsSet',()=>r.lsSet);d('makeContactShadow3',()=>r.makeContactShadow3);d('makeDrone3',()=>r.makeDrone3);d('makeGunAnchor',()=>r.makeGunAnchor);
 d('makeGunProp3',()=>r.makeGunProp3);d('makeRealGun3',()=>r.makeRealGun3);d('makeRealSoldier3',()=>r.makeRealSoldier3);d('makeSkinnedModel',()=>r.makeSkinnedModel);
@@ -86,8 +86,8 @@ d('makeSoldier3',()=>r.makeSoldier3);d('makeUnit',()=>r.makeUnit);d('mat3',()=>r
 d('mineAt',()=>r.mineAt);d('moveCostOf',()=>r.moveCostOf);d('msToNextSaturday',()=>r.msToNextSaturday);d('myNation',()=>r.myNation,v=>{r.myNation=v;});
 d('pickedNation',()=>r.pickedNation,v=>{r.pickedNation=v;});d('nationById',()=>r.nationById);d('nationTintColor',()=>r.nationTintColor);d('nativeBlocked',()=>r.nativeBlocked);
 d('nativeEdgeBits',()=>r.nativeEdgeBits);d('nativeSolidEdge',()=>r.nativeSolidEdge);d('nativeTile',()=>r.nativeTile);d('noiseBurst',()=>r.noiseBurst);
-d('normalizeMeshyRig',()=>r.normalizeMeshyRig);d('normalizeMeshyRigGlobal',()=>r.normalizeMeshyRigGlobal);d('obAt',()=>r.obAt);d('openBarracks',()=>r.openBarracks);
-d('openSetup',()=>r.openSetup);d('parseMeshyOBJ',()=>r.parseMeshyOBJ);d('parseOBJ3',()=>r.parseOBJ3);d('parseOBJStatic',()=>r.parseOBJStatic);
+d('obAt',()=>r.obAt);d('openBarracks',()=>r.openBarracks);
+d('openSetup',()=>r.openSetup);d('parseOBJ3',()=>r.parseOBJ3);d('parseOBJStatic',()=>r.parseOBJStatic);
 d('pathDist',()=>r.pathDist);d('pickupLoot',()=>r.pickupLoot);d('placeCover',()=>r.placeCover);d('placeHealthCrate',()=>r.placeHealthCrate);
 d('placeMine',()=>r.placeMine);d('playOnce',()=>r.playOnce);d('poseSpriteAim',()=>r.poseSpriteAim);d('poseSpriteClip',()=>r.poseSpriteClip);
 d('preloadNativeGrids',()=>r.preloadNativeGrids);d('procTex3',()=>r.procTex3);d('reachable',()=>r.reachable);d('readSquad',()=>r.readSquad);
@@ -98,7 +98,7 @@ d('renderWeaponThumb',()=>r.renderWeaponThumb);d('resetCam3D',()=>r.resetCam3D);
 d('rg',()=>r.rg);d('rng',()=>r.rng);d('rngState',()=>r.rngState);d('roleLook',()=>r.roleLook);
 d('rolePortraitURL',()=>r.rolePortraitURL);d('rootBonePositionForClip',()=>r.rootBonePositionForClip);d('rotAxisQ',()=>r.rotAxisQ);d('rr',()=>r.rr);
 d('sameRigBoneOrder',()=>r.sameRigBoneOrder);d('sampleClipPos',()=>r.sampleClipPos);d('sampleClipQuat',()=>r.sampleClipQuat);d('saveCampaign',()=>r.saveCampaign);
-d('saveChars',()=>r.saveChars);d('scoreDominationFor',()=>r.scoreDominationFor);d('screenStateFor',()=>r.screenStateFor);d('sculptedWeaponUnit',()=>r.sculptedWeaponUnit);
+d('saveChars',()=>r.saveChars);d('scoreDominationFor',()=>r.scoreDominationFor);d('screenStateFor',()=>r.screenStateFor);
 d('segRing',()=>r.segRing);d('selectUnit',()=>r.selectUnit);d('setBoardSize',()=>r.setBoardSize);d('setOverwatch',()=>r.setOverwatch);
 d('setStep',()=>r.setStep);d('setTurnSeed',()=>r.setTurnSeed);d('setViewMode',()=>r.setViewMode);d('setup',()=>r.setup,v=>{r.setup=v;});
 d('sfx',()=>r.sfx);d('shade',()=>r.shade);d('shadeHex',()=>r.shadeHex);d('shortestArc',()=>r.shortestArc);

@@ -73,7 +73,7 @@ test('Tropas muestra tarjetas limpias y abre el inspector ampliado', async () =>
   assert.doesNotMatch(troops, /card-3d-tools/);
   assert.doesNotMatch(troops, /data-weapon-select/);
   assert.match(troops, /data-origin="'\+origin\+'"/);
-  assert.match(troops, /Sin pose, clips ni retarget\./);
+  assert.match(troops, /Representación genérica provisional por rol/);
   assert.match(troops, /getWeaponFiles:\(\)=>tcWeaponFiles/);
   assert.match(cardsCss, /minmax\(260px,1fr\)/);
   assert.match(cardsCss, /gap:14px/);
@@ -224,7 +224,7 @@ test('las 23 armas originales se pueden equipar y disparar desde cualquier perso
 
 test('Tropas arranca con el arma por defecto del personaje y el Inspector no hereda el gesto de inspección', () => {
   assert.ok(troops.includes("{skinIndex:0,weapon:entry.defaultWeapon||entry.weapon||''}"));
-  assert.ok(troops.includes("const weapon=csnStatic?'':(saved.weapon||entry.defaultWeapon||entry.weapon||'');"));
+  assert.ok(troops.includes("const weapon=saved.weapon||entry.defaultWeapon||entry.weapon||'';"));
   assert.ok(inspector.includes('insCurrent={...spec,inspect:false};'));
   assert.ok(inspector.includes("kind:'roles',key:entry.key,skinIndex:0,weapon:'',"));
   assert.match(inspector, /insStage\.addEventListener\('pointerdown'/);

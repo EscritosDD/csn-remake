@@ -26,24 +26,22 @@ function tcAbilitiesHTML(entry){
 }
 
 function tcTroopCardHTML(entry,index){
-  const csn=!!entry.mesh;
-  const csnStatic=csn&&!entry.animatable;
+  const csn=!!entry.own;
   const saved=tcCardState(entry);
   const origin=csn?'CSN':'Juego original';
-  const weapon=csnStatic?'':(saved.weapon||entry.defaultWeapon||entry.weapon||'');
-  const weaponFile=csnStatic?'':weaponFileForRef(weapon);
-  const profile=csnStatic?null:originalWeaponProfile(weaponFile);
+  const weapon=saved.weapon||entry.defaultWeapon||entry.weapon||'';
+  const weaponFile=weaponFileForRef(weapon);
+  const profile=originalWeaponProfile(weaponFile);
   const skinIndex=Math.min(saved.skinIndex||0,Math.max(0,(entry.skins||[]).length-1));
   const skin=entry.skins&&entry.skins[skinIndex];
-  const spec={kind:'roles',key:entry.key,skinIndex,weapon,file:entry.file||entry.mesh||'',label:entry.label,inspect:true};
+  const spec={kind:'roles',key:entry.key,skinIndex,weapon,file:entry.file||'',label:entry.label,inspect:true};
   return '<article class="catalog-card troop-card" data-origin="'+origin+'" data-role="'+tcEsc(entry.role||'')+'" data-troop-key="'+tcEsc(entry.key)+'">'+
     '<header><span class="tag'+(csn?'':' amber')+'">'+origin+'</span><span class="catalog-count">'+String(index+1).padStart(2,'0')+'</span></header>'+
     tcCard3dBox(spec,entry.label)+
     '<div class="card-body"><h3>'+tcEsc(entry.label)+'</h3>'+
-    '<div class="card-meta"><span class="tag">'+tcEsc(entry.role||'Sin rol')+'</span><span class="tag">'+(csn?'Prototipo 3D':tcEsc(prettySkinName(skin&&skin.key&&skin.key.indexOf('cast:')===0?skin.key.slice(5):skin&&skin.label,skinIndex)))+'</span></div>'+
+    '<div class="card-meta"><span class="tag">'+tcEsc(entry.role||'Sin rol')+'</span><span class="tag">'+(csn?'Representación provisional':tcEsc(prettySkinName(skin&&skin.key&&skin.key.indexOf('cast:')===0?skin.key.slice(5):skin&&skin.label,skinIndex)))+'</span></div>'+
     '<p class="note sub">'+tcEsc(entry.bio||'')+'</p>'+
-    (csnStatic?'<p class="note">Diseño propio CSN · malla '+tcEsc(entry.mesh)+'. Sin pose, clips ni retarget.</p>'
-      :csn?'<p class="note">Diseño propio CSN animable · malla '+tcEsc(entry.mesh)+'. Arma: '+tcEsc(weapon||'sin arma')+'.</p>'
+    (csn?'<p class="note">Representación genérica provisional por rol hasta el modelo definitivo de CSN. Arma: '+tcEsc(weapon||'sin arma')+'.</p>'
       :'<p class="note sub">Arma: '+tcEsc((WEAPONS_ORIGINAL[weapon]||{}).name||weapon||'sin arma')+' · '+(profile&&profile.actionLabel||'Sin acción')+'.</p>')+
     tcAbilitiesHTML(entry)+
     '<button type="button" class="inspector-open" data-inspector-open>Ver ficha y 3D ampliado →</button></div></article>';
@@ -71,7 +69,7 @@ export function renderTroopCards(characters,files){
   tcBuildFilters();
   const grid=document.getElementById('troopGrid');if(!grid)return;
   const original=getWorldMode()===WORLD_ORIGINAL;
-  const worldRoster=tcRoster.filter(entry=>original?!entry.mesh:!!entry.mesh);
+  const worldRoster=tcRoster.filter(entry=>original?!entry.own:!!entry.own);
   const visible=worldRoster.map((entry,index)=>({entry,index})).filter(({entry})=>
     (tcState.role==='Todas'||(entry.role||'Sin rol')===tcState.role));
   grid.innerHTML='<div class="catalog-head" style="grid-column:1/-1"><h2>Personajes</h2><span class="catalog-count">'+worldRoster.length+' tropas'+(original?' · '+tcWeaponFiles.length+' armas':'')+'</span>'+

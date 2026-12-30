@@ -1,7 +1,6 @@
 const fs=require('fs');const path=require('path');
 const dirs=[
-  ['original',path.join(__dirname,'../assets/soldier/bodies'),/_rig\.json$/],
-  ['propio',path.join(__dirname,'../assets/personajes_propios'),/_rig\.json$/]
+  ['original',path.join(__dirname,'../assets/soldier/bodies'),/_rig\.json$/]
 ];
 function vadd(a,b){return [a[0]+b[0],a[1]+b[1],a[2]+b[2]]}
 function vsub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]]}

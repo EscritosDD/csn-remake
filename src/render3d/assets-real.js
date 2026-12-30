@@ -1,7 +1,6 @@
 import { CLIPLIB } from './clips.js';
-import { CAST_TEXTURE_FILE, MESHY_CAST, ORIG_CAST } from '../data/cast.js';
+import { CAST_TEXTURE_FILE, ORIG_CAST } from '../data/cast.js';
 import { buildSpriteStrip } from '../render2d/sprites.js';
-import { loadMeshyModel } from './assets-meshy.js';
 import { VIEWER_BODY_FILE, VIEWER_BODY_OVERRIDE, VIEWER_BODY_ROLE, scaleRigForGeometry } from '../viewer/body-loader.js';
 
 export const REAL={ready:false,data:null,geo:null,tex:null,castTex:{},byBody:{},bodyLoading:{}};
@@ -132,10 +131,7 @@ export function loadRealSoldier(ctx={}){
     ));
   }).then(pairs=>{
     (pairs||[]).forEach(([role,t])=>{if(t)REAL.texByRole[role]=t;});
-    return Promise.all([
-      Promise.all(Object.values(CAST_TEXTURE_FILE).map(file=>texLoad('assets/soldier/cast/'+file).then(t=>[file,t]))),
-      Promise.all(MESHY_CAST.map(c=>loadMeshyModel(c.mesh,REAL)))
-    ]).then(([casts])=>{
+    return Promise.all(Object.values(CAST_TEXTURE_FILE).map(file=>texLoad('assets/soldier/cast/'+file).then(t=>[file,t]))).then(casts=>{
       (casts||[]).forEach(([file,t])=>{if(t)REAL.castTex[file]=t;});
     });
   }).then(()=>ensureSquadBodies(ctx.G&&ctx.G.units)).then(()=>{

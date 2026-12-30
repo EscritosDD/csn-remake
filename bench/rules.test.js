@@ -52,7 +52,7 @@ function loadEngine() {
     'data/nations', 'data/weapons', 'data/armas-propias-manifest', 'data/armas-propias', 'data/nation-weapons', 'data/weapons-csn', 'data/roles', 'data/cast', 'data/worlds', 'data/weapon-pose-offsets', 'data/campaign', 'data/maps', 'data/nation-maps', 'data/map-pieces', 'data/deployables', 'data/ui-copy', 'data/skin-names', 'data/catalog-competitive', 'data/story', 'data/nation-live-state', 'bridge', 'ui/arcade-hud', 'ui/campaign-tally', 'ui/campaign-ui', 'ui/setup-preview', 'ui/ui-shell', 'ui/abilities', 'ui/unit-card', 'ui/arsenal', 'ui/pack-opening', 'ui/barracks', 'ui/wiring', 'ui/glb-lab', 'ui/nation-theme', 'game/board', 'game/weapon-progress', 'game/story-progress', 'game/nation-live', 'game/combat', 'game/gadgets', 'game/missions', 'game/turn', 'ui/story-ui', 'ui/nation-live-ui', 'ui/first-match-ui', 'ui/save-game-ui', 'ui/daily-challenge-ui', 'game/ai-height', 'game/ai-escort', 'game/ai', 'game/tutorial', 'game/input', 'game/chars', 'game/demo', 'game/keyboard', 'game/quick', 'game/first-match', 'game/daily-challenge',
     'core/storage', 'core/save-game', 'core/rng', 'core/time', 'core/geometry', 'audio/sound',
     'render2d/tiles', 'render2d/board', 'render2d/sprites', 'render2d/fx', 'render3d/runtime', 'render3d/env', 'render3d/fx-arcade',
-    'render3d/scene', 'render3d/gun', 'render3d/fallback-soldier', 'render3d/assets-real', 'render3d/assets-geo', 'render3d/assets-meshy', 'render3d/assets-weapons', 'render3d/nation-gun', 'render3d/gltf-loader', 'render3d/asset-cache', 'render3d/actor-glb', 'render3d/gun-pose', 'render3d/clips', 'render3d/retarget', 'render3d/soldiers', 'render3d/real-sprites', 'render3d/world-props', 'render3d/world', 'render3d/fx3d', 'render3d/camera3d', 'viewer/body-loader', 'viewer/card-stage', 'viewer/troop-cards', 'viewer/inspector'
+    'render3d/scene', 'render3d/gun', 'render3d/fallback-soldier', 'render3d/assets-real', 'render3d/assets-geo', 'render3d/assets-rig', 'render3d/assets-weapons', 'render3d/nation-gun', 'render3d/gltf-loader', 'render3d/asset-cache', 'render3d/actor-glb', 'render3d/gun-pose', 'render3d/clips', 'render3d/retarget', 'render3d/soldiers', 'render3d/real-sprites', 'render3d/world-props', 'render3d/world', 'render3d/fx3d', 'render3d/camera3d', 'viewer/body-loader', 'viewer/card-stage', 'viewer/troop-cards', 'viewer/inspector'
   ];
   for (const name of modules) {
     const src = fs.readFileSync(path.join(__dirname, '..', 'src', name + '.js'), 'utf8')
@@ -547,16 +547,15 @@ test('el reparto resuelve cuerpo exacto, textura de cast y rechaza cuerpos sin m
   assert.ok(api.REAL.bodyLoading);
 });
 
-test('el soldado prioriza actor GLB, malla propia, cuerpo del cast y finalmente el generico', () => {
+test('el soldado prioriza actor GLB, cuerpo del cast y finalmente el generico', () => {
   const read = f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
   const src = read('render3d/soldiers.js');
   const glb = src.indexOf('if(un.glbActor&&un.glbActor.root)return makeGlbSoldier3(un);');
-  const meshy = src.indexOf('const meshy=(!window.__forceBaseModel&&un.charMesh&&MESHY_MODELS[un.charMesh])||null;');
-  const body = src.indexOf('const bodySpec=!meshy&&!window.__forceBaseModel?bodySpecForUnit(un):null;');
+  const body = src.indexOf('const bodySpec=!window.__forceBaseModel?bodySpecForUnit(un):null;');
   const record = src.indexOf('const bodyRec=bodySpec&&REAL.byBody[bodySpec.key]?REAL.byBody[bodySpec.key]:null;');
-  const model = src.indexOf('const RD=meshy||bodyRec||');
-  const exact = src.indexOf('const exactTex=(meshy||bodyRec)&&castTex?castTex:null;');
-  assert.ok(glb >= 0 && meshy > glb && body > meshy && record > body && model > record && exact > model);
+  const model = src.indexOf('const RD=bodyRec||');
+  const exact = src.indexOf('const exactTex=bodyRec&&castTex?castTex:null;');
+  assert.ok(glb >= 0 && body > glb && record > body && model > record && exact > model);
   assert.match(src, /presentation\.preserveTexture\s*\?new THREE\.MeshStandardMaterial\(\{map:roleTex,roughness:0\.82,metalness:0\.02,side:materialSide\}\)/);
   assert.match(src, /if\(presentation\.emissiveIntensity>0\)\{/);
   assert.match(read('game/combat.js'), /ensureSquadBodies\(G\.units\)/);

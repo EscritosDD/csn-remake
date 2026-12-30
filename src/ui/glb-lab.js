@@ -41,7 +41,7 @@ export async function mountGlbLab(container,options={}){
   const host=document.createElement('div');
   host.className='glb-lab';
   host.innerHTML='<h3>Laboratorio .glb</h3>'+
-    '<p class="note sub">Modelo competitivo sin tocar los prototipos IPA ni Meshy. Se reutiliza el renderer del inspector.</p>'+
+    '<p class="note sub">Modelo competitivo sin tocar los prototipos IPA. Se reutiliza el renderer del inspector.</p>'+
     '<label class="glb-lab-field"><span>Modelo del manifest</span><select data-glb-entry><option value="">Seleccionar…</option>'+entries.map(entry=>'<option value="'+labEsc(entry.file)+'"'+(entry.file===labState.url?' selected':'')+'>'+labEsc(entry.label||entry.id)+'</option>').join('')+'</select></label>'+
     '<label class="glb-lab-field"><span>Archivo local .glb</span><input type="file" accept=".glb,model/gltf-binary" data-glb-file/></label>'+
     '<label class="glb-lab-field"><span>Ruta .glb</span><input type="text" data-glb-url value="'+labEsc(labState.url)+'" placeholder="assets/competitive/chars/nombre.glb"/></label>'+

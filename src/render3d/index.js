@@ -1,5 +1,5 @@
 export * from './assets-geo.js';
-export * from './assets-meshy.js';
+export * from './assets-rig.js';
 export * from './assets-real.js';
 export * from './assets-weapons.js';
 export * from './camera3d.js';

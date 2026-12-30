@@ -1,4 +1,4 @@
-import { validatedRigBoneInverses } from '../render3d/assets-meshy.js';
+import { validatedRigBoneInverses } from '../render3d/assets-rig.js';
 
 export const VIEWER_BODY_SKINS={ 'Soldier_SAS':['Soldier_SAS_d.png','Soldier_SAS_Decon_d.png','Soldier_SAS_Veteran_d.png'],
   'Soldier_Spud':['Soldier_d.png','Soldier_Decon_d.png','Soldier_ForestCamo_d.png','Soldier_Veteran_d.png'],

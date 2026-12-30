@@ -64,8 +64,8 @@ export const CHAR_PORTRAIT={
 
 export function portraitKey(role,char,skin,nation){
   const id=(char&&(char.key||char.charKey||char.charName||char.name))||'';
-  const tex=(char&&(char.charTexture||char.texture))||'',mesh=(char&&(char.charMesh||char.mesh))||'';
-  return role+'|'+skin+'|'+(skin==='nacion'&&nation?nation.id:'std')+'|'+id+'|'+tex+'|'+mesh;
+  const tex=(char&&(char.charTexture||char.texture))||'';
+  return role+'|'+skin+'|'+(skin==='nacion'&&nation?nation.id:'std')+'|'+id+'|'+tex;
 }
 
 export function rolePortraitURL(role,char,explicitSkin,opts){

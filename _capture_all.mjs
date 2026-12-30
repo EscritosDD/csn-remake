@@ -40,7 +40,7 @@ const viewerAuditProbeExpr = `(async function(){
       grip={socketR:[-Math.abs(sr[0]),sr[1],sr[2]].map(n=>+n.toFixed(3)),rPalm:arr(rp),lPalm:arr(lp),gripDist:+rp.distanceTo(gun.position).toFixed(3),gripDot:+dir.dot(two.normalize()).toFixed(3),w2h:+w2h.toFixed(3),faDist:+rp.distanceTo(fa).toFixed(3)};
     }
   }
-  const st=statusEl,wEl=document.getElementById('viewerWeaponSelect');return {label,name:(v&&v.name)||'',kind:(v&&v.kind)||'',weapon:(v&&v.weapon)||'',weaponChar:(v&&v.weaponChar)||'',weaponTouched:!!(v&&v.weaponTouched),weaponOptions:wEl?[...wEl.options].map(o=>o.value).filter(Boolean):[],testFire:!!(v&&v.testFire),status:(st.textContent||'').trim(),statusHidden:!!(st.hidden||st.style.display==='none'),size,meshy:!!(m&&m.userData&&m.userData.meshy),gun:!!gun,grip,geometryOk:size.some(n=>Number.isFinite(n)&&n>0.001)};};
+  const st=statusEl,wEl=document.getElementById('viewerWeaponSelect');return {label,name:(v&&v.name)||'',kind:(v&&v.kind)||'',weapon:(v&&v.weapon)||'',weaponChar:(v&&v.weaponChar)||'',weaponTouched:!!(v&&v.weaponTouched),weaponOptions:wEl?[...wEl.options].map(o=>o.value).filter(Boolean):[],testFire:!!(v&&v.testFire),status:(st.textContent||'').trim(),statusHidden:!!(st.hidden||st.style.display==='none'),size,gun:!!gun,grip,geometryOk:size.some(n=>Number.isFinite(n)&&n>0.001)};};
 
  const settle=async()=>{await sleep(400);for(let i=0;i<120;i++){const st=statusEl,t=(st.textContent||'').trim();if((st.hidden||st.style.display==='none')&&!t)return true;if(/No se pudo|todav/.test(t))return false;await sleep(250);}return false;};
  const out=[];
@@ -57,7 +57,7 @@ const viewerAuditProbeExpr = `(async function(){
   await fireWeapon('Hipster+M40');
   await roles('original:05');
   await roles('original:09');
-  await roles('own:09');
+  await roles('own:Lobo');
   document.querySelector('#viewerKinds [data-kind="weapons"]').click();await sleep(250);
   const wb=document.querySelector('#viewerList button');if(wb){wb.click();await settle();out.push(probe('weapon:'+wb.textContent.trim()));}
   const rb=[...document.querySelectorAll('#viewerList button')].find(b=>/RPG/i.test(b.textContent));
@@ -215,7 +215,7 @@ try {
       pistolfire: viewerScreen('original:01','Pistol',1260,true),
       assaultfire: viewerScreen('original:01','AssaultRifle',1100,true),
       mp5kfire: viewerScreen('original:06','MP5K',1100,true),
-      meshy09: "(async function(){document.querySelector('#mainTabs [data-tab=\"viewer\"]').click();await new Promise(r=>setTimeout(r,1500));const c=document.getElementById('viewerCharacterSelect');c.value='own:09';c.dispatchEvent(new Event('change',{bubbles:true}));return c.value;})()",
+      generico: "(async function(){document.querySelector('#mainTabs [data-tab=\"viewer\"]').click();await new Promise(r=>setTimeout(r,1500));const c=document.getElementById('viewerCharacterSelect');c.value='own:Lobo';c.dispatchEvent(new Event('change',{bubbles:true}));return c.value;})()",
       mp5k: "(async function(){document.querySelector('#mainTabs [data-tab=\"viewer\"]').click();await new Promise(r=>setTimeout(r,1500));document.querySelector('#viewerKinds [data-kind=\"weapons\"]').click();await new Promise(r=>setTimeout(r,1500));const b=[...document.querySelectorAll('#viewerList button')].find(x=>x.textContent.includes('MP5K'));if(!b)throw new Error('no MP5K');b.click();return b.textContent;})()",
       minigun: "(async function(){document.querySelector('#mainTabs [data-tab=\"viewer\"]').click();await new Promise(r=>setTimeout(r,1500));document.querySelector('#viewerKinds [data-kind=\"weapons\"]').click();await new Promise(r=>setTimeout(r,1500));const b=[...document.querySelectorAll('#viewerList button')].find(x=>x.textContent.includes('Minigun'));if(!b)throw new Error('no Minigun');b.click();return b.textContent;})()",
       how: "document.querySelector('#mainTabs [data-tab=\"how\"]').click()",
@@ -336,7 +336,7 @@ try {
     try { result.ui = JSON.parse(uiState); } catch { result.ui = uiState; }
   }
   if (uiMode) {
-    const viewerState = await ev("(function(){try{const v=window.__csnViewer&&window.__csnViewer.state;if(!v)return JSON.stringify({error:'sin viewer'});const models=[];Object.keys(v.models||{}).forEach(kind=>{Object.keys(v.models[kind]||{}).forEach(k=>{const m=v.models[kind][k],mesh=(m.userData&&m.userData.mesh3)||m.getObjectByProperty('isSkinnedMesh',true)||m.getObjectByProperty('isMesh',true);if(!mesh||!mesh.geometry)return;const g=mesh.geometry,p=g.attributes&&g.attributes.position&&g.attributes.position.array,idx=g.index&&g.index.array;let vol=0;if(p&&idx){for(let i=0;i<idx.length;i+=3){const a=idx[i]*3,b=idx[i+1]*3,c=idx[i+2]*3;vol+=(p[a]*(p[b+1]*p[c+2]-p[b+2]*p[c+1])-p[a+1]*(p[b]*p[c+2]-p[b+2]*p[c])+p[a+2]*(p[b]*p[c+1]-p[b+1]*p[c]))/6;}}const box=new THREE.Box3().setFromObject(m),size=new THREE.Vector3();box.getSize(size);models.push({kind,key:k,vol:+vol.toFixed(3),size:[+size.x.toFixed(3),+size.y.toFixed(3),+size.z.toFixed(3)],side:mesh.material.side,transparent:!!mesh.material.transparent,opacity:+mesh.material.opacity.toFixed(2),alphaTest:+(mesh.material.alphaTest||0).toFixed(2),grip:!!(m.userData&&m.userData.grip),gun:!!(m.userData&&m.userData.viewerGun),meshy:!!(m.userData&&m.userData.meshy)});});});return JSON.stringify({name:v.name,kind:v.kind,models});}catch(e){return JSON.stringify({error:String(e.message||e)});}})()");
+    const viewerState = await ev("(function(){try{const v=window.__csnViewer&&window.__csnViewer.state;if(!v)return JSON.stringify({error:'sin viewer'});const models=[];Object.keys(v.models||{}).forEach(kind=>{Object.keys(v.models[kind]||{}).forEach(k=>{const m=v.models[kind][k],mesh=(m.userData&&m.userData.mesh3)||m.getObjectByProperty('isSkinnedMesh',true)||m.getObjectByProperty('isMesh',true);if(!mesh||!mesh.geometry)return;const g=mesh.geometry,p=g.attributes&&g.attributes.position&&g.attributes.position.array,idx=g.index&&g.index.array;let vol=0;if(p&&idx){for(let i=0;i<idx.length;i+=3){const a=idx[i]*3,b=idx[i+1]*3,c=idx[i+2]*3;vol+=(p[a]*(p[b+1]*p[c+2]-p[b+2]*p[c+1])-p[a+1]*(p[b]*p[c+2]-p[b+2]*p[c])+p[a+2]*(p[b]*p[c+1]-p[b+1]*p[c]))/6;}}const box=new THREE.Box3().setFromObject(m),size=new THREE.Vector3();box.getSize(size);models.push({kind,key:k,vol:+vol.toFixed(3),size:[+size.x.toFixed(3),+size.y.toFixed(3),+size.z.toFixed(3)],side:mesh.material.side,transparent:!!mesh.material.transparent,opacity:+mesh.material.opacity.toFixed(2),alphaTest:+(mesh.material.alphaTest||0).toFixed(2),grip:!!(m.userData&&m.userData.grip),gun:!!(m.userData&&m.userData.viewerGun)});});});return JSON.stringify({name:v.name,kind:v.kind,models});}catch(e){return JSON.stringify({error:String(e.message||e)});}})()");
     try { result.viewer = JSON.parse(viewerState); } catch { result.viewer = viewerState; }
     if (auditMode) result.viewerAudit = result.viewer;
   }
@@ -383,23 +383,22 @@ try {
   let viewerOk = !auditMode || !!(result.viewerAudit && Array.isArray(result.viewerAudit.models) && result.viewerAudit.models.length > 0 && result.viewerAudit.models.every(m => {
     if (!Number.isFinite(m.vol) || m.transparent !== false || m.opacity !== 1) return false;
     if (!m.size.every(n => Number.isFinite(n) && n > 0.001)) return false;
-    if (m.kind === 'roles' || m.kind === 'weapons') return (m.side === 0 || (m.kind === 'roles' && m.meshy && m.side === 2)) && m.alphaTest === 0 && (m.kind !== 'roles' || m.meshy || m.vol > 0);
+    if (m.kind === 'roles' || m.kind === 'weapons') return m.side === 0 && m.alphaTest === 0 && (m.kind !== 'roles' || m.vol > 0);
     return m.size.every(Number.isFinite);
   }));
   if (auditMode) {
     const catalog = result.catalogAudit && typeof result.catalogAudit === 'object' ? result.catalogAudit : {};
     const arsenalAudit = result.arsenalAudit && typeof result.arsenalAudit === 'object' ? result.arsenalAudit : {};
     const inspectorAudit = result.inspectorAudit && typeof result.inspectorAudit === 'object' ? result.inspectorAudit : {};
-    const catalogOk = catalog.troops === 24 && catalog.orig === 19 && catalog.csn === 5 && catalog.weapons === 23 && catalog.opens === 24 && catalog.cardEngine === true;
+    const catalogOk = catalog.weapons === 23 && catalog.opens === catalog.troops && catalog.cardEngine === true && ((catalog.troops === 19 && catalog.orig === 19 && catalog.csn === 0) || (catalog.troops === 18 && catalog.orig === 0 && catalog.csn === 18));
     const arsenalOk = arsenalAudit.original === 23 && arsenalAudit.csn === 39 && arsenalAudit.deployables === 10;
     const inspectorOk = inspectorAudit.ok === true && inspectorAudit.open === true && inspectorAudit.stage === true && inspectorAudit.paused === true && inspectorAudit.weaponOptions >= 24 && /Probar/.test(inspectorAudit.startFireLabel || '') && inspectorAudit.startFireDisabled === false && /Probar/.test(inspectorAudit.fireLabel || '') && inspectorAudit.fireDisabled === false && inspectorAudit.dragBound === true && inspectorAudit.autoButton === true && inspectorAudit.autoPressedAfter === 'true' && inspectorAudit.autoState === true && inspectorAudit.closed === true;
     viewerOk = viewerOk && catalogOk && arsenalOk && inspectorOk;
     const probes = Array.isArray(result.viewerProbe) ? result.viewerProbe : [];
-    const required = ['original:01', 'original:01+weapon', 'original:05', 'own:09'];
+    const required = ['original:01', 'original:01+weapon', 'original:05', 'own:Lobo'];
     const gunOk = probes.some(p => p.label === 'original:01+weapon' && p.gun);
-    const meshyOk = probes.some(p => p.label === 'own:09' && p.meshy);
     const individualOk = probes.some(p => p.label.startsWith('weapon:') && p.geometryOk) && probes.some(p => p.label.startsWith('prop:') && p.geometryOk);
-    const probeOk = probes.length >= 6 && required.every(label => probes.some(p => p.label === label && p.statusHidden && !p.status && p.geometryOk)) && gunOk && meshyOk && individualOk;
+    const probeOk = probes.length >= 6 && required.every(label => probes.some(p => p.label === label && p.statusHidden && !p.status && p.geometryOk)) && gunOk && individualOk;
     viewerOk = viewerOk && probeOk;
   }
   result.ok = sceneOk && pngOk && moveOk && combatOk && mobileOk && geoOk && softwareOk && viewerOk && errs.length === 0;

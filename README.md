@@ -45,8 +45,8 @@ quedan por debajo de 450 líneas. El cierre del rediseño
 winding, suite npm, rejillas IPA, capturas `debugGrid`, clips, humo 3D,
 auditoría del visor, movimiento, combate y móvil/SwiftShader. El cierre debe
 quedar en **TODO OK 13/13** con `viewer:audit-all ok=True`. Los siete cuerpos
-IPA están en `assets/soldier/`, Meshy sigue aislado en
-`assets/personajes_propios/`, los materiales usan `alphaTest:0` y las armas
+IPA están en `assets/soldier/` y Nación usa representación genérica
+provisional por rol sobre esos cuerpos; los materiales usan `alphaTest:0` y las armas
 comparten cañón `+X` con empuñadura `(0,0,0)`.
 
 Depuración en el navegador: `?debugGrid=1` muestra rejillas 2D/3D y
@@ -73,8 +73,8 @@ Depuración en el navegador: `?debugGrid=1` muestra rejillas 2D/3D y
   `docs/Equilibrio_medido.md` (muestras de n≥30).
 - **Capturas**: `node _capture_all.mjs <mapa|campana:N> <prefijo> [ms]`.
   Captura en 3D y solo baja a 2D si la 3D no arranca. También están los modos
-  `ui:hipster`, `ui:soap`, `ui:sneaky`, `ui:meshy09`, `ui:mp5k`, `ui:minigun`,
-  `ui:setup`, `ui:campanhub` y `ui:brief` para revisar armas, diseños propios,
+  `ui:hipster`, `ui:soap`, `ui:sneaky`, `ui:generico`, `ui:mp5k`, `ui:minigun`,
+  `ui:setup`, `ui:campanhub` y `ui:brief` para revisar armas, representación provisional,
   selector de personaje, vista de campaña y briefing.
 
 ## Aviso sobre los assets del original
