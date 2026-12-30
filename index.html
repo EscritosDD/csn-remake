@@ -328,12 +328,14 @@
           <button class="btn hud-btn" id="undoBtn" disabled title="Deshacer último movimiento (Z)">↶ Z</button>
           <button class="btn hud-btn" id="soundBtn" title="Activar o silenciar el audio">Sonido: sí</button>
           <button class="btn hud-btn" id="cutBtn" type="button" title="Mostrar u ocultar el corte editorial del arte del arma en bajas decisivas y armas supremas">Corte de arma: sí</button>
+          <button class="btn hud-btn" id="perfBtn" type="button" aria-pressed="false" title="Mostrar u ocultar el panel de rendimiento de este dispositivo">Rendimiento: no</button>
           <button class="btn hud-btn" id="logBtn" type="button" title="Abrir o cerrar el registro de combate">Registro</button>
           <button class="btn primary hud-btn end" id="endTurnBtn" title="Cerrar turno">Cerrar turno</button>
           <button class="btn danger hud-btn" id="quitBtn" title="Abandonar la partida">✕ Salir</button>
         </div>
       </div>
       <div class="first-hint" id="firstMatchHint" aria-live="polite" hidden></div>
+      <section class="perf-panel" id="perfPanel" aria-label="Panel de rendimiento de este dispositivo" hidden></section>
       <div class="game-layout">
         <div>
           <div class="view-toggle">

@@ -28,6 +28,7 @@ export const SAVE_GAME_KEYS=[
 export const SAVE_GAME_EXCLUDED=[
   {key:'radsoldiers_sound',reason:'preferencia de sonido del dispositivo, no progreso'},
   {key:'csn_editorial_cut_v1',reason:'preferencia de presentación del dispositivo, no progreso'},
+  {key:'csn_perf_panel_v1',reason:'preferencia de medición del dispositivo, no progreso'},
   {key:'csn_nation_live_v1',reason:'caché simulada de naciones vivas, se regenera con la fecha'},
   {key:'csn_nation_live_real_v2',reason:'caché de naciones vivas reales, se regenera con la fecha'},
   {key:SAVE_GAME_SLOT_A,reason:'ranura del propio sobre de guardado'},

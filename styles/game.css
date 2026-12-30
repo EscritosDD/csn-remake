@@ -306,3 +306,16 @@ body[data-first-game="1"] .actionBar [data-act="gas"],body[data-first-game="1"] 
 .weapon-cut-art figcaption b{font-family:'Barlow Condensed','Barlow',sans-serif;font-size:28px;line-height:1;text-transform:uppercase}
 .weapon-cut-kicker{color:#c2b280;font-family:'JetBrains Mono',monospace;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 @media(prefers-reduced-motion:reduce){.weapon-cut,.weapon-cut.is-on{transition:none;transform:none}}
+
+#perfBtn{min-height:48px;font-size:18px}
+#perfBtn[aria-pressed="true"]{text-decoration:underline;text-underline-offset:4px;border-color:#d9b23a}
+.perf-panel{margin:0 0 12px;padding:14px 16px;border:1.5px solid #d9b23a;border-radius:12px;background:#14160f;color:#f2ede4;font-size:18px;line-height:1.45}
+.perf-panel[hidden]{display:none}
+.perf-head{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;justify-content:space-between}
+.perf-head h2{margin:0;font-size:26px;line-height:1.1}
+.perf-verdict{margin:0;font-weight:700;color:#e8c766}
+.perf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:12px 0 0}
+.perf-grid div{padding:8px 10px;border:1px solid #5a6046;border-radius:8px;background:#23261c}
+.perf-grid dt{color:#c2b280;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.perf-grid dd{margin:2px 0 0;font-family:'JetBrains Mono',monospace;font-size:18px}
+.perf-note{margin:12px 0 0;color:#f2ede4;max-width:80ch}

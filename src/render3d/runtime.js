@@ -4,6 +4,7 @@ import { domControl } from '../ui/index.js';
 import { tileWorldY } from '../game/index.js';
 import { cheb, shortestArc } from '../core-and-audio.js';
 import { weaponPoseOffsetFor } from '../data/weapon-pose-offsets.js';
+import { recordPerfFrame } from '../ui/perf-panel.js';
 
 export function build3DFrame(){
   if(VIEW_MODE!=='3d')return;
@@ -133,5 +134,6 @@ const {G,hoverTile,advanceUnitYaw,TURRET_POS}=ctx;
     T3.lastRender=t;
     T3.renderer.render(T3.scene,T3.camera);
   }
+  recordPerfFrame(t);
   try{const _s=skState(G.map.theme);window.__csn3d={theme:G.map.theme,geo:!!(_s&&_s.ready),units:T3.units?T3.units.size:0,tris:T3.renderer.info.render.triangles,calls:T3.renderer.info.render.calls,sw:T3.isSw,frame:((window.__csn3d&&window.__csn3d.frame)||0)+1,ev:CLIP_EVENT_LOG.length,evLast:CLIP_EVENT_LOG[CLIP_EVENT_LOG.length-1]||null,exp:T3.renderer.toneMappingExposure,rim:!!T3.rim,arc:arcadeFxStats()};}catch(e){}
 }
