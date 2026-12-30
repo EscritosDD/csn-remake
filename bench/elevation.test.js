@@ -32,7 +32,7 @@ test('heightAt es 0 en mapas planos y la plataforma de azotea01 vale 1', async (
   assert.equal(map.stairs.size, 0);
   for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) assert.equal(board.heightAt(x, y), 0);
   const az = await loadMap('azotea01');
-  for (let y = 4; y <= 7; y++) for (let x = 4; x <= 7; x++) assert.equal(az.board.heightAt(x, y), 1, x + ',' + y);
+  for (let y = 4; y <= 7; y++) for (let x = 4; x <= 7; x++) assert.equal(az.board.heightAt(x, y), (x === 4 && y === 4) || (x === 7 && y === 7) ? 0 : 1, x + ',' + y);
   assert.equal(az.board.heightAt(5, 3), 0);
   assert.equal(az.board.heightAt(0, 5), 0);
   assert.ok(az.board.stairAt(5, 3) && az.board.stairAt(6, 8) && az.board.stairAt(3, 5) && az.board.stairAt(8, 6));
@@ -47,7 +47,7 @@ test('canStep sube solo por escalera, baja libre y prohíbe saltos de más de 1'
   assert.equal(board.canStep(8, 6, 7, 6, true), true);
   assert.equal(board.canStep(6, 8, 6, 7, true), true);
   assert.equal(board.canStep(7, 3, 7, 4, true), false);
-  assert.equal(board.canStep(3, 4, 4, 4, true), false);
+  assert.equal(board.canStep(3, 4, 4, 4, true), true);
   assert.equal(board.canStep(8, 4, 7, 4, true), false);
   assert.equal(board.canStep(4, 8, 4, 7, true), false);
   assert.equal(board.canStep(7, 4, 7, 3, true), true);
@@ -55,8 +55,8 @@ test('canStep sube solo por escalera, baja libre y prohíbe saltos de más de 1'
   assert.equal(board.canStep(5, 4, 5, 3, true), true);
   assert.equal(board.canStep(5, 3, 5, 2, true), true);
   const dest = await loadMap('azotea01');
-  dest.map.stairs.add('4,4');
-  assert.equal(dest.board.canStep(3, 4, 4, 4, true), true);
+  dest.map.stairs.add('7,4');
+  assert.equal(dest.board.canStep(7, 3, 7, 4, true), true);
   const jump = await loadMap('azotea01');
   jump.map.heights['5,4'] = 2;
   assert.equal(jump.board.canStep(5, 3, 5, 4, true), false);
@@ -70,7 +70,7 @@ test('reachable cobra doble el paso que sube', async () => {
   assert.equal(reach.get('2,5'), 1);
   assert.equal(reach.get('4,5'), 2);
   assert.equal(reach.get('5,5'), 3);
-  assert.equal(reach.get('4,4'), 3);
+  assert.equal(reach.get('4,4'), 2);
   const short = board.reachable({ x: 2, y: 5, role: 'Espía', team: 'A' }, 2);
   assert.equal(short.get('3,5'), 1);
   assert.equal(short.has('4,5'), false);
@@ -157,7 +157,7 @@ test('azotea01: simetría 180 en todas las familias, sin solapes y baliza pareja
   };
   for (const k of ['walls', 'shelves', 'crates', 'barrels', 'medkits', 'stairs']) sym(def[k], false);
   sym(def.heights, true);
-  assert.equal(def.heights.length, 16);
+  assert.equal(def.heights.length, 14);
   assert.ok(def.heights.every(([x, y, h]) => x >= 4 && x <= 7 && y >= 4 && y <= 7 && h === 1));
   assert.deepEqual(def.stairs.slice().sort(), [[3,5],[5,3],[6,8],[8,6]].sort());
   const occupied = new Set();

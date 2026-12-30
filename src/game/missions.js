@@ -6,7 +6,7 @@ import { lsGet, lsSet } from '../core/storage.js';
 import { sfx, auPlay } from '../core-and-audio.js';
 import { isNationWorld } from '../data/worlds.js';
 import { fx3Explosion, fx3Shot } from '../render3d/fx3d.js';
-import { DOM_TARGET, DOM_MAX_ROUNDS, ESCORT_MAX_ROUNDS, ESCORT_GUIDES_PER_ROUND, LS_NATION, LS_WINS, LS_GAMES, LS_CAMPAIGN, loadCampaign, saveCampaign, effMode, domControl, domZones, isExtraction, openSetup, renderCampaignPanel, renderNationChip } from '../ui/ui-shell.js';
+import { DOM_TARGET, domTarget, DOM_MAX_ROUNDS, ESCORT_MAX_ROUNDS, ESCORT_GUIDES_PER_ROUND, LS_NATION, LS_WINS, LS_GAMES, LS_CAMPAIGN, loadCampaign, saveCampaign, effMode, domControl, domZones, isExtraction, openSetup, renderCampaignPanel, renderNationChip } from '../ui/ui-shell.js';
 import { resultMarkup } from '../ui/arcade-hud.js';
 import { blocked, inBeacon, hasLOS, smokeBlocksLOS } from './board.js';
 import { creditActiveNationTurn, damage, log, playOnce, spendEnergy, tryShoot, aliveCount, teamName, hasCharAction, hasCharIcon, pickupLoot, checkOverwatch } from './combat.js';
@@ -272,7 +272,7 @@ export function checkWin(){
     if(G.beacon.B>=5){winner='B';reason='La baliza enemiga llegó a 5 turnos.';}
   }
   else if(effMode(G)==='dominacion'&&(G._domRoundDone||G.round>DOM_MAX_ROUNDS)){
-    if((G.dom.A>=DOM_TARGET||G.dom.B>=DOM_TARGET)&&G.dom.A!==G.dom.B){
+    if((G.dom.A>=domTarget()||G.dom.B>=domTarget())&&G.dom.A!==G.dom.B){
       if(G.dom.A>G.dom.B){winner='A';reason='Dominación al cerrar ronda: '+G.dom.A+' a '+G.dom.B+'.';}
       else{winner='B';reason='Dominación rival al cerrar ronda: '+G.dom.B+' a '+G.dom.A+'.';}
     } else if(G.round>DOM_MAX_ROUNDS||(G._domRoundDone&&G.round>=DOM_MAX_ROUNDS)){

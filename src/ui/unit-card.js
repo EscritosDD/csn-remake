@@ -10,7 +10,7 @@ import { MINE_COST, MINE_DMG, captureTurret, useSpecial } from '../game/missions
 import { dailyRecordMove } from '../game/daily-challenge.js';
 import { tutorialCheck, tutorialEvent } from '../game/tutorial.js';
 import { ARTY_COST, ARTY_DMG, ARTY_RANGE, BEES_COST, BEES_DMG, BEES_RANGE, BEES_TURNS, COVER_COST, CRATE_COST, GAS_COST, GAS_DMG, GAS_TURNS, MOLOTOV_COST, MOLOTOV_DMG, MOLOTOV_TURNS, ORB_COST, ORB_DMG, ORB_RANGE, SHIELD_COST, SWEEP_COST, SWEEP_RANGE, TELE_COST, TELE_RANGE, TOOL_COST, TOOL_HEAL, TOOL_RANGE, TRANQ_COST, TRANQ_RANGE, TRUNK_COST, TRUNK_DMG, WATER_COST, WATER_PUSH, WATER_RANGE, useShield, useToolkit } from '../game/gadgets.js';
-import { $, DOM_MAX_ROUNDS, DOM_TARGET, ESCORT_GUIDES_PER_ROUND, ESCORT_MAX_ROUNDS, domControl, domZones, effMode, escortExt, flagHTML, emblemHTML, portraitKey, rolePortraitURL, setStep, syncPlayingViewport, toast } from './ui-shell.js';
+import { $, DOM_MAX_ROUNDS, DOM_TARGET, domTarget, ESCORT_GUIDES_PER_ROUND, ESCORT_MAX_ROUNDS, domControl, domZones, effMode, escortExt, flagHTML, emblemHTML, portraitKey, rolePortraitURL, setStep, syncPlayingViewport, toast } from './ui-shell.js';
 import { vitalsMarkup } from './arcade-hud.js';
 import { renderFirstMatchHint } from './first-match-ui.js';
 import { armaPropiaArtInfo } from '../data/armas-propias.js';
@@ -51,7 +51,7 @@ export function updateUI(){
   if(effMode(G)!=='baliza'){bm.style.display='none';}
   else{bm.style.display='flex';bm.innerHTML='<span style="color:var(--teamA)">J1 '+G.beacon.A+'/5</span>'+[0,1,2,3,4].map(i=>'<i class="pip '+(G.beacon.A>i?'full':'')+'"></i>').join('')+'<span style="margin-left:8px;color:var(--teamB)">Rival '+G.beacon.B+'/5</span>'+[0,1,2,3,4].map(i=>'<i class="pip '+(G.beacon.B>i?'full':'')+'"></i>').join('');}
   const dm=$('#domMeter');
-  if(dm){if(effMode(G)!=='dominacion'){dm.style.display='none';}else{dm.style.display='flex';dm.innerHTML='<span>Dominación · primero a '+DOM_TARGET+'</span><span class="dom-zone '+(G.dom.A>=G.dom.B?'A':'')+'">J1 '+G.dom.A+' pts</span><span class="dom-zone '+(G.dom.B>G.dom.A?'B':'')+'">Rival '+G.dom.B+' pts</span>'+domZones().map(z=>{const c=domControl(z);return '<span class="dom-zone '+(c||'N')+'">'+z.name+': '+(c==='A'?'J1':c==='B'?'Rival':'en disputa')+'</span>';}).join('');}}
+  if(dm){if(effMode(G)!=='dominacion'){dm.style.display='none';}else{dm.style.display='flex';dm.innerHTML='<span>Dominación · primero a '+domTarget()+'</span><span class="dom-zone '+(G.dom.A>=G.dom.B?'A':'')+'">J1 '+G.dom.A+' pts</span><span class="dom-zone '+(G.dom.B>G.dom.A?'B':'')+'">Rival '+G.dom.B+' pts</span>'+domZones().map(z=>{const c=domControl(z);return '<span class="dom-zone '+(c||'N')+'">'+z.name+': '+(c==='A'?'J1':c==='B'?'Rival':'en disputa')+'</span>';}).join('');}}
   const em=$('#escortMeter');
   if(em){if(effMode(G)!=='escolta'||!G.drone){em.style.display='none';}else{em.style.display='flex';const dd=Math.min.apply(null,escortExt().map(t2=>cheb(G.drone,t2)));em.innerHTML='<span>Escolta · la defensa aguanta '+ESCORT_MAX_ROUNDS+' rondas</span><span class="dom-zone '+(G.drone.hp>G.drone.maxHp*0.35?'A':'B')+'">Dron '+G.drone.hp+'/'+G.drone.maxHp+' PV</span>'+(G.drone.alive?('<span class="dom-zone N">A '+dd+' casillas de la extracción</span><span class="dom-zone N">Guiados esta ronda: '+(ESCORT_GUIDES_PER_ROUND-G.drone.movesLeft)+'/'+ESCORT_GUIDES_PER_ROUND+'</span>'):'<span class="dom-zone B">Dron destruido</span>');}}
   $('#endTurnBtn').disabled=G.aiBusy||G.over;

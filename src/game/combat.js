@@ -16,7 +16,7 @@ import { NATION_MAP_IDS } from '../data/nation-maps.js';
 import { loadNationLiveState, nationLiveAppliedEffect, nationLiveAppliesToMatch, nationLiveLogText } from './nation-live.js';
 import { STORY_RIVAL_FACTION, storyChapterById } from './story-progress.js';
 import { firstMatchIsNew, firstMatchLoad, firstMatchVeteranSignals } from './first-match.js';
-import { ESCORT_DRONE_HP, ESCORT_DRONE_MAXHP, ESCORT_DRONE_HP_NATION, ESCORT_GUIDES_PER_ROUND, ESCORT_MAX_ROUNDS } from '../ui/ui-shell.js';
+import { ESCORT_DRONE_HP, ESCORT_DRONE_MAXHP, ESCORT_DRONE_HP_NATION, ESCORT_GUIDES_PER_ROUND, ESCORT_MAX_ROUNDS, domTarget } from '../ui/ui-shell.js';
 import { showWeaponCut } from '../ui/weapon-identity-ui.js';
 
 export const SPAWNS_A=[{x:0,y:3},{x:0,y:5},{x:1,y:6},{x:0,y:7},{x:0,y:6}];
@@ -148,7 +148,7 @@ export function startGame(squadA,squadB){
   $('#setupArea').style.display='none';$('#menuArea').style.display='none';$('#gameArea').style.display='block';
   $('#log').innerHTML='';
   log('Despliegue en el mapa '+G.map.name+'. Modo: '+(effMode(G)==='eliminacion'?'Eliminación':effMode(G)==='dominacion'?'Dominación':effMode(G)==='escolta'?'Escolta del dron':G.mode==='guerra'?'Guerra de Naciones · Captura de baliza':'Captura de baliza')+(G.mode==='campana'?(' · Campaña Misión '+(G.campaignMission+1)+' · '+CAMPAIGN_MISSIONS[G.campaignMission].title):'')+(G.mode==='tutorial'?(' · '+TUTORIAL_MISSION.title):'')+(storyChapter?(' · Historia de Nación · '+storyChapter.title):'')+' · Dificultad IA: '+G.difficulty+' · '+squadA.length+' contra '+squadB.length+'.');
-  if(effMode(G)==='dominacion')log('⬢ Dominación: mantén las zonas (Depósito, Centro, Muelle) hasta el inicio de tu siguiente turno (desde la ronda 2): +1 punto por zona y +1 extra si dominas las tres. Gana quien llegue a '+DOM_TARGET+' puntos.');
+  if(effMode(G)==='dominacion')log('⬢ Dominación: mantén las zonas (Depósito, Centro, Muelle) hasta el inicio de tu siguiente turno (desde la ronda 2): +1 punto por zona y +1 extra si dominas las tres. Gana quien llegue a '+domTarget()+' puntos.');
   if(effMode(G)==='escolta')log('Escolta: el dron averiado ('+G.drone.hp+'/'+G.drone.maxHp+' PV) espera en (2,6). Pega un soldado a él (daño reducido a ~la mitad mientras tenga escolta pegado), pulsa «Guiar dron» (2 ⚡) y toca la casilla destino: máximo '+ESCORT_GUIDES_PER_ROUND+' guiados por ronda. Si pisa la extracción del este (columnas 11–12, filas 6–7), gana la escolta; si el dron cae o pasan '+ESCORT_MAX_ROUNDS+' rondas, gana la defensa.');
   G.units.filter(u=>u.team==='A'&&u.vetLevel>0).forEach(u=>log('★ '+u.role+' entra con veterania nivel '+u.vetLevel+': +'+(u.vetLevel*25)+' PV y +'+u.vetLevel+' ⚡ por las misiones que ya sobrevivió.'));
   if(G.mode==='guerra')log('⚑ '+myNation.name+' contra '+rivalNation.name+'. Que gane tu nación.');

@@ -143,13 +143,15 @@ export const DOM_ZONES=[
  {id:'sur',name:'Muelle',tiles:[{x:8,y:7}]}
 ];
 
-export const DOM_TARGET=10, DOM_MAX_ROUNDS=15;
+export const DOM_TARGET=10, DOM_TARGET_NATION=7, DOM_MAX_ROUNDS=15;
+
+export function domTarget(){return isNationWorld()?DOM_TARGET_NATION:DOM_TARGET;}
 
 export const ESCORT_START={x:1,y:5};
 
 export const ESCORT_EXT=[{x:10,y:5},{x:11,y:5},{x:10,y:6},{x:11,y:6}];
 
-export const ESCORT_MAX_ROUNDS=15, ESCORT_DRONE_MAXHP=240, ESCORT_DRONE_HP=240, ESCORT_DRONE_HP_NATION=360, ESCORT_GUIDES_PER_ROUND=2;
+export const ESCORT_MAX_ROUNDS=15, ESCORT_DRONE_MAXHP=240, ESCORT_DRONE_HP=240, ESCORT_DRONE_HP_NATION=300, ESCORT_GUIDES_PER_ROUND=2;
 
 export function isExtraction(x,y){return escortExt().some(t=>t.x===x&&t.y===y);}
 
@@ -519,7 +521,7 @@ export function openSetup(mode,missionIdx){
   try{const art=$('#setupArt');if(art)art.src=(mode==='campana'||mode==='tutorial')?mapPreviewURL(setup.map,MAP_DEFS,SKIRMISH_GEO):'assets/ui/'+({eliminacion:'modo_eliminacion',baliza:'modo_baliza',guerra:'modo_baliza',dominacion:'modo_dominacion',escolta:'modo_escolta'}[mode]||'modo_eliminacion')+'.webp';}catch(e){}
   $('#setupSub').textContent=mode==='guerra'
     ? 'Evento de fin de semana: '+myNation.name+' contra '+setup.rivalNation.name+' (IA). 4 contra 4, captura de baliza.'
-    : mode==='dominacion' ? 'Dominación: tres zonas (Depósito, Centro y Muelle), primero a 10 puntos.'
+    : mode==='dominacion' ? 'Dominación: tres zonas (Depósito, Centro y Muelle), primero a '+domTarget()+' puntos.'
     : mode==='escolta' ? 'Escolta: lleva el dron al este con la escolta pegada; el rival intenta pararlo.'
     : mode==='campana' ? 'Misión '+(setup.campaignMission+1)+' · '+CAMPAIGN_MISSIONS[setup.campaignMission].title+' — mapa, formato y dificultad fijos.'
     : mode==='tutorial' ? TUTORIAL_MISSION.brief

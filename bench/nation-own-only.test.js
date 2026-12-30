@@ -192,7 +192,7 @@ test('Ciclo 4: cómo se juega con cifras por mundo', () => {
   const index = read('index.html');
   assert.match(index, /<details class="rule" data-world-nation-only><summary><b>8 · Guerra de Naciones<\/b>/);
   assert.doesNotMatch(index, /en los trece tableros/);
-  assert.match(index, /data-world-nation-only>360 PV<\/span>/);
+  assert.match(index, /data-world-nation-only>300 PV<\/span>/);
   assert.match(index, /109 misiones en orden/);
   assert.doesNotMatch(index, /Seis misiones en orden/);
 });

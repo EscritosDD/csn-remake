@@ -55,7 +55,7 @@ export const STORY_CHAPTERS = [
   {
     id: 'la-cota', title: 'La cota', era: 'gran-guerra', nations: ['au'],
     mode: 'dominacion', map: 'azotea01', mechanic: 'Primera altura: dominar el terreno elevado.',
-    theatre: 'Colinas del frente occidental', objective: 'Domina las tres zonas y llega a 10 puntos antes que la facción rival; la zona central está en la altura.',
+    theatre: 'Colinas del frente occidental', objective: 'Domina las tres zonas y llega a 7 puntos antes que la facción rival; la zona central está en la altura.',
     squad: ['Francotirador', 'Comando', 'Ingeniero', 'Médico'], rivalName: 'Guardia de la Cota',
     rival: ['Francotirador', 'Comando', 'Espía', 'Artillero'], difficulty: 'recluta',
     note: 'Las unidades australianas pelearon lejos de casa, de las playas de Galípoli a las colinas de Francia. Tomar una cota era ver antes y disparar mejor, y también quedar expuesto a todo el frente. La altura se estudia aquí como ventaja y como riesgo.',

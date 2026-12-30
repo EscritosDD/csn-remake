@@ -55,7 +55,7 @@ test('laboratorio: dron de Escolta reforzado solo en Nación e imports reales', 
   const combat = fs.readFileSync(path.join(root, 'src/game/combat.js'), 'utf8');
   const turn = fs.readFileSync(path.join(root, 'src/game/turn.js'), 'utf8');
   assert.match(shell, /ESCORT_DRONE_HP=240/);
-  assert.match(shell, /ESCORT_DRONE_HP_NATION=360/);
+  assert.match(shell, /ESCORT_DRONE_HP_NATION=300/);
   assert.match(combat, /import \{[^}]*ESCORT_DRONE_HP_NATION[^}]*\} from '\.\.\/ui\/ui-shell\.js'/);
   assert.match(combat, /isNationWorld\(\)\?ESCORT_DRONE_HP_NATION:ESCORT_DRONE_HP/);
   assert.match(turn, /ESCORT_GUIDES_PER_ROUND \} from '\.\.\/ui\/ui-shell\.js'/);
