@@ -152,3 +152,118 @@ test('el color nunca informa solo y no hay iconos decorativos nuevos en Nacion',
     assert.doesNotMatch(text, emoji, file);
   }
 });
+
+test('cero emojis decorativos en src e index, solo símbolos tipográficos del juego', () => {
+  const pictographic = /[\u{1F000}-\u{1FAFF}\u{FE0F}\u{23ED}]/u;
+  const allowed = new Set([...'⌂★☆♛⚑⚔⚙⚜⚠⚡✓✔✕✚✠✦✪✶✸⬢']);
+  const reasons = {
+    '⚡': 'coste de energía, notación del juego', '★': 'estrella de peldaño o veterania', '☆': 'estrella vacía',
+    '♛': 'emblema heráldico', '⚔': 'emblema heráldico', '⚜': 'emblema heráldico', '✠': 'emblema heráldico',
+    '✪': 'emblema heráldico', '✶': 'emblema heráldico', '✦': 'emblema heráldico', '✸': 'emblema y destello M84',
+    '✚': 'salud y reanimación', '⚑': 'baliza', '⬢': 'zona de Dominación', '⚙': 'torreta y ajustes',
+    '⚠': 'aviso de elección permanente', '✓': 'misión superada', '✔': 'confirmar', '✕': 'salir o eliminado', '⌂': 'inicio'
+  };
+  for (const symbol of allowed) assert.ok(reasons[symbol], 'excepción sin justificar: ' + symbol);
+  const files = [];
+  const walk = dir => { for (const entry of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
+    if (entry.isDirectory()) walk(dir + '/' + entry.name);
+    else if (entry.name.endsWith('.js')) files.push(dir + '/' + entry.name);
+  } };
+  walk('src');
+  files.push('index.html');
+  assert.ok(files.length > 100);
+  for (const file of files) {
+    const text = read(file);
+    assert.doesNotMatch(text, pictographic, file + ' conserva un emoji pictográfico');
+    for (const symbol of text.match(/[\u2600-\u27BF\u2B00-\u2BFF\u2300-\u23FF]/g) || []) {
+      assert.ok(allowed.has(symbol), file + ' usa un símbolo no justificado: ' + symbol);
+    }
+  }
+  const index = read('index.html');
+  for (const label of ['>Sonido: sí</button>', '>Registro</button>', '>Cerrar turno</button>', '>Rendimiento: no</button>']) {
+    assert.ok(index.includes(label), 'botón del HUD sin texto claro: ' + label);
+  }
+});
+
+test('panel de rendimiento: mide FPS y lee renderer.info sin crear otro renderer', async () => {
+  const perf = await import('../src/ui/perf-panel.js');
+  const tracker = perf.createPerfTracker();
+  for (let i = 0; i < 60; i++) perf.recordPerfDt(tracker, 16.7);
+  for (let i = 0; i < 30; i++) perf.recordPerfDt(tracker, 40);
+  const summary = perf.perfSummary(tracker);
+  assert.ok(summary.fps > 35 && summary.fps < 45, 'FPS medio ' + summary.fps);
+  assert.ok(summary.worstFps > 24 && summary.worstFps < 26, 'peor tramo ' + summary.worstFps);
+  assert.equal(summary.worstMs, 40);
+  const fakeRenderer = {
+    info: { render: { calls: 123, triangles: 456789, points: 0, lines: 0 }, memory: { geometries: 45, textures: 67 }, programs: [{}, {}, {}] },
+    domElement: { width: 1600, height: 1200, clientWidth: 800, clientHeight: 600 },
+    getPixelRatio: () => 2
+  };
+  const snap = perf.perfSnapshot(fakeRenderer, tracker, 50 * 1048576);
+  assert.equal(snap.calls, 123);
+  assert.equal(snap.triangles, 456789);
+  assert.equal(snap.geometries, 45);
+  assert.equal(snap.textures, 67);
+  assert.equal(snap.pixelRatio, 2);
+  assert.equal(snap.heapMb, 50);
+  const html = perf.perfPanelMarkup(snap);
+  for (const label of ['FPS medio', 'Peor tramo', 'Tiempo por fotograma', 'Draw calls', 'Triángulos', 'Geometrías en GPU', 'Texturas en GPU', 'Lienzo', 'Pixel ratio', 'Memoria JS', '30 FPS estables en tablet modesta']) {
+    assert.ok(html.includes(label), 'falta en el panel: ' + label);
+  }
+  assert.doesNotMatch(read('src/ui/perf-panel.js'), /WebGLRenderer/);
+  const srcFiles = [];
+  const walk = dir => { for (const entry of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
+    if (entry.isDirectory()) walk(dir + '/' + entry.name);
+    else if (entry.name.endsWith('.js')) srcFiles.push(dir + '/' + entry.name);
+  } };
+  walk('src');
+  const renderers = srcFiles.reduce((sum, file) => sum + (read(file).match(/new THREE\.WebGLRenderer/g) || []).length, 0);
+  assert.equal(renderers, 4, 'no debe crearse un quinto WebGLRenderer');
+  const index = read('index.html');
+  assert.match(index, /id="perfBtn"[^>]*aria-pressed="false"[^>]*>Rendimiento: no<\/button>/);
+  assert.match(index, /<section class="perf-panel" id="perfPanel"[^>]*hidden><\/section>/);
+  assert.match(read('src/render3d/runtime.js'), /recordPerfFrame\(t\)/);
+  assert.match(read('src/ui/perf-panel.js'), /T3&&T3\.renderer/);
+  assert.match(read('src/core/save-game.js'), /csn_perf_panel_v1.*preferencia de medición del dispositivo/);
+  for (const registry of ['bench/rules.test.js', 'bench/harness.js']) {
+    assert.ok(read(registry).includes("'ui/perf-panel'"), registry + ' sin registrar perf-panel');
+  }
+});
+
+test('norma UX del panel de rendimiento: 18 px, objetivo 48, contraste y sin tapar el tablero', () => {
+  const css = read('styles/game.css');
+  const panel = css.match(/\.perf-panel\{([^}]*)\}/)[1];
+  assert.match(panel, /font-size:18px/);
+  assert.doesNotMatch(panel, /position:(absolute|fixed)/);
+  assert.match(css, /#perfBtn\{min-height:48px;font-size:18px\}/);
+  assert.match(css, /#perfBtn\[aria-pressed="true"\]\{text-decoration:underline/);
+  assert.match(css, /\.perf-grid dd\{[^}]*font-size:18px/);
+  assert.ok(ratio('#f2ede4', '#14160f') >= 4.5, 'texto del panel');
+  assert.ok(ratio('#e8c766', '#14160f') >= 4.5, 'veredicto del panel');
+  assert.ok(ratio('#c2b280', '#23261c') >= 4.5, 'etiquetas del panel');
+  assert.ok(ratio('#f2ede4', '#23261c') >= 4.5, 'cifras del panel');
+});
+
+test('entradas de ambos mundos inequívocas y sin promesas cruzadas', async () => {
+  const index = read('index.html');
+  const original = index.split('data-world-choice="original"')[1].split('data-world-choice="nation"')[0];
+  const nation = index.split('data-world-choice="nation"')[1].split('</section>')[0];
+  assert.match(original, /Archivo original · recreación fiel/);
+  assert.match(original, /recreación fiel de RAD Soldiers/);
+  assert.match(original, /Operación Londres: 109 misiones/);
+  assert.match(original, /Entrar al Archivo original/);
+  assert.doesNotMatch(original, /doce naciones|105 armas propias|desafío diario|paquetes y Guerra/);
+  assert.match(nation, /Nación · juego propio de Dani/);
+  assert.match(nation, /Francotirador patrón de Tripo con su Antimaterial Barrett M82-Air/);
+  assert.match(nation, /representación provisional/);
+  assert.match(nation, /Entrar a Nación/);
+  assert.doesNotMatch(nation, /109 misiones|19 personajes originales|23 armas RAD|Tutorial de Hipster Dave/);
+  assert.match(index, /Archivo original · recreación fiel de RAD Soldiers/);
+  assert.match(index, /Nación · juego propio de Dani/);
+  assert.doesNotMatch(index, /Juego original/);
+  const { WORLD_META } = await import('../src/data/worlds.js');
+  assert.equal(WORLD_META.original.label, 'Archivo original');
+  assert.match(WORLD_META.original.subtitle, /Recreación fiel/);
+  assert.equal(WORLD_META.nation.label, 'Nación');
+  assert.match(WORLD_META.nation.subtitle, /Juego propio de Dani/);
+});

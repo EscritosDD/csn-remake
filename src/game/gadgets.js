@@ -30,7 +30,7 @@ export function throwGas(u,x,y){
   G.lastMoveUndo=null;spendEnergy(u,GAS_COST);u.gases--;playOnce(u,'throw');
   if(typeof fx3Proj==='function')fx3Proj(u,{x,y},'m67');
   G.smoke.push({x,y,team:u.team,left:GAS_TURNS,kind:'gas'});
-  log('☣ '+u.role+' ('+u.team+') lanza una granada de gas a ('+(x+1)+','+(y+1)+'): nube de '+GAS_TURNS+' rondas, '+GAS_DMG+' de daño por turno en radio 1.');
+  log(''+u.role+' ('+u.team+') lanza una granada de gas a ('+(x+1)+','+(y+1)+'): nube de '+GAS_TURNS+' rondas, '+GAS_DMG+' de daño por turno en radio 1.');
   G.actionMode='move';updateUI();draw();
 }
 
