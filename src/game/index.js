@@ -1,3 +1,4 @@
+export * from './ai-height.js';
 export * from './ai-escort.js';
 export * from './ai.js';
 export * from './board.js';

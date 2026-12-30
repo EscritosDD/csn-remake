@@ -2,7 +2,8 @@ import { WEAPONS, PISTOL } from '../data/weapons.js';
 import { cheb, dist, angleToFacing } from '../core/geometry.js';
 import { rng } from '../core/rng.js';
 import { effMode, domZones, domControl, inDomZone, isExtraction } from '../ui/ui-shell.js';
-import { blocked, coverLevel, coverBonus, hasLOS, hitChance, inBeacon, moveCostOf, obAt, pathDist, reachable, smokeAt, smokeBlocksLOS } from './board.js';
+import { blocked, coverLevel, coverBonus, hasLOS, heightAt, hitChance, inBeacon, moveCostOf, obAt, pathDist, reachable, smokeAt, smokeBlocksLOS } from './board.js';
+import { aiHeightAdjust, aiObjectiveHold } from './ai-height.js';
 import { log, playOnce, checkOverwatch, pickupLoot, tryShoot, unitHasAction, canSnipeSpecial, throwGrenade } from './combat.js';
 import { checkMines, mineAt, placeMine, deployTurret, captureTurret, throwFlash, useSpecial, FLASH_COST, FLASH_RANGE, MINE_COST } from './missions.js';
 import { throwGas, placeCover, sweepDetect, throwTranq, waterCannon, useToolkit, useShield, fireArtillery, throwBees, throwMolotov, placeHealthCrate, throwSmoke, GAS_COST, COVER_COST, SWEEP_COST, TRANQ_COST, TRANQ_RANGE, WATER_COST, WATER_RANGE, TOOL_COST, TOOL_RANGE, SHIELD_COST, ARTY_COST, ARTY_RANGE, BEES_COST, BEES_RANGE, MOLOTOV_COST, CRATE_COST } from './gadgets.js';
@@ -94,7 +95,8 @@ export function aiUnitAct(u){
       const hasCleanShot=target&&cheb(u,target)<=w.rng&&hasLOS(u,target)&&!smokeBlocksLOS(u,target);
       const lateStall=(!goalZone&&!drone&&G.round>=12);
       const holdFireDom=goalZone&&hasCleanShot&&(w.rng>=8||enemies.some(e=>cheb(u,e)<=4));
-      if(!u.movedThisTurn&&(goalZone?(!inDomZone(u.x,u.y,goalZone)&&!holdFireDom):(cheb(u,goal)>w.rng||!hasLOS(u,goal)||smokeBlocksLOS(u,goal)))){
+      const holdObjective=aiObjectiveHold(effMode(G),inBeacon(u.x,u.y),hasCleanShot);
+      if(!u.movedThisTurn&&!holdObjective&&(goalZone?(!inDomZone(u.x,u.y,goalZone)&&!holdFireDom):(cheb(u,goal)>w.rng||!hasLOS(u,goal)||smokeBlocksLOS(u,goal)))){
         const canRecruitSkip=G.difficulty==='recluta';
         const reserveBudget=(u.energy>w.cost&&cheb(u,goal)<=w.rng+4)?w.cost:((!drone&&!lateStall&&G.round>=2&&u.energy>=moveCostOf(u)+3&&!canRecruitSkip)?3:0);
         const reach=reachable(u,Math.max(0,u.energy-reserveBudget));
@@ -107,7 +109,7 @@ export function aiUnitAct(u){
           const pos={x,y};
           const rawPD=pathDist(pos,goal);
           const effPD=Math.max(0,rawPD-optApproach);
-          let s=effPD*distW+d*0.45;
+          let s=effPD*distW+d*0.45+aiHeightAdjust(heightAt(x,y),target?heightAt(target.x,target.y):0,w.rng);
           if(u._prevPos&&u._prevPos.x===x&&u._prevPos.y===y)s+=5;
           if(effMode(G)==='dominacion'&&goalZone&&inDomZone(x,y,goalZone))s-=(w.rng>=8?2:8);
           if(effMode(G)==='dominacion'&&domZones().some(z=>inDomZone(x,y,z)))s-=(w.rng>=8?1:(hardAI?5:3));
