@@ -36,7 +36,7 @@
 - `src/core-and-audio.js`: agregador de core/audio.
 - `src/game/`: reglas, IA, input, turnos, misiones, personajes, demo, teclado y quick actions.
 - `src/render2d/`: tablero, tiles, sprites, FX y fachada `index.js`.
-- `src/render3d/`: escena, assets, clips, retarget, soldados, armas, FX, FX arcade (`fx-arcade.js`, pool de trazadoras/impactos/flotantes), cámara, runtime, carga GLTF, actor GLB, caché de assets y fachada `index.js`.
+- `src/render3d/`: escena, assets, clips, retarget, movimiento propio del patrón Tripo (`pattern-motion.js`), soldados, armas, FX, FX arcade (`fx-arcade.js`, pool de trazadoras/impactos/flotantes), cámara, runtime, carga GLTF, actor GLB, caché de assets y fachada `index.js`.
 - `src/ui/`: shell, campaña, recuento de campaña (`campaign-tally.js`), HUD arcade (`arcade-hud.js`), previsualización de escuadra, unit card, arsenal, habilidades, cuartel, laboratorio GLB, wiring y fachada `index.js`.
 - `src/bridge.js`: `installEarlyBridge`/`installFullBridge`; exporta las variables de `main.js` a `window` para capturas, visor y tests.
 - `src/viewer/`: `main.js` (visor/galería), `card-stage.js` (renderer del visor y las tarjetas), `body-loader.js` (carga y escalado de cuerpos con rig), `inspector.js` y `troop-cards.js`.
@@ -61,7 +61,7 @@
 
 ## Notas para el visor
 - `src/viewer/main.js` depende de globals exponidas por el bridge de `main.js` (`ROLES`, `WEAPONS`, `CLIPLIB`, `REAL`, etc.).
-- Nación usa representación genérica provisional por rol (OWN_CAST sobre cuerpos IPA) hasta el modelo definitivo de Dani; los 6 cuerpos propios anteriores están borrados.
+- Nación usa el patrón Tripo de Dani en los 7 roles con la Antimaterial Barrett M82-Air; su rig, poses y movimiento son propios (`src/render3d/pattern-motion.js`, pipeline `tools/patron-tripo.py`) y no usan el esqueleto ni los clips del original. Los 6 cuerpos propios anteriores están borrados.
 - Las armas comparten el cargador del juego; no reintroducir alias temporales de carga.
 - `mount()` debe reenganchar el modelo sin saltos y alinear la plataforma.
 

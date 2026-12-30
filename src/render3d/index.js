@@ -21,3 +21,4 @@ export * from './soldiers.js';
 export * from './world-props.js';
 export * from './world.js';
 export * from './assets-pattern.js';
+export * from './pattern-motion.js';

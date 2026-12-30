@@ -37,10 +37,10 @@ function jpegSize(file) {
 }
 
 const LODS = [
-  { name: 'francotirador-alto', kind: 'body', tris: 60000, tex: 2048, normal: 1024, maxBytes: 1250000 },
-  { name: 'francotirador-partida', kind: 'body', tris: 20000, tex: 1024, normal: 512, maxBytes: 500000 },
-  { name: 'arma-alto', kind: 'weapon', tris: 30000, tex: 2048, normal: 1024, maxBytes: 700000 },
-  { name: 'arma-partida', kind: 'weapon', tris: 10000, tex: 1024, normal: 512, maxBytes: 300000 }
+  { name: 'francotirador-alto', kind: 'body', tris: 60000, tex: 2048, orm: 1024, normal: 2048, maxBytes: 850000, maxTotal: 2300000 },
+  { name: 'francotirador-partida', kind: 'body', tris: 20000, tex: 1024, orm: 512, normal: 1024, maxBytes: 400000, maxTotal: 950000 },
+  { name: 'arma-alto', kind: 'weapon', tris: 30000, tex: 2048, orm: 1024, normal: 2048, maxBytes: 400000, maxTotal: 2100000 },
+  { name: 'arma-partida', kind: 'weapon', tris: 10000, tex: 1024, orm: 512, normal: 1024, maxBytes: 200000, maxTotal: 850000 }
 ];
 
 test('LOD del patrón dentro de presupuesto de triángulos, peso y texturas', () => {
@@ -57,10 +57,16 @@ test('LOD del patrón dentro de presupuesto de triángulos, peso y texturas', ()
     assert.deepEqual([tex.width, tex.height], [lod.tex, lod.tex], lod.name + ' textura');
     const normal = jpegSize(path.join(ROOT, 'assets', 'patron', lod.name + '_normal.jpg'));
     assert.deepEqual([normal.width, normal.height], [lod.normal, lod.normal], lod.name + ' normal');
+    const orm = jpegSize(path.join(ROOT, 'assets', 'patron', lod.name + '_orm.jpg'));
+    assert.deepEqual([orm.width, orm.height], [lod.orm, lod.orm], lod.name + ' orm');
+    const total = bytes + tex.bytes + normal.bytes + orm.bytes;
+    assert.ok(total <= lod.maxTotal, lod.name + ' total ' + total + ' bytes');
+    assert.equal(header.uvOrigin, 'gltf-top-left', lod.name + ' atlas UV original Tripo');
+    assert.ok(header.material && header.material.roughness === 1, lod.name + ' PBR con ORM');
   }
 });
 
-test('rig Bip001 del patrón con 20 huesos y bind completo', () => {
+test('rig propio del patrón con 20 huesos, bind identidad y sin cruce de piernas', () => {
   const expected = ['Bip001', 'Bip001 Pelvis', 'Bip001 Spine', 'Bip001 Spine1', 'Bip001 Neck', 'Bip001 Head',
     'Bip001 L Clavicle', 'Bip001 L UpperArm', 'Bip001 L Forearm', 'Bip001 L Hand',
     'Bip001 R Clavicle', 'Bip001 R UpperArm', 'Bip001 R Forearm', 'Bip001 R Hand',
@@ -75,7 +81,39 @@ test('rig Bip001 del patrón con 20 huesos y bind completo', () => {
     assert.ok(header.streams.skinIndex && header.streams.skinWeight, name + ' sin skinning');
     assert.ok(Math.abs(header.bounds.max[2] - 1.14) < 0.01, name + ' altura de soldado: ' + header.bounds.max[2]);
     assert.ok(Math.abs(header.bounds.min[2]) < 0.01, name + ' pies en el suelo');
+    for (const bone of header.rig.bones) assert.deepEqual(bone.quat, [0, 0, 0, 1], name + ' bind identidad ' + bone.name);
+    assert.equal(header.rig.skinStats.crossSideWeight, 0, name + ' peso del lado contrario');
+    assert.equal(header.rig.skinStats.legCrossWeight, 0, name + ' peso cruzado entre piernas');
+    const thighL = header.rig.bones[14], thighR = header.rig.bones[17];
+    assert.equal(thighL.parent, 1, name + ' muslo izquierdo cuelga de la pelvis');
+    assert.equal(thighR.parent, 1, name + ' muslo derecho cuelga de la pelvis');
   }
+});
+
+test('movimiento propio del patrón sin clips del original y piernas separadas', async () => {
+  const motion = await import('../src/render3d/pattern-motion.js');
+  const src = fs.readFileSync(path.join(ROOT, 'src/render3d/pattern-motion.js'), 'utf8');
+  assert.doesNotMatch(src, /soldier_clips|CLIPLIB|retargetPoseToRig|baseRestQ/);
+  for (const [state, t, phase] of [['idle', 1, 0], ['walk', 0, 0], ['walk', 0, 0.25],
+      ['walk', 0, 0.5], ['walk', 0, 0.75], ['fire', 0.32, 0], ['hit', 0.22, 0],
+      ['throw', 0.5, 0], ['interact', 0.42, 0], ['victory', 0.5, 0], ['turn', 0, 0.25]]) {
+    const fk = motion.patternFk(motion.patternPose(state, t, phase, 1));
+    const footL = fk.pos[16], footR = fk.pos[19];
+    assert.ok(footL[0] > 0.05, state + ' pie izquierdo en su lado: ' + footL[0]);
+    assert.ok(footR[0] < -0.05, state + ' pie derecho en su lado: ' + footR[0]);
+    assert.ok(footL[0] - footR[0] > 0.15, state + ' separación de pies');
+    assert.ok(footL[2] > -0.02 && footR[2] > -0.02, state + ' pies sobre el suelo');
+  }
+  const idle = motion.patternFk(motion.patternPose('idle', 1, 0, 1));
+  assert.ok(idle.pos[13][1] < -0.1 && idle.pos[13][2] > 0.78, 'mano derecha en el agarre');
+  assert.ok(idle.pos[9][1] < -0.24 && idle.pos[9][2] > 0.76, 'mano izquierda en el apoyo');
+  const walkA = motion.patternFk(motion.patternPose('walk', 0, 0.25, 1));
+  const walkB = motion.patternFk(motion.patternPose('walk', 0, 0.75, 1));
+  assert.ok(walkA.pos[16][1] < walkA.pos[19][1] - 0.2, 'marcha: izquierda adelantada');
+  assert.ok(walkB.pos[19][1] < walkB.pos[16][1] - 0.2, 'marcha: derecha adelantada');
+  const death = motion.patternFk(motion.patternPose('death', 1.2, 0, 1));
+  assert.ok(death.pos[5][2] < 0.45 && death.pos[16][2] > -0.02, 'muerte tendida sin hundirse');
+  assert.equal(motion.PATTERN_FIRE_MS, 320);
 });
 
 test('catálogo de Nación con cuerpo patrón y arma equipable por rol', async () => {
@@ -100,8 +138,12 @@ test('catálogo de Nación con cuerpo patrón y arma equipable por rol', async (
 });
 
 test('visor y tarjetas muestran el patrón en LOD alto y partida usa LOD reducido', () => {
-  assert.match(html, /loadPatternModel\('francotirador-alto',REAL\)/);
-  assert.match(html, /loadPatternModel\('arma-alto',REAL\)/);
+  assert.match(html, /loadPatternModel\('francotirador-alto'\)/);
+  assert.match(html, /loadPatternModel\('arma-alto'\)/);
+  assert.match(html, /drivePatternSoldier/);
+  assert.match(html, /posePatternViewer/);
+  assert.match(html, /texture\.flipY=false/);
+  assert.match(html, /roughnessMap:model\.ormTex/);
   assert.match(html, /PATTERN_MODELS\['francotirador-partida'\]/);
   assert.match(html, /attachPatternGun\(un,gun,'partida'\)/);
   assert.match(html, /Antimaterial Barrett M82-Air · 5 estrellas · nivel 100/);

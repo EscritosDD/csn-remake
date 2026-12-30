@@ -89,8 +89,8 @@ async function loadBodyRecord(spec){
 export function ensureSquadBodies(units){
   if(typeof THREE==='undefined')return Promise.resolve();
   const patternJobs=[];
-  if(isNationWorld()||(units||[]).some(un=>un&&un.patternBody))patternJobs.push(loadPatternModel('francotirador-partida',REAL));
-  if(isNationWorld()||(units||[]).some(un=>un&&un.weapon===PATTERN_WEAPON_ID))patternJobs.push(loadPatternModel('arma-partida',REAL));
+  if(isNationWorld()||(units||[]).some(un=>un&&un.patternBody))patternJobs.push(loadPatternModel('francotirador-partida'));
+  if(isNationWorld()||(units||[]).some(un=>un&&un.weapon===PATTERN_WEAPON_ID))patternJobs.push(loadPatternModel('arma-partida'));
   const specs=isNationWorld()?[]:(units||[]).map(bodySpecForUnit).filter(Boolean);
   const todo=[];
   for(const spec of specs){
@@ -139,7 +139,7 @@ export function loadRealSoldier(ctx={}){
     return Promise.all(Object.values(CAST_TEXTURE_FILE).map(file=>texLoad('assets/soldier/cast/'+file).then(t=>[file,t]))).then(casts=>{
       (casts||[]).forEach(([file,t])=>{if(t)REAL.castTex[file]=t;});
     });
-  }).then(()=>isNationWorld()?Promise.all([loadPatternModel('francotirador-partida',REAL),loadPatternModel('arma-partida',REAL)]):null).then(()=>ensureSquadBodies(ctx.G&&ctx.G.units)).then(()=>{
+  }).then(()=>isNationWorld()?Promise.all([loadPatternModel('francotirador-partida'),loadPatternModel('arma-partida')]):null).then(()=>ensureSquadBodies(ctx.G&&ctx.G.units)).then(()=>{
     if(PORTRAIT_CACHE)Object.keys(PORTRAIT_CACHE).forEach(k=>delete PORTRAIT_CACHE[k]);
     if(REAL_SPRITES){REAL_SPRITES.cache={};REAL_SPRITES.failed=false;}
     buildSpriteStrip();

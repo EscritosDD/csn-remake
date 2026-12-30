@@ -5,7 +5,7 @@ import { TEAM_A_HEX, TEAM_B_HEX, TEAM_B, SELECT_LIME_HEX } from './env.js';
 import { makeGunAnchor, attachRealGun } from './assets-weapons.js';
 import { attachNationGunTint } from './nation-gun.js';
 import { REAL, bodySpecForUnit } from './assets-real.js';
-import { PATTERN_MODELS, PATTERN_WEAPON_ID, attachPatternGun } from './assets-pattern.js';
+import { PATTERN_MODELS, PATTERN_WEAPON_ID, attachPatternGun, patternMaterial } from './assets-pattern.js';
 import { validatedRigBoneInverses, sameRigBoneOrder } from './assets-rig.js';
 import { worldRotationsFromLocal } from './clips.js';
 import { isNationWorld } from '../data/worlds.js';
@@ -107,10 +107,11 @@ export function makeRealSoldier3(un){
      fallara, se queda el material estándar de siempre. */
   const gradTex=toonGrad3();
   const materialSide=presentation.twoSided?THREE.DoubleSide:THREE.FrontSide;
-  const mat=presentation.preserveTexture
+  const mat=pattern?patternMaterial(pattern,materialSide)
+    :presentation.preserveTexture
     ?new THREE.MeshStandardMaterial({map:roleTex,roughness:0.82,metalness:0.02,side:materialSide})
     :(gradTex?new THREE.MeshToonMaterial({map:roleTex,gradientMap:gradTex,side:materialSide}):new THREE.MeshStandardMaterial({map:roleTex,roughness:0.82,metalness:0.02,side:materialSide}));
-  if(roleNormal&&mat.isMeshStandardMaterial){mat.normalMap=roleNormal;mat.normalScale=new THREE.Vector2(0.85,0.85);mat.needsUpdate=true;}
+  if(!pattern&&roleNormal&&mat.isMeshStandardMaterial){mat.normalMap=roleNormal;mat.normalScale=new THREE.Vector2(0.85,0.85);mat.needsUpdate=true;}
   /* Keep authored character textures intact; tint only the generic fallback. */
   if(un.skin==='nacion'&&un.nation&&un.nation.colors&&!presentation.preserveTexture){
     mat.color.copy(new THREE.Color(nationTintColor(un.nation))).lerp(new THREE.Color('#ffffff'),0.42);
@@ -123,7 +124,7 @@ export function makeRealSoldier3(un){
   }
   if(!nation&&un.skin==='clase'&&ROLES[un.role]){mat.color.copy(new THREE.Color(ROLES[un.role].color)).lerp(new THREE.Color('#ffffff'),0.30);}
   if(!nation&&un.team==='B'&&!presentation.preserveTexture){mat.color.lerp(new THREE.Color(TEAM_B),0.22);}
-  if(presentation.emissiveIntensity>0){
+  if(!pattern&&presentation.emissiveIntensity>0){
     mat.emissiveMap=mat.map;
     mat.emissive.copy(mat.color);
     mat.emissiveIntensity=presentation.emissiveIntensity;
@@ -195,9 +196,11 @@ export function makeRealSoldier3(un){
      del rig base con el que se hornearon los clips. Se aplica el clip como
      delta en espacio mundial para respetar los ejes locales de cada rig. */
   const parents=data.bones.map(b=>b.parent);
-  const baseData=RD!==REAL&&sameRigBoneOrder(REAL.data&&REAL.data.bones,data.bones)?REAL.data:null;
-  const baseRestQ=baseData?baseData.bones.map(b=>new THREE.Quaternion(b.quat[0],b.quat[1],b.quat[2],b.quat[3])):(pattern&&pattern.baseRestQ?pattern.baseRestQ.map(q=>q.clone()):null);
-  const sourceParents=baseData?baseData.bones.map(b=>b.parent):(baseRestQ&&pattern&&pattern.baseRestParents?pattern.baseRestParents:parents);
+  /* El patrón no se retargeta desde el rig del original: su movimiento
+     es el de pattern-motion.js sobre su propio rig. */
+  const baseData=!pattern&&RD!==REAL&&sameRigBoneOrder(REAL.data&&REAL.data.bones,data.bones)?REAL.data:null;
+  const baseRestQ=baseData?baseData.bones.map(b=>new THREE.Quaternion(b.quat[0],b.quat[1],b.quat[2],b.quat[3])):null;
+  const sourceParents=baseData?baseData.bones.map(b=>b.parent):parents;
   const bindWorldQ=worldRotationsFromLocal(bindLocal,parents);
   const baseRestWorldQ=baseRestQ?worldRotationsFromLocal(baseRestQ,sourceParents):null;
   const byName={};data.bones.forEach((b,i)=>{byName[b.name]=i;});

@@ -9,7 +9,8 @@ import { openInspector } from './inspector.js';
 import { originalWeaponProfile, WEAPONS_ORIGINAL, weaponFileForRef, positionGunFlash } from '../render3d/assets-weapons.js';
 import { DEPLOYABLES } from '../data/deployables.js';
 import { auWeaponFile, auVoice } from '../core-and-audio.js';
-import { PATTERN_CAST } from '../data/cast.js'; import { loadPatternModel, makePatternGunHolder, attachPatternViewerGun, PATTERN_WEAPON_ID } from '../render3d/assets-pattern.js';
+import { PATTERN_CAST } from '../data/cast.js'; import { loadPatternModel, makePatternGunHolder, attachPatternViewerGun, patternMaterial, PATTERN_WEAPON_ID } from '../render3d/assets-pattern.js';
+import { posePatternViewer, posePatternStatic, fitPatternGun, PATTERN_FIRE_MS } from '../render3d/pattern-motion.js';
 import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_OVERRIDE, VIEWER_BODY_ROLE, VIEWER_CARD_PRESENTATION, createBodyLoader } from './body-loader.js';
 (function(){ installHelpTips(); const stage=document.getElementById('viewerCanvas'); if(!stage||typeof THREE==='undefined')return;
   const status=document.getElementById('viewerStatus'); const zoomControl=document.getElementById('viewerZoom'); const texturePreview=document.getElementById('viewerTexture');
@@ -42,6 +43,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
     box.querySelectorAll('[data-viewer-prop]').forEach(button=>{ button.onclick=()=>{if(window.openDeployable3D)window.openDeployable3D(button.dataset.viewerProp);}; }); };   const idleForWeapon=w=>{const file=weaponFileForRef(w)||w;const profile=file&&originalWeaponProfile(file);return profile?profile.idleClip:'idle2h';}; const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const worldCharacters=()=>viewerCharacters.filter(entry=>getWorldMode()===WORLD_ORIGINAL?!entry.own:!!entry.own);
   function fitViewerGun(model){ const ud=model&&model.userData; if(!ud||!ud.gun)return;
+    if(ud.pattern){fitPatternGun(model);return;}
     const prev=ud._viewerPoseOff;
     if(prev){ ud.gun.position.x-=prev.pos[0];ud.gun.position.y-=prev.pos[1];ud.gun.position.z-=prev.pos[2];
       if(prev.rotZ)ud.gun.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-prev.rotZ));
@@ -74,8 +76,16 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
       if(viewer.testFire&&clips&&clips[viewer.testFire.key]){const elapsed=(now-viewer.testFire.start)/1000,fire=clips[viewer.testFire.key];
         if(elapsed<fire.dur){clip=fire;clipKey=viewer.testFire.key;ct=elapsed;signature=clipKey+'|fire|'+(viewer.weapon||'');}else viewer.testFire=null;}
       if(viewer.idleActor&&viewer.idleActor.userData&&viewer.idleActor.userData._firePulse>0)viewer.idleActor.userData._firePulse=Math.max(0,viewer.idleActor.userData._firePulse-dt*5.5);
-      if(viewer.idleActor&&clip&&!viewer.glbActor){ if(!poseViewerClip(viewer.idleActor,clip,ct,clipKey,signature,now,dt*1000))poseSpriteClip(null,viewer.idleActor,clip,ct,clipKey); }
-      if(viewer.testFire&&viewer.idleActor&&!viewer.glbActor)dispatchViewerFire(viewer.idleActor,clip,clipKey,ct,viewer.weapon);
+      if(viewer.idleActor&&viewer.idleActor.userData.pattern&&!viewer.glbActor){
+        const fireElapsed=viewer.testFire&&viewer.testFire.key==='pattern'?(now-viewer.testFire.start)/1000:null;
+        if(fireElapsed!=null&&fireElapsed>=PATTERN_FIRE_MS/1000&&!viewer.testFire.fired){
+          viewer.testFire.fired=true;const ud=viewer.idleActor.userData;
+          ud._firePulse=1;ud._flashPulse=1;auWeapon('Francotirador',PATTERN_WEAPON_ID);
+        }
+        if(fireElapsed!=null&&fireElapsed>=1.4)viewer.testFire=null;
+        posePatternViewer(viewer.idleActor,now/1000,fireElapsed);
+      }else if(viewer.idleActor&&clip&&!viewer.glbActor){ if(!poseViewerClip(viewer.idleActor,clip,ct,clipKey,signature,now,dt*1000))poseSpriteClip(null,viewer.idleActor,clip,ct,clipKey); }
+      if(viewer.testFire&&viewer.testFire.key!=='pattern'&&viewer.idleActor&&!viewer.glbActor)dispatchViewerFire(viewer.idleActor,clip,clipKey,ct,viewer.weapon);
       if(viewer.gripActor&&viewer.gripActor.userData.gun)fitViewerGun(viewer.gripActor);
       const testGun=viewer.gripActor&&viewer.gripActor.userData.gun,testFlash=testGun&&testGun.userData.flash;
       if(testFlash&&testGun.userData._testFlash>0){const k=testGun.userData._testFlash=Math.max(0,testGun.userData._testFlash-dt*16),sharp=k<0.45?k/0.45:1;
@@ -96,7 +106,8 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
     if(viewer.glbActor&&viewer.glbActor!==glbActor)disposeGlbActor(viewer.glbActor);
     viewer.glbActor=glbActor||null;setGlbLabActor(viewer.glbActor);
     if(model.parent)model.parent.remove(model); model.position.set(0,0,0); while(viewer.spin.children.length)viewer.spin.remove(viewer.spin.children[0]);
-    if(!glbActor&&model.userData&&model.userData.animatable&&CLIPLIB.ready)
+    if(!glbActor&&model.userData&&model.userData.pattern)posePatternStatic(model);
+    else if(!glbActor&&model.userData&&model.userData.animatable&&CLIPLIB.ready)
       poseViewerRest(model,model.userData.idleClipKey||'idle2h',0);
     model.updateMatrixWorld(true);
     model.traverse(object=>{ if(object.isSkinnedMesh&&object.skeleton)object.skeleton.update(); }); model.updateMatrixWorld(true); const bounds=computeAccurateBounds(model);
@@ -219,20 +230,22 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
     st.ct=ct; };
   const loadViewerBody=createBodyLoader({cache:viewer.bodyGeo,rigCache:viewer.bodyRig,parse:parseOBJ3,three:THREE});
   async function makeRiggedViewerActor(geometry,data,texture,entry){ const started=Date.now();
-    while(!CLIPLIB.ready&&Date.now()-started<5000)await wait(50);
-    const baseData=sameRigBoneOrder(REAL.data&&REAL.data.bones,data.bones)?REAL.data:null;
+    while(!entry.pattern&&!CLIPLIB.ready&&Date.now()-started<5000)await wait(50);
+    const baseData=!entry.pattern&&sameRigBoneOrder(REAL.data&&REAL.data.bones,data.bones)?REAL.data:null;
     const baseRestQ=baseData?baseData.bones.map(b=>new THREE.Quaternion(b.quat[0],b.quat[1],b.quat[2],b.quat[3])):null;
     const baseParents=baseData?baseData.bones.map(b=>b.parent):null;
     const model=makeViewerRiggedModel(geometry,data,texture,{animatable:true,baseRestQ,baseParents,grip:true,role:entry.role});
     model.scale.setScalar(1.15); const mesh=model.userData.mesh3; model.remove(mesh); const spin=new THREE.Group();
     spin.rotation.y=Math.PI/2; model.add(spin); const tilt=new THREE.Group(); tilt.rotation.x=-Math.PI/2; spin.add(tilt);
-    mesh.scale.setScalar(0.95); tilt.add(mesh); poseViewerRest(model,idleForWeapon(viewer.weapon||''),0);
+    mesh.scale.setScalar(0.95); tilt.add(mesh); if(entry.pattern){model.userData.pattern=true;posePatternStatic(model);}else poseViewerRest(model,idleForWeapon(viewer.weapon||''),0);
     model.userData.gripUnit={role:entry.role,weapon:viewer.weapon||''}; return model; }
   async function makeViewerOriginal(entry,skin){
-    if(entry.pattern){ const model=await loadPatternModel('francotirador-alto',REAL);
+    if(entry.pattern){ const model=await loadPatternModel('francotirador-alto');
       if(!model)throw new Error('El cuerpo patrón todavía no está disponible.');
       const actor=await makeRiggedViewerActor(model.geo.clone(),model.data,model.tex,entry); const mesh=actor.userData.mesh3;
-      if(mesh&&mesh.material&&model.normalTex){mesh.material.normalMap=model.normalTex;mesh.material.normalScale=new THREE.Vector2(0.85,0.85);mesh.material.needsUpdate=true;}
+      if(mesh)mesh.material=patternMaterial(model,THREE.FrontSide);
+      [model.tex,model.normalTex,model.ormTex].forEach(tx=>{if(tx){tx.flipY=false;tx.generateMipmaps=true;tx.minFilter=THREE.LinearMipmapLinearFilter;tx.anisotropy=8;tx.needsUpdate=true;}});
+      actor.userData.pattern=true;
       return actor; }
     let source=null,bodyGeo=null; if(entry.bodyFile){ bodyGeo=await loadViewerBody(entry.bodyFile); }else if(entry.bodyRole){
 
@@ -279,8 +292,8 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
       const {entry,skin}=selection; const modelKey=kind==='roles'?name+'|'+skin.key:name; let model=viewer.models[kind][modelKey];
       if(!model&&kind==='roles'){
         {const started=Date.now();
-          while((!REAL.ready||(!entry.pattern&&entry.role&&!(REAL.byRole&&REAL.byRole[entry.role])))&&Date.now()-started<10000){if(token!==viewer.selection)return;await wait(100);}
-          if(!REAL.ready||(!entry.pattern&&entry.role&&!(REAL.byRole&&REAL.byRole[entry.role])))throw new Error(entry.pattern?'El cuerpo patrón todavía no está disponible.':'El modelo original todavía no está disponible.');
+          while((!entry.pattern&&(!REAL.ready||(entry.role&&!(REAL.byRole&&REAL.byRole[entry.role]))))&&Date.now()-started<10000){if(token!==viewer.selection)return;await wait(100);}
+          if(!entry.pattern&&(!REAL.ready||(entry.role&&!(REAL.byRole&&REAL.byRole[entry.role]))))throw new Error('El modelo original todavía no está disponible.');
           model=await makeViewerOriginal(entry,skin);}
         viewer.models.roles[modelKey]=model;
       }else if(!model&&kind==='props'){
@@ -290,7 +303,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
         mesh.castShadow=true;model=new THREE.Group();model.scale.setScalar(1.15);const spin=new THREE.Group();spin.rotation.y=Math.PI/2;model.add(spin);
         const tilt=new THREE.Group();tilt.rotation.x=-Math.PI/2;spin.add(tilt);mesh.scale.setScalar(0.95);tilt.add(mesh);model.userData.staticRole=true;viewer.models.props[name]=model;
       }else if(!model&&name===PATTERN_WEAPON_ID){
-        const patternModel=await loadPatternModel('arma-alto',REAL); if(!patternModel)throw new Error('El arma patrón todavía no está disponible.');
+        const patternModel=await loadPatternModel('arma-alto'); if(!patternModel)throw new Error('El arma patrón todavía no está disponible.');
         model=makePatternGunHolder(patternModel); viewer.models.weapons[name]=model; }else if(!model){
         const meshFile=entry.file; if(!GUN_MESH_CACHE[meshFile])makeRealGun3(meshFile);
         if(!GUN_MESH_CACHE[meshFile]){const started=Date.now();while(GUN_MESH_CACHE[meshFile]===null&&Date.now()-started<10000){if(token!==viewer.selection)return;await wait(100);}
@@ -367,8 +380,8 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
         const entry=viewerCharacters.find(item=>item.key===spec.key);
         if(entry){
           const started=Date.now();
-          while((!REAL.ready||!CLIPLIB.ready||(!entry.pattern&&entry.role&&!(REAL.byRole&&REAL.byRole[entry.role])))&&Date.now()-started<15000){await wait(50);}
-          if(!REAL.ready||!CLIPLIB.ready)throw new Error(entry.pattern?'Cuerpo patrón o clips todavía no disponibles.':'Modelo original o clips todavía no disponibles.');
+          while((!entry.pattern&&(!REAL.ready||!CLIPLIB.ready||(entry.role&&!(REAL.byRole&&REAL.byRole[entry.role]))))&&Date.now()-started<15000){await wait(50);}
+          if(!entry.pattern&&(!REAL.ready||!CLIPLIB.ready))throw new Error('Modelo original o clips todavía no disponibles.');
         }
         viewer.skinIndex=spec.skinIndex||0;viewer.weapon=spec.weapon||'';viewer.weaponTouched=true;viewer.weaponChar=spec.key;await selectModel('roles',spec.key);
       }
@@ -395,6 +408,13 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
     if(spec.kind!=='roles')return;
     const entry=entryFor(spec); if(!entry)return;
     const weapon=spec.weapon||viewer.weapon; if(!weapon)return;
+    if(entry.pattern){
+      const sameP=viewer.cardMode&&!viewer.glbActor&&viewer.name===spec.key&&viewer.idleActor;
+      if(!sameP){viewer.weapon=weapon;viewer.weaponTouched=true;await activateSpec(activeCard().box||document.querySelector('.card-3d-box[data-card-spec]'),spec);}
+      viewer.weapon=weapon;
+      viewer.testFire={key:'pattern',start:performance.now(),fired:false};
+      auVoice({name:entry.name,role:entry.role},'firing',0.55);return;
+    }
     const file=weaponFileForRef(weapon)||weapon,profile=originalWeaponProfile(file)||{};
     let key=profile.fireClip;if(!key||!CLIPLIB.ready||!CLIPLIB.pack||!CLIPLIB.pack.clips||!CLIPLIB.pack.clips[key])key=typeof fireClipFor==='function'?fireClipFor(weapon):(idleForWeapon(weapon)==='idle1h'?'fire1h':'fire2h');
     if(!CLIPLIB.ready||!CLIPLIB.pack||!CLIPLIB.pack.clips||!CLIPLIB.pack.clips[key])return;
@@ -414,7 +434,8 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
   setCardPresentation(spec=>{const entry=spec&&entryFor(spec);return entry?VIEWER_CARD_PRESENTATION[entry.name]||null:null;});
   setCardRestPose(model=>{
     if(!model)return;
-    poseViewerRest(model,model.userData&&model.userData.idleClipKey||'idle2h',0);
+    if(model.userData&&model.userData.pattern)posePatternStatic(model);
+    else poseViewerRest(model,model.userData&&model.userData.idleClipKey||'idle2h',0);
     model.traverse(object=>{if(object.isSkinnedMesh&&object.skeleton)object.skeleton.update();});
   });
   setCardStageCallbacks({onActivate:activateSpec,onInspect:(box,spec)=>openInspector(spec),onZoom:value=>{if(zoomControl)zoomControl.value=String(value);}});
@@ -430,6 +451,11 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
   const weaponSelect=document.getElementById('viewerWeaponSelect');if(weaponSelect)weaponSelect.onchange=event=>{viewer.weapon=event.target.value||'';viewer.weaponTouched=true;selectModel('roles',viewer.name);};
   const fireTestBtn=document.getElementById('viewerFireBtn');if(fireTestBtn)fireTestBtn.onclick=()=>{
     const weapon=viewer.weapon;if(!weapon||viewer.kind!=='roles'||!viewer.idleActor)return;
+    if(viewer.idleActor.userData.pattern){
+      viewer.testFire={key:'pattern',start:performance.now(),fired:false};
+      const entryP=viewerCharacters.find(item=>item.key===viewer.name);
+      if(entryP)auVoice({name:entryP.name,role:entryP.role},'firing',0.55);return;
+    }
     const file=weaponFileForRef(weapon)||weapon;const profile=originalWeaponProfile(file)||{};
     let key=profile.fireClip;if(!key||!CLIPLIB.ready||!CLIPLIB.pack||!CLIPLIB.pack.clips||!CLIPLIB.pack.clips[key])key=typeof fireClipFor==='function'?fireClipFor(weapon):(idleForWeapon(weapon)==='idle1h'?'fire1h':'fire2h');
     if(CLIPLIB.ready&&CLIPLIB.pack&&CLIPLIB.pack.clips&&CLIPLIB.pack.clips[key]){const ud=viewer.idleActor.userData;

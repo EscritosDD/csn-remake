@@ -1,6 +1,5 @@
 import { MeshoptDecoder } from './meshopt-decoder.js';
-import { sameRigBoneOrder } from './assets-rig.js';
-import { weaponGrips, positionGunFlash } from './assets-weapons.js';
+import { positionGunFlash } from './assets-weapons.js';
 
 export const PATTERN_MODELS={};
 export const PATTERN_LOADING={};
@@ -71,23 +70,43 @@ function geometryFromPack(header,body){
   return geometry;
 }
 
+/* Atlas UV original de Tripo con origen glTF (v=0 arriba): flipY=false
+   en color, ORM y normal. Con flipY=true cada isla muestreaba su
+   simétrica vertical y la textura salía moteada y parcheada. */
 function loadTexture(path,srgb){
   return new Promise(resolve=>{
     new THREE.TextureLoader().load(path,texture=>{
       if(srgb)texture.colorSpace=THREE.SRGBColorSpace;
+      texture.flipY=false;
       texture.generateMipmaps=true;
       texture.minFilter=THREE.LinearMipmapLinearFilter;
       texture.magFilter=THREE.LinearFilter;
       texture.wrapS=THREE.ClampToEdgeWrapping;
       texture.wrapT=THREE.ClampToEdgeWrapping;
-      texture.anisotropy=4;
+      texture.anisotropy=8;
       texture.needsUpdate=true;
       resolve(texture);
     },undefined,()=>resolve(null));
   });
 }
 
-export function loadPatternModel(name,real){
+export function patternMaterial(model,side){
+  const mat=model.header.material||{};
+  const material=new THREE.MeshStandardMaterial({
+    map:model.tex,normalMap:model.normalTex,
+    roughnessMap:model.ormTex,metalnessMap:model.ormTex,aoMap:model.ormTex,
+    roughness:mat.roughness!=null?mat.roughness:1,
+    metalness:mat.metalness!=null?mat.metalness:0.7,
+    transparent:false,opacity:1,depthWrite:true,
+    side:side||THREE.FrontSide
+  });
+  if(model.normalTex)material.normalScale=new THREE.Vector2(
+    mat.normalScale||1,mat.normalScale||1);
+  material.aoMapIntensity=mat.aoIntensity!=null?mat.aoIntensity:1;
+  return material;
+}
+
+export function loadPatternModel(name){
   if(PATTERN_MODELS[name])return Promise.resolve(PATTERN_MODELS[name]);
   if(PATTERN_LOADING[name])return PATTERN_LOADING[name];
   const spec=PATTERN_ASSETS[name];
@@ -98,26 +117,17 @@ export function loadPatternModel(name,real){
     if(!response.ok)return null;
     const {header,body}=parsePatternPack(await response.arrayBuffer());
     const geo=geometryFromPack(header,body);
-    const [tex,normalTex]=await Promise.all([
+    const [tex,normalTex,ormTex]=await Promise.all([
       loadTexture(spec.file+'_tex.jpg',true),
-      loadTexture(spec.file+'_normal.jpg',false)
+      loadTexture(spec.file+'_normal.jpg',false),
+      loadTexture(spec.file+'_orm.jpg',false)
     ]);
     const data=header.rig?Object.assign({},header.rig,{
       skinIndex:null,skinWeight:null
     }):null;
-    let baseRestQ=null,baseRestParents=null;
-    if(data&&real){
-      const started=Date.now();
-      while(!(real.ready&&real.data&&real.data.bones)&&Date.now()-started<5000)
-        await new Promise(resolve=>setTimeout(resolve,50));
-      if(sameRigBoneOrder(real.data&&real.data.bones,data.bones)){
-        baseRestQ=real.data.bones.map(b=>new THREE.Quaternion(b.quat[0],b.quat[1],b.quat[2],b.quat[3]));
-        baseRestParents=real.data.bones.map(b=>b.parent);
-      }
-    }
-    const model={name,kind:header.kind,geo,data,tex,normalTex,header,
+    const model={name,kind:header.kind,geo,data,tex,normalTex,ormTex,header,
       tris:header.tris,verts:header.verts,calibration:header.calibration||null,
-      baseRestQ,baseRestParents};
+      pattern:true};
     PATTERN_MODELS[name]=model;
     return model;
   })().catch(()=>null).finally(()=>{delete PATTERN_LOADING[name];});
@@ -126,10 +136,7 @@ export function loadPatternModel(name,real){
 
 export function makePatternGunHolder(model){
   if(!model||model.kind!=='weapon')return null;
-  const material=new THREE.MeshStandardMaterial({
-    map:model.tex,normalMap:model.normalTex,roughness:0.62,metalness:0.18,
-    transparent:false,opacity:1,depthWrite:true,side:THREE.FrontSide
-  });
+  const material=patternMaterial(model,THREE.FrontSide);
   const mesh=new THREE.Mesh(model.geo,material);
   mesh.castShadow=true;
   const holder=new THREE.Group();
@@ -137,9 +144,8 @@ export function makePatternGunHolder(model){
   const cal=model.calibration||{scale:0.72};
   holder.scale.setScalar(cal.scale||0.72);
   holder.rotation.x=-Math.PI/2;
-  const grips=weaponGrips(PATTERN_WEAPON_ID);
   holder.userData={file:PATTERN_WEAPON_ID,meta:null,calibration:cal,pivot:[0,0,0],
-    rot:{x:0,y:0,z:0},grip:grips.grip,support:grips.support,
+    rot:{x:0,y:0,z:0},grip:cal.grip||{x:0,y:0},support:cal.support||null,
     texReady:Promise.resolve(model.tex),pattern:true};
   return holder;
 }

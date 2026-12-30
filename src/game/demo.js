@@ -2,7 +2,7 @@ import { NATIONS } from '../data/nations.js';
 import { ROLES } from '../data/roles.js';
 import { hash2, REDUCED_MOTION, FX } from '../render2d/index.js';
 import { isNationWorld } from '../data/worlds.js';
-import { isSoftwareGL3, isMobileGL3, skyTheme3, texMat3, mat3, box3, makeContactShadow3, makeSoldier3, makeRealSoldier3, REAL, CLIPLIB, driveClipSoldier, driveRealSoldier, fitLiveGun3 } from '../render3d/index.js';
+import { isSoftwareGL3, isMobileGL3, skyTheme3, texMat3, mat3, box3, makeContactShadow3, makeSoldier3, makeRealSoldier3, REAL, CLIPLIB, driveClipSoldier, driveRealSoldier, drivePatternSoldier, fitLiveGun3 } from '../render3d/index.js';
 
 export let DEMO=null;
 let demoNation=null;
@@ -148,7 +148,7 @@ export function renderDemoFrame(ctx){
       DEMO.meshes.forEach((m,i)=>{
         const un=DEMO.units&&DEMO.units[i];if(!un)return;
         const ud=m.userData;
-        if(ud&&ud.real){if(CLIPLIB.ready)driveClipSoldier(un,m,t,false);else driveRealSoldier(un,m,t,false);fitLiveGun3(un,m);}
+        if(ud&&ud.real){if(ud.pattern)drivePatternSoldier(un,m,t,false);else{if(CLIPLIB.ready)driveClipSoldier(un,m,t,false);else driveRealSoldier(un,m,t,false);fitLiveGun3(un,m);}}
       });
     }catch(e){}
     ctx.G=hadG;

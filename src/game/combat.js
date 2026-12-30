@@ -217,7 +217,7 @@ export function damage(target,dmg,srcLabel,srcTeam){
   if(delayed)target._pendingHit={t:FX.t,amt:target._hitAmt,kind:kind,death:false};
   else target._hitT=FX.t;
   /* Impacto seco del original (bala), solo en dano no explosivo. */
-  if(!expl&&(!CLIPLIB.ready||window.__noClips||REDUCED_MOTION||VIEW_MODE!=='3d')){if(isNationWorld())auNationHit();else try{auPlay('sfx/weapons/bullet_hit_0'+(1+Math.floor(Math.random()*2))+'.mp3',0.25);}catch(e){}}
+  if(!expl&&(isNationWorld()||!CLIPLIB.ready||window.__noClips||REDUCED_MOTION||VIEW_MODE!=='3d')){if(isNationWorld())auNationHit();else try{auPlay('sfx/weapons/bullet_hit_0'+(1+Math.floor(Math.random()*2))+'.mp3',0.25);}catch(e){}}
   if(target.hp<=0&&target._deathT==null){
     if(delayed&&target._pendingHit)target._pendingHit.death=true;
     else{target._deathT=FX.t;target._deathKind=kind;}
@@ -318,7 +318,11 @@ export function tryShoot(shooter,target,weaponName,multiplier,opts){
   const f=angleToFacing(target.x-shooter.x,target.y-shooter.y);if(f!=null)shooter.facing=f;
   shooter._shootT=FX.t;shooter._shootW=weaponName;shooter._shootCat=w.cat;shooter._shootAt=target&&target.x!=null?{x:target.x,y:target.y}:null;shooter._shootTarget=target&&target.x!=null?target:null;shooter._fireKey=fireClipFor(weaponName);
   const fireClipNow=CLIPLIB.ready&&CLIPLIB.pack&&CLIPLIB.pack.clips&&CLIPLIB.pack.clips[shooter._fireKey];
-  const deferredFire=!!(fireClipNow&&fireClipNow.events&&fireClipNow.events.length&&!window.__noClips&&!REDUCED_MOTION&&VIEW_MODE==='3d');
+  /* En Nación dispara el patrón con su movimiento propio: el tiro se
+     difiere a su tiempo de apuntado (pattern-motion), sin clips. */
+  const deferredFire=isNationWorld()
+    ?!!(!REDUCED_MOTION&&VIEW_MODE==='3d')
+    :!!(fireClipNow&&fireClipNow.events&&fireClipNow.events.length&&!window.__noClips&&!REDUCED_MOTION&&VIEW_MODE==='3d');
   if(deferredFire&&shooter._shootTarget){shooter._shootTarget._visualDelayUntil=FX.t+1200;shooter._shootTarget._pendingHit=null;}
   if(!deferredFire){const m3=T3&&T3.units&&T3.units.get?T3.units.get(shooter.id):null;fireWeaponFeedback(shooter,m3&&m3.userData,true);}
   const roll=rng()*100;

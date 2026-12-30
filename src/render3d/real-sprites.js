@@ -5,6 +5,7 @@ import { REAL } from './assets-real.js';
 import { makeRealSoldier3 } from './soldiers.js';
 import { CLIPLIB, sampleClipQuat, driveClipSoldier } from './clips.js';
 import { driveRealSoldier } from './retarget.js';
+import { posePatternStatic } from './pattern-motion.js';
 import { fitSpriteGun } from './gun-pose.js';
 import { isNationWorld } from '../data/worlds.js';
 
@@ -113,10 +114,15 @@ export function renderRealSprite(un,opts){
        terminar, sin tocar la real. */
     let posed=false;
     const lkPose=roleLook(un.role).pose;
-    if(CLIPLIB.ready&&lkPose&&CLIPLIB.pack&&CLIPLIB.pack.clips&&CLIPLIB.pack.clips[lkPose.clip])posed=poseSpriteClip(un,grp,CLIPLIB.pack.clips[lkPose.clip],lkPose.ct,lkPose.clip);
-    if(!posed&&CLIPLIB.ready)posed=poseSpriteAim(un,grp);
+    if(grp.userData.pattern){
+      /* Foto del patrón con su pose de apuntado propia, sin clips. */
+      posed=posePatternStatic(grp);
+    }else{
+      if(CLIPLIB.ready&&lkPose&&CLIPLIB.pack&&CLIPLIB.pack.clips&&CLIPLIB.pack.clips[lkPose.clip])posed=poseSpriteClip(un,grp,CLIPLIB.pack.clips[lkPose.clip],lkPose.ct,lkPose.clip);
+      if(!posed&&CLIPLIB.ready)posed=poseSpriteAim(un,grp);
+    }
     if(posed){
-      fitSpriteGun(un,grp);
+      if(!grp.userData.pattern)fitSpriteGun(un,grp);
     }else{
       const hadG=G;
       if(!G)G={selected:null,over:false,winner:null,units:[],turn:'A',round:1};
