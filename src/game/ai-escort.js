@@ -1,5 +1,6 @@
 import { cheb, angleToFacing } from '../core/geometry.js';
-import { reachable, blocked, pathDist, coverLevel, hasLOS, moveCostOf, hitChance } from './board.js';
+import { reachable, blocked, pathDist, coverLevel, hasLOS, heightAt, moveCostOf, hitChance } from './board.js';
+import { aiHeightAdjust } from './ai-height.js';
 import { spendEnergy, explodeBarrel, checkOverwatch, pickupLoot, tryShoot, throwGrenade, canHealSpecial, unitHasAction } from './combat.js';
 import { escortExt, isExtraction, domZones, inDomZone } from '../ui/ui-shell.js';
 import { checkMines, placeMine, mineAt, deployTurret, throwFlash, guideDrone, useSpecial, FLASH_COST, FLASH_RANGE } from './missions.js';
@@ -25,7 +26,7 @@ export function aiEscort({u,G,drone,w,enemies,target,hardAI}){
               if(nx<0||ny<0||nx>=W||ny>=H)continue;
               const o=obAt(nx,ny);
               if(o&&o.type!=='crate')continue;
-              const nc=cur.c+(o?2:1);
+              const nc=cur.c+(o?2:1)+heightAt(nx,ny)*0.75;
               if(nc<distM[idx(nx,ny)]){distM[idx(nx,ny)]=nc;dq.push({x:nx,y:ny,c:nc});}
             }
           }
@@ -69,7 +70,7 @@ export function aiEscort({u,G,drone,w,enemies,target,hardAI}){
             const dEnemy=target?cheb(pos,target):8;
             const dDrone=dist(pos,d);
             const cov=target?coverLevel(pos,target):0;
-            let s=Math.abs(dDrone-5)*2.2+dd*0.4-cov*2.5;
+            let s=Math.abs(dDrone-5)*2.2+dd*0.4-cov*2.5+aiHeightAdjust(heightAt(x,y),target?heightAt(target.x,target.y):0,w.rng);
             if(target&&dEnemy<5)s+=(5-dEnemy)*6;
             if(target&&cheb(pos,target)<=w.rng&&hasLOS(pos,target)&&!smokeBlocksLOS(pos,target))s-=6;
             if(G.map.barrels.some(b=>b.alive&&cheb(pos,b)<=1))s+=16;
@@ -150,7 +151,7 @@ export function aiEscort({u,G,drone,w,enemies,target,hardAI}){
               if(!keepGuard)continue;
               if(pd>curPd&&!isExtraction(nx,ny))continue;
               const nearBarrel=G.map.barrels.some(b=>b.alive&&cheb({x:nx,y:ny},b)<=1)?3.5:0;
-              const sc=pd*2+nearBarrel-(nx>d.x?0.6:0)-(isExtraction(nx,ny)?50:0);
+              const sc=pd*2+nearBarrel+heightAt(nx,ny)*1-(nx>d.x?0.6:0)-(isExtraction(nx,ny)?50:0);
               if(sc<bestSc){bestSc=sc;bx=nx;by=ny;}
             }
             if(bx==null)break;
