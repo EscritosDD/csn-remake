@@ -56,7 +56,7 @@ export function renderBarracks(){
   const heroCur=(CHAR_PREFS[heroRole]||(heroOpts[0]&&heroOpts[0].name)||'');
   const hero=heroOpts.find(o=>o.name===heroCur)||heroOpts[0];
   const heroWeapon=hero?(hero.defaultWeapon||hero.weapon||''):'';
-  const heroBtns=roles.map(r=>'<button type="button" class="barrack-hero-btn'+(r===heroRole?' on':'')+'" data-herorole="'+r+'" aria-label="'+r+'" title="'+r+'">'+r.slice(0,1)+'</button>').join('');
+  const heroBtns=roles.map(r=>'<button type="button" class="barrack-hero-btn'+(r===heroRole?' on':'')+'" data-herorole="'+r+'" aria-label="'+r+'" aria-pressed="'+(r===heroRole)+'" title="'+r+'">'+r.slice(0,1)+'</button>').join('');
   const heroHTML=hero?('<section class="panel barrack-hero"><div class="barrack-hero-top"><span class="tag">Cuartel</span>'+(original?'<span class="barrack-hero-coins">Monedas: '+coinsGet()+'</span>':'<span class="barrack-hero-coins">Cuerpo patrón Tripo</span>')+'</div><img class="barrack-hero-portrait" src="'+(rolePortraitURL(heroRole,hero)||'')+'" alt="Retrato de '+hero.name+'"/><h2 class="barrack-hero-name">'+hero.name+'</h2><p class="sub barrack-hero-role">'+heroRole+' · '+heroBody.name+' · '+(heroWeapon?weaponDisplayName(heroWeapon):'sin arma')+(original?'':' · representación compartida en testeo')+'</p><p class="sub tiny barrack-hero-special">'+ROLES[heroRole].special+'</p><div class="barrack-hero-btns" role="group" aria-label="Elegir rol">'+heroBtns+'</div></section>'):'';
   /* Tropas: selector compacto por rol (rejilla de tarjetas). */
   const troops=roles.map(r=>{
@@ -65,7 +65,7 @@ export function renderBarracks(){
     const cur=(CHAR_PREFS[r]||(opts[0]&&opts[0].name)||'');
     const current=opts.find(o=>o.name===cur)||opts[0];
     const sel=original?'<select data-charrole="'+r+'" class="barrack-sel">'+opts.map(o=>'<option'+(o.name===cur?' selected':'')+'>'+o.name+'</option>').join('')+'</select>':'<p class="sub" style="margin:4px 0 0"><b>'+(current?current.name:r+' patrón')+'</b> · cuerpo patrón Tripo</p>';
-    return '<div class="panel barrack-card"><img class="barrack-portrait" src="'+(rolePortraitURL(r,current)||'')+'" alt="Retrato de '+r+'"/><div class="barrack-info"><h3>'+r+'</h3><p class="sub" style="margin:0">'+body.name+(original?'':' · patrón Tripo')+' · '+(original?ROLES[r].weapons.filter(name=>!CSN_WEAPONS[name]).length:armasPropiasForRole(r).length)+' armas</p>'+sel+'<p class="sub tiny">'+ROLES[r].special+'</p></div></div>';
+    return '<div class="panel barrack-card"><img class="barrack-portrait" src="'+(rolePortraitURL(r,current)||'')+'" alt="Retrato de '+r+'"/><div class="barrack-info"><h3>'+r+'</h3><p class="sub" style="margin:0">'+body.name+(original?'':' · patrón Tripo')+' · '+(original?ROLES[r].weapons.filter(name=>!CSN_WEAPONS[name]).length:armasPropiasForRole(r).length)+' armas</p>'+sel+(original?'<p class="sub tiny">'+ROLES[r].special+'</p>':'')+'</div></div>';
   }).join('');
   const cast=original?CAST_BODIES().map(body=>{
     const list=ORIG_CAST.filter(c=>c.body===body);

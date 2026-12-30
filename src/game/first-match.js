@@ -104,13 +104,13 @@ export function firstMatchSquadLine(squad){
 export function firstMatchHint(input){
   const o=input||{};
   if(o.over)return '';
-  if(o.turn&&o.turn!=='A')return 'Turno rival: la IA juega su escuadra entera. Vigila el contador de la baliza sobre el tablero.';
+  if(o.turn&&o.turn!=='A')return o.mode==='baliza'?'Turno rival: la IA juega su escuadra entera. Vigila el contador de la baliza sobre el tablero.':'Turno rival: la IA juega su escuadra entera.';
   const beaconA=fmNum(o.beaconA),beaconB=fmNum(o.beaconB);
   if(o.mode==='baliza'&&beaconB>=3)return 'El rival lleva '+beaconB+' de 5 turnos de baliza: mete un soldado en la zona ámbar este turno para romper su racha.';
   if(o.mode==='baliza'&&beaconA>=3)return 'Llevas '+beaconA+' de 5 turnos de baliza: deja un soldado dentro de la zona ámbar y protege a ese, no persigas bajas.';
   if(fmNum(o.round)<=1)return 'Primer turno: avanza hacia la zona ámbar del centro y termina el movimiento pegado a una caja o un muro, que la cobertura resta puntería al rival.';
   const energy=o.selectedEnergy==null?null:Number(o.selectedEnergy);
-  if(energy!==null&&energy<=0)return 'Ese soldado ya no tiene energía: elige otro de tu escuadra o pulsa «Turno» para cerrar tu turno.';
+  if(energy!==null&&energy<=0)return 'Ese soldado ya no tiene energía: elige otro de tu escuadra o pulsa «Cerrar turno».';
   const aliveA=fmNum(o.aliveA),aliveB=fmNum(o.aliveB);
   if(aliveA>0&&aliveB>aliveA)return 'Vas por detrás en soldados: concentra el fuego de varios en el mismo rival y cura con el Médico antes de avanzar.';
   if(o.mode==='baliza')return 'Objetivo: aguanta la zona ámbar 5 turnos con un soldado dentro y ningún rival dentro. Dispara solo con buena probabilidad y termina tras cobertura.';

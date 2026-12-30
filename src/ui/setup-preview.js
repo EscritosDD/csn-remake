@@ -45,7 +45,7 @@ export function squadCardMarkup(opts){
     '<div class="sq-card-head"><span class="slot-num">'+(opts.i+1)+'</span>'+
     '<img class="sq-ico" src="'+previewEsc(portrait||(nation?'assets/ui/logo_csn.png':'assets/ui/retrato_capitan.png'))+'" alt=""/>'+
     '<div class="sq-id"><b class="sq-role">'+previewEsc(role)+'</b><span class="sq-char">'+previewEsc(opts.fixedDef&&opts.fixedDef.charName||(opts.char&&opts.char.name)||'')+'</span>'+
-    '<small class="sq-body">'+previewEsc(body.name||'')+' · '+hp+' PV · '+energy+' ⚡</small></div></div>'+
+    '<small class="sq-body">'+previewEsc(body.name||'')+' · '+hp+' PV · '+energy+' ⚡ · mover '+moveCost+' ⚡</small></div></div>'+
     '<div class="sq-weapon"><img class="sq-weapon-cover'+(bits.art?' sq-weapon-art':'')+'" src="'+previewEsc(cover||'')+'" alt=""'+(cover?'':' hidden')+'/>'+
     '<div><b class="sq-weapon-name">'+previewEsc(bits.name)+'</b>'+'<span class="sq-weapon-fn">'+(bits.fnTag||'')+'</span><span class="sq-weapon-stats">Coste '+(w.cost==null?'—':w.cost)+' ⚡ · Daño '+(w.dmg==null?'—':w.dmg)+' · Alcance '+(w.rng==null?'—':w.rng)+(bits.tier?' · '+previewEsc(bits.tier):'')+'</span></div></div>'+
     '<div class="sq-bars"><div><span>PV</span><i class="sq-bar sq-bar-hp"><b style="width:'+Math.min(100,hp/3)+ '%"></b></i><em class="sq-hp">'+hp+'</em></div>'+
@@ -53,7 +53,7 @@ export function squadCardMarkup(opts){
     '<div><span>MOV</span><i class="sq-bar sq-bar-mv"><b style="width:'+(moveCost/3*100)+'%"></b></i><em class="sq-mv">'+moveCost+' ⚡</em></div></div>'+
     '<div class="sq-picks"><label>Rol<select data-kind="role" data-team="'+previewEsc(opts.team)+'" data-slot="'+previewEsc(opts.i)+'" '+locked+'></select></label>'+
     '<label>Arma<select data-kind="weapon" data-team="'+previewEsc(opts.team)+'" data-slot="'+previewEsc(opts.i)+'" '+locked+'></select></label>'+
-    '<label>'+(nation?'Personaje patrón':'Personaje')+'<select data-kind="char" data-team="'+previewEsc(opts.team)+'" data-slot="'+previewEsc(opts.i)+'" aria-label="Personaje" '+charLocked+'></select></label></div></div>';
+    '<label'+(nation?' hidden':'')+'>'+(nation?'Personaje patrón':'Personaje')+'<select data-kind="char" data-team="'+previewEsc(opts.team)+'" data-slot="'+previewEsc(opts.i)+'" aria-label="Personaje" '+charLocked+'></select></label></div></div>';
 }
 
 export function fillSquadSelects(row,opts){
@@ -97,7 +97,7 @@ export function updateSquadCard(row,opts){
   const set=(sel,value)=>{const el=row.querySelector(sel);if(el)el.textContent=value;};
   set('.sq-role',role);
   set('.sq-char',opts.fixedDef&&opts.fixedDef.charName||(char&&char.name)||'');
-  set('.sq-body',(body.name||'')+(isNationWorld()?' · cuerpo patrón Tripo':'')+' · '+hp+' PV · '+energy+' ⚡');
+  set('.sq-body',(body.name||'')+(isNationWorld()?' · cuerpo patrón Tripo':'')+' · '+hp+' PV · '+energy+' ⚡ · mover '+(body.moveCost||2)+' ⚡');
   const bits=previewWeaponBits(weapon,opts);
   set('.sq-weapon-name',bits.name);
   const fnEl=row.querySelector('.sq-weapon-fn');if(fnEl)fnEl.innerHTML=bits.fnTag||'';
@@ -124,6 +124,5 @@ export function setupSummaryMarkup(opts){
   const squad=Array.isArray(o.squad)?o.squad:[];
   return help+'<h3>Resumen antes de desplegar</h3><dl class="setup-summary-rows">'+
     rows.map(r=>'<div><dt>'+previewEsc(r[0])+'</dt><dd>'+previewEsc(r[1])+'</dd></div>').join('')+'</dl>'+
-    (squad.length?'<p class="setup-summary-squad"><b>Tu escuadra:</b> '+squad.map(s=>previewEsc(s.role)+' con '+previewEsc(s.weapon)).join(' · ')+'.</p>':'')+
-    '';
+    (squad.length?'<p class="setup-summary-squad"><b>Tu escuadra:</b> '+squad.map(s=>previewEsc(s.role)+' con '+previewEsc(s.weapon)).join(' · ')+'.</p>':'');
 }

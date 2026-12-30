@@ -45,7 +45,7 @@ function tcTroopCardHTML(entry,index){
     '<div class="card-meta"><span class="tag">'+tcEsc(entry.role||'Sin rol')+'</span><span class="tag">'+(entry.pattern||csn?'Cuerpo patrón Tripo':tcEsc(prettySkinName(skin&&skin.key&&skin.key.indexOf('cast:')===0?skin.key.slice(5):skin&&skin.label,skinIndex)))+'</span></div>'+
     '<p class="note sub">Arma: '+tcEsc(entry.pattern||csn?weaponDisplayName(weapon):((WEAPONS_ORIGINAL[weapon]||{}).name||weapon||'sin arma'))+(entry.pattern||csn?'':' · '+(profile&&profile.actionLabel||'Sin acción'))+'.</p>'+
     tcAbilitiesHTML(entry)+
-    '<button type="button" class="inspector-open" data-inspector-open>Ver ficha y 3D ampliado →</button></div></article>';
+    '<button type="button" class="inspector-open" data-inspector-open>Abrir en 3D</button></div></article>';
 }
 
 function tcOpenCard(card){

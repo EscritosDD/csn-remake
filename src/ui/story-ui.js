@@ -55,6 +55,16 @@ function storyChapterMarkup(chapter,index,state){
   const map=nationMapInfo(chapter.map);
   const playable=storyCanPlay(chapter.id,state);
   const buttonText=status==='completado'?'Repetir capítulo':status==='disponible'?'Ver ficha y desplegar':'Bloqueado';
+  if(!playable){
+    return '<article class="story-chapter story-state-'+status+' has-help">'+
+    helpTipMarkup('capítulo: '+chapter.title,'Teatro de estudio: '+chapter.theatre+'. Rival de ejercicio: '+chapter.rivalName+'. Objetivo. '+chapter.objective+' Idea táctica. '+chapter.mechanic+' Nota histórica: '+chapter.note+' Dirección musical. '+chapter.music+' Se desbloquea al completar el capítulo anterior.')+storyFlagStripes(nation)+
+    '<div class="story-chapter-body">'+
+    '<p class="story-kicker">Capítulo '+(index+1)+' de 5 · Estado: '+storyEsc(STORY_STATE_LABELS[status])+'</p>'+
+    '<h4>'+storyEsc(chapter.title)+'</h4>'+
+    '<p class="story-locked">Bloqueado · completa el capítulo anterior.</p>'+
+    '<button type="button" class="btn primary story-main-btn" data-story-chapter="'+storyEsc(chapter.id)+'" disabled aria-disabled="true">Bloqueado</button>'+
+    '</div></article>';
+  }
   return '<article class="story-chapter story-state-'+status+' has-help">'+
     helpTipMarkup('capítulo: '+chapter.title,'Teatro de estudio: '+chapter.theatre+'. Tu escuadra de cadetes: '+chapter.squad.join(' · ')+'. Rival de ejercicio: '+chapter.rivalName+' ('+chapter.rival.join(' · ')+'). Idea táctica. '+chapter.mechanic+' Nota histórica: '+chapter.note+' Dirección musical. '+chapter.music)+storyFlagStripes(nation)+
     '<div class="story-chapter-body">'+
@@ -68,27 +78,25 @@ function storyChapterMarkup(chapter,index,state){
     '<p class="story-reward"><b>Recompensa anunciada.</b> '+storyEsc(storyRewardText(chapter,state))+'</p>'+
     '<button type="button" class="btn primary story-main-btn" data-story-chapter="'+storyEsc(chapter.id)+'"'+
     (playable?'':' disabled aria-disabled="true"')+'>'+buttonText+'</button>'+
-    (playable?'':'<p class="story-locked">Se desbloquea al completar el capítulo anterior.</p>')+
     '</div></article>';
 }
 function storyEraMarkup(era,state){
   const status=storyEraState(era.id,state);
   const chapters=storyChaptersByEra(era.id);
-  const head='<header class="story-era-head has-help">'+helpTipMarkup('era: '+era.name,era.summary+' Dirección musical de la era. '+era.music)+'<div>'+
+  const head='<header class="story-era-head has-help">'+helpTipMarkup('era: '+era.name,era.summary+' Dirección musical de la era. '+era.music+' Protagonistas: '+storyEraProtagonists(era.id)+'.')+'<div>'+
     '<p class="story-kicker">'+storyEsc(storyEraYears(era))+' · Estado: '+storyEsc(STORY_STATE_LABELS[status])+'</p>'+
     '<h3>'+storyEsc(era.name)+'</h3>'+
     '</div>'+
     '<span class="story-seal" aria-hidden="true">'+storyEsc(era.name.slice(0,1))+'</span></header>';
   if(status==='anunciada'){
     return '<section class="story-era story-era-announced" aria-label="'+storyEsc(era.name)+'">'+head+
-      '<p><b>Arco anunciado:</b> '+chapters.length+' capítulos · '+storyEsc(storyEraProtagonists(era.id))+' · aún no jugable y no se promete fecha</p>'+
+      '<p><b>Arco anunciado:</b> '+chapters.length+' capítulos · aún no jugable y no se promete fecha</p>'+
       '</section>';
   }
   const summary=storyProgressSummary(state);
   return '<section class="story-era" aria-label="'+storyEsc(era.name)+'">'+head+
     '<p class="story-era-progress"><b>Progreso:</b> '+summary.completed+' de '+summary.total+
-    ' capítulos completados.'+(summary.eraComplete?' Era cerrada; puedes repetir cualquier capítulo.':
-      ' Siguiente capítulo: «'+storyEsc(summary.nextChapter.title)+'».')+'</p>'+
+    ' capítulos.'+(summary.eraComplete?' Era cerrada.':' Siguiente: «'+storyEsc(summary.nextChapter.title)+'».')+'</p>'+
     '<div class="story-chapters">'+
     storyPlayableChapters().map((chapter,index)=>storyChapterMarkup(chapter,index,state)).join('')+
     '</div></section>';
@@ -100,7 +108,7 @@ export function storyHubMarkup(state){
     '<header class="story-hub-head has-help">'+helpTipMarkup('Historia de Nación','Cada capítulo es una simulación de estudio con cadetes de hoy: una operación ficticia inspirada en un teatro real, con su nota histórica y su dirección musical. Ningún país real hace de villano; el rival es una facción de ejercicio. Recompensas: 1 paquete de academia la primera vez que cierras cada capítulo y 1 paquete de Guerra al completar la era, cada uno una sola vez y con el ritual de apertura de la Armería.')+'<div>'+
     '<p class="story-kicker">Ejercicio Nación · Academia de historia militar</p>'+
     '<h2>Historia de Nación</h2>'+
-    '<p><b>La Gran Guerra:</b> '+summary.completed+' de '+summary.total+' capítulos · 1 paquete por capítulo y 1 de Guerra al cerrar la era</p></div>'+
+    '<p><b>La Gran Guerra:</b> '+summary.completed+' de '+summary.total+' capítulos · paquete por capítulo y 1 paquete de Guerra al completar la era</p></div>'+
     '<button type="button" class="btn ghost story-btn" id="storyHubBack">Volver a modos</button></header>'+
     STORY_ERAS.map(era=>storyEraMarkup(era,data)).join('')+
     '</div>';

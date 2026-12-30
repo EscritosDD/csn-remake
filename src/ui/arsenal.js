@@ -221,8 +221,8 @@ export function buildNationKitPanel(){
   ];
   panel.classList.add('has-help');
   panel.innerHTML=helpTipMarkup('equipo de Nación','Kit de academia completo de la escuadra: las 21 piezas que la partida da de verdad, con rol, cargas, daño, alcance y coste. En partida cada soldado lleva el cuerpo patrón Tripo y la Antimaterial Barrett M82-Air; el arma equipada manda en daño, alcance y coste.')+
-    '<h3 style="margin-top:0">Equipo de Nación</h3>'+
-    rows.map(row=>'<div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap"><b style="min-width:220px">'+row[0]+'</b><span class="sub">'+row[1]+'</span></div>').join('');
+    '<details class="kit-details"><summary>Equipo de Nación · 21 piezas</summary>'+
+    rows.map(row=>'<div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap"><b style="min-width:220px">'+row[0]+'</b><span class="sub">'+row[1]+'</span></div>').join('')+'</details>';
 }
 
 export function openDeployable3D(key){

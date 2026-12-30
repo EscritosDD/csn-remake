@@ -43,7 +43,7 @@ export function resultMarkup(options){
     (o.art?'<img class="endArt" src="'+escapeHtml(o.art)+'" alt=""/>':'')+
     '<h2>'+escapeHtml(o.title)+'</h2><p class="result-reason"><b>'+escapeHtml(o.reason)+'</b></p>'+
     (o.extra||'')+
-    '<p class="sub">Partida de '+escapeHtml(o.round)+' rondas. Supervivientes: '+escapeHtml(o.survivors)+'</p>'+
+    (o.survivors?'<p class="sub">Partida de '+escapeHtml(o.round)+' rondas. Supervivientes: '+escapeHtml(o.survivors)+'</p>':'')+
     (o.table||'')+(o.squadLine||'')+
     '<div class="result-actions">'+(o.buttons||'')+'</div>'+
   '</div></div>';

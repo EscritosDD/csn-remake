@@ -57,23 +57,23 @@
     </div>
     <div id="nationGuide" hidden></div>
     <div id="firstNationIntro"></div>
+    <div class="warn"><b>⚠ Elección permanente:</b> una sola vez, sin cambio después. La personalidad es solo visual.</div>
+    <div class="nation-grid" id="nationGrid"></div>
+    <div class="nation-confirm-row">
+      <button class="btn primary big" id="confirmNation" disabled>Confirmar mi nación para siempre</button>
+      <span class="sub" id="nationPickLabel">Elige una nación.</span>
+    </div>
     <div id="demoSlotNation"><div class="panel has-help" id="demoPanel" style="margin-top:14px;border-color:var(--amber)"><span class="help-tip-wrap"><button type="button" class="help-tip" aria-label="Ayuda: tablero 3D en vivo" aria-expanded="false" aria-controls="helpDemo">?</button><span class="help-banner" id="helpDemo" role="tooltip" hidden>Esto no es una imagen: es la vista 3D del juego renderizándose en tu dispositivo, con el escenario en volumen y los soldados sobre la cuadrícula. Gira solo para que lo veas desde todos los lados. En cuanto entres en partida, este mismo 3D es el tablero donde juegas. Los botones entran directo a una partida de baliza 4v4 contra la IA con la escuadra de siempre; los de humo y aturdidora abren variantes con Espía y Comando.</span></span>
-        <h2>El tablero 3D, en vivo ahora mismo</h2>
-        <div id="demoWrap"><span class="gl-badge">3D en vivo · escenario y soldados en volumen</span></div>
+        <h2>Tablero 3D en vivo</h2>
+        <div id="demoWrap"><span class="gl-badge">3D en vivo</span></div>
         <p class="sub" id="demoStatus" style="margin:10px 0 0">Cargando la vista 3D…</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
-          <button class="btn primary big" id="quickStartBtn">▶ Jugar ahora en 3D</button>
-          <button class="btn olive big" id="quickSkirmishBtn">▶ Ciudad · mapa propio en 3D</button>
-          <button class="btn big" id="quickSmokeBtn">Probar el humo de academia · 5 contra 5 con Espía</button>
-          <button class="btn big" id="quickFlashBtn">Probar la aturdidora de academia · tu Comando seleccionado</button>
+          <button class="btn primary big" id="quickStartBtn">▶ Jugar en 3D</button>
+          <button class="btn olive big" id="quickSkirmishBtn">▶ Ciudad en 3D</button>
+          <button class="btn big" id="quickSmokeBtn">Probar humo · 5 contra 5</button>
+          <button class="btn big" id="quickFlashBtn">Probar aturdidora · Comando listo</button>
         </div>
       </div></div>
-    <div class="warn"><b>⚠ Elección permanente:</b> la nación se elige <b>una sola vez</b> y <b>no se puede cambiar después</b>. Queda guardada en este dispositivo. Piénsalo bien antes de confirmar.</div>
-    <div class="nation-grid" id="nationGrid"></div>
-    <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-      <button class="btn primary big" id="confirmNation" disabled>Confirmar mi nación para siempre</button>
-      <span class="sub" id="nationPickLabel">Todavía no has elegido ninguna nación.</span>
-    </div>
   </section>
 
   <!-- ============ MAIN / PLAY ============ -->
@@ -145,23 +145,23 @@
         <div class="grid3 mode-grid skirmish-grid">
           <div class="mode-card" data-modecard="eliminacion">
             <span class="tag amber">Clásico</span><h3>Eliminación</h3>
-            <p>Gana quien derribe a toda la escuadra rival.</p>
-            <div class="mode-meta">4 contra 4 · IA o 2 jugadores</div><button class="btn olive" data-start="eliminacion">Configurar partida</button>
+            <p>4 contra 4. Gana quien derribe a toda la escuadra rival.</p>
+            <button class="btn olive" data-start="eliminacion">Configurar partida</button>
           </div>
           <div class="mode-card" data-modecard="baliza">
             <span class="tag amber" data-world-original-only>Original</span><span class="tag" data-world-nation-only>Clásico de Nación</span><h3>Captura de baliza</h3>
-            <p>Aguanta 5 turnos la zona central o elimina al rival.</p>
-            <div class="mode-meta"><span data-world-original-only>4 contra 4 · el clásico del original</span><span data-world-nation-only>4 contra 4 · aguanta la zona central</span></div><button class="btn olive" data-start="baliza">Configurar partida</button>
+            <p>4 contra 4. Aguanta 5 turnos la zona central o elimina al rival.</p>
+            <button class="btn olive" data-start="baliza">Configurar partida</button>
           </div>
           <div class="mode-card" data-modecard="dominacion">
             <span class="tag amber">3 zonas</span><h3>Dominación</h3>
-            <p>Depósito, Centro y Muelle. Primero a 10 puntos.</p>
-            <div class="mode-meta">4 contra 4 · 3 zonas, primero a 10</div><button class="btn olive" data-start="dominacion">Configurar partida</button>
+            <p>4 contra 4 · Depósito, Centro y Muelle. Primero a 10 puntos.</p>
+            <button class="btn olive" data-start="dominacion">Configurar partida</button>
           </div>
           <div class="mode-card" data-modecard="escolta">
             <span class="tag amber">Asimétrico</span><h3>Escolta del dron</h3>
-            <p>Guía el dron hasta la extracción antes de 15 rondas.</p>
-            <div class="mode-meta">Asimétrico · escolta contra defensa</div><button class="btn olive" data-start="escolta">Configurar partida</button>
+            <p>Asimétrico. Guía el dron hasta la extracción antes de 15 rondas.</p>
+            <button class="btn olive" data-start="escolta">Configurar partida</button>
           </div>
         </div>
           <div class="mode-card story-entry has-help" data-modecard="historia" data-world-nation-only><span class="help-tip-wrap"><button type="button" class="help-tip" aria-label="Ayuda: Historia de Nación" aria-expanded="false" aria-controls="helpHistoria">?</button><span class="help-banner" id="helpHistoria" role="tooltip" hidden>La Gran Guerra en cinco simulaciones de estudio: nota histórica, dirección musical y paquetes al cerrar capítulos y era.</span></span>
@@ -265,7 +265,7 @@
           <button data-opp="ia" class="on">Contra la IA</button>
           <button data-opp="local">2 jugadores · mismo dispositivo</button>
         </div>
-        <label class="f">5 · Skin de tu escuadra<span class="help-tip-wrap help-tip-inline"><button type="button" class="help-tip" aria-label="Ayuda: skin de la escuadra" aria-expanded="false" aria-controls="helpSkin">?</button><span class="help-banner" id="helpSkin" role="tooltip" hidden>La skin es solo aspecto: ninguna da pasivas.</span></span></label>
+        <label class="f" id="skinALabel">5 · Skin de tu escuadra<span class="help-tip-wrap help-tip-inline"><button type="button" class="help-tip" aria-label="Ayuda: skin de la escuadra" aria-expanded="false" aria-controls="helpSkin">?</button><span class="help-banner" id="helpSkin" role="tooltip" hidden>La skin es solo aspecto: ninguna da pasivas.</span></span></label>
         <div class="seg" id="skinSegA">
           <button data-skin="estandar">Estándar · genérica</button>
           <button data-skin="camuflaje">Camuflaje</button>

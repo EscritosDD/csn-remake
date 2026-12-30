@@ -231,11 +231,11 @@ export function syncWorldChrome(){
   const barracks=document.getElementById('mnuBarracks');
   if(barracks)barracks.innerHTML=nation?'<b>CUARTEL</b><small>Tropas patrón y arsenal propio</small>':'<b>CUARTEL</b><small>Tropas, skins y arsenal</small>';
   const demoCity=document.getElementById('quickSkirmishBtn');
-  if(demoCity)demoCity.textContent=nation?'▶ Ciudad · mapa propio en 3D':'▶ Skirmish Londres en 3D';
+  if(demoCity)demoCity.textContent=nation?'▶ Ciudad en 3D':'▶ Skirmish Londres en 3D';
   const demoSmoke=document.getElementById('quickSmokeBtn');
-  if(demoSmoke)demoSmoke.textContent=nation?'Probar el humo de academia · 5 contra 5 con Espía':'Probar el humo M18 · 5 contra 5 con Espía';
+  if(demoSmoke)demoSmoke.textContent=nation?'Probar humo · 5 contra 5':'Probar humo M18 · 5 contra 5';
   const demoFlash=document.getElementById('quickFlashBtn');
-  if(demoFlash)demoFlash.textContent=nation?'Probar la aturdidora de academia · tu Comando seleccionado':'Probar la aturdidora M84 · tu Comando seleccionado';
+  if(demoFlash)demoFlash.textContent=nation?'Probar aturdidora · Comando listo':'Probar aturdidora M84 · Comando listo';
   const badge=document.querySelector('.gl-badge');
   if(badge)badge.textContent=nation?'3D · cuerpo patrón de Nación + cámara táctica':'3D · soldado original + cámara táctica';
 }
@@ -286,8 +286,8 @@ export function buildNationGrid(){
   NATIONS.forEach(n=>{
     const b=document.createElement('button');b.className='nation-card';b.dataset.id=n.id;b.dataset.dir=n.dir;
     n.colors.forEach((c,i)=>b.style.setProperty('--card-'+(i+1),c));
-    b.innerHTML='<img class="nation-art" src="assets/ui/nacion_'+NATION_ART[n.id]+'.png" alt="Escudo de '+n.name+'"/><span style="display:flex;gap:8px;align-items:center">'+flagArtHTML(n)+emblemHTML(n)+'</span><span>'+n.name+'</span><small style="color:var(--muted);font-weight:500;font-size:18px">'+n.emblemName+'</small>'+(n.pers?'<small style="color:var(--ink);font-weight:600;font-size:18px">'+n.pers.name+' · <span style="color:var(--muted);font-weight:500">'+n.pers.desc+'</span></small>':'')+'<small style="color:var(--muted);font-size:18px">Personalidad solo visual: no altera el equilibrio.</small>';
-    b.onclick=()=>{pickedNation=n;setStep('nation',n.name+' seleccionada · confirma abajo');document.querySelectorAll('.nation-card').forEach(c=>{c.classList.toggle('sel',c.dataset.id===n.id);c.setAttribute('aria-pressed',c.dataset.id===n.id?'true':'false');});$('#confirmNation').disabled=false;$('#nationPickLabel').innerHTML='Has elegido <b>'+n.name+'</b>. Si confirmas, será tu nación para siempre en este dispositivo.';};
+    b.setAttribute('aria-pressed','false');b.title=n.name+(n.pers?' · '+n.pers.name+': '+n.pers.desc+' (solo visual)':'');b.setAttribute('aria-label',b.title);b.innerHTML='<img class="nation-art" src="assets/ui/nacion_'+NATION_ART[n.id]+'.png" alt=""/><span style="display:flex;gap:8px;align-items:center">'+flagArtHTML(n)+emblemHTML(n)+'</span><span>'+n.name+'</span><small style="color:var(--muted);font-weight:500;font-size:18px">'+n.emblemName+'</small>'+(n.pers?'<small style="color:var(--ink);font-weight:600;font-size:18px">'+n.pers.name+'</small>':'');
+    b.onclick=()=>{pickedNation=n;setStep('nation',n.name+' seleccionada · confirma abajo');document.querySelectorAll('.nation-card').forEach(c=>{c.classList.toggle('sel',c.dataset.id===n.id);c.setAttribute('aria-pressed',c.dataset.id===n.id?'true':'false');});$('#confirmNation').disabled=false;$('#nationPickLabel').innerHTML='<b>'+n.name+'</b> elegida · confirma para siempre.';};
     grid.appendChild(b);
   });
   $('#confirmNation').onclick=()=>{
@@ -366,7 +366,7 @@ export function showScreen(id){
   if(id==='scr-world'){applyNationTheme(null);setStep('world');}
   else if(id==='scr-nation')setStep('nation');
   else if(id==='scr-play')setStep($('#setupArea')?.style.display==='block'?'squad':(G&&!G.over?'battle':'mode'));
-  else setStep(AUX_LABELS[id]||null,AUX_HINTS[id]||null);
+  else setStep(AUX_LABELS[id]||null,(isNationWorld()?{'scr-barracks':'Tropas patrón y arsenal propio · opcional','scr-arsenal':'105 armas propias y paquetes · opcional','scr-viewer':'Siete tropas patrón en 3D · opcional','scr-how':'Reglas rápidas · opcional'}:AUX_HINTS)[id]||null);
   window.scrollTo({top:0});
 }
 
@@ -457,8 +457,8 @@ export function refreshSetupPreview(){
   const def=MAP_DEFS[mapId]||{};
   const src=mapPreviewURL(mapId,MAP_DEFS,SKIRMISH_GEO);
   const nInfo=nationMapInfo(mapId);
-  const sub=mission?mission.brief:(nInfo?('Teatro: '+nInfo.theatre+' · Modos: '+nationMapModesText(mapId)+'. '+nInfo.desc):(setup.mode==='guerra'?'Captura de baliza por nación':'Mapa y objetivo de esta partida'));
-  el.innerHTML='<img src="'+src+'" alt="Vista de '+def.name+'"/><div><b>'+(mission?mission.title:def.name||mapId)+'</b><span>'+sub+'</span></div>';
+  const sub=mission?mission.brief:(nInfo?('Teatro: '+nInfo.theatre+' · Modos: '+nationMapModesText(mapId)):(setup.mode==='guerra'?'Captura de baliza por nación':'Mapa y objetivo de esta partida'));
+  el.innerHTML='<img src="'+src+'" alt="Vista de '+def.name+'"/><div><b>'+(mission?mission.title:def.name||mapId)+'</b><span'+(nInfo&&!mission?' title="'+nInfo.desc+'"':'')+'>'+sub+'</span></div>';
 }
 
 
@@ -523,7 +523,7 @@ export function openSetup(mode,missionIdx){
     : mode==='escolta' ? 'Escolta: lleva el dron al este con la escolta pegada; el rival intenta pararlo.'
     : mode==='campana' ? 'Misión '+(setup.campaignMission+1)+' · '+CAMPAIGN_MISSIONS[setup.campaignMission].title+' — mapa, formato y dificultad fijos.'
     : mode==='tutorial' ? TUTORIAL_MISSION.brief
-    : 'Formato, rival y composición de cada escuadra.';
+    : '';
   $('#setupSub').title=mode==='campana'?CAMPAIGN_MISSIONS[setup.campaignMission].brief:(mode==='tutorial'?TUTORIAL_MISSION.brief:'');
   setStep('squad',(titles[mode]||mode)+' · revisa tu escuadra');
   const locked=(mode==='guerra'||mode==='campana'||mode==='tutorial');
@@ -569,6 +569,9 @@ export function syncSkinSegs(){
   document.querySelectorAll('#skinSegA button, #skinSegB button').forEach(x=>{
     x.style.display=isNationWorld()&&x.dataset.skin!=='nacion'?'none':'';
   });
+  const skinLabel=document.getElementById('skinALabel'),skinSeg=document.getElementById('skinSegA');
+  if(skinLabel)skinLabel.style.display=isNationWorld()?'none':'';
+  if(skinSeg)skinSeg.style.display=isNationWorld()?'none':'';
   document.querySelectorAll('#skinSegA button').forEach(x=>{x.classList.toggle('on',x.dataset.skin===setup.skinA);x.disabled=(setup.mode==='guerra');});
   document.querySelectorAll('#skinSegB button').forEach(x=>x.classList.toggle('on',x.dataset.skin===setup.skinB));
   $('#skinBWrap').style.display=setup.opp==='local'?'block':'none';
@@ -618,7 +621,7 @@ export function squadRows(containerId,team){
 
 export function buildSquads(){
   syncSkinSegs();
-  $('#squadALabel').innerHTML='6 · Tu escuadra · '+(myNation?myNation.name:'')+' '+ (myNation?flagHTML(myNation):'');
+  $('#squadALabel').innerHTML=(isNationWorld()?'5':'6')+' · Tu escuadra · '+(myNation?myNation.name:'')+' '+ (myNation?flagHTML(myNation):'');
   squadRows('squadA','A');
   const rivalName=setup.mode==='guerra'?setup.rivalNation.name:(setup.opp==='ia'?'la IA':'Jugador 2');
   $('#squadBLabel').textContent='Escuadra rival · '+rivalName;

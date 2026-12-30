@@ -49,13 +49,13 @@ function nlCardMarkup(state,nation,myNationId){
     const movement=delta>0?'sube '+nationLiveFormatNumber(delta)+' °C':
       delta<0?'baja '+nationLiveFormatNumber(Math.abs(delta))+' °C':'sin cambio';
     weather='<p class="nation-live-weather"><b>'+nlEsc(entry.capital)+':</b> '+
-      nationLiveFormatNumber(entry.temp)+' °C de media · '+movement+' frente al día anterior</p>';
+      nationLiveFormatNumber(entry.temp)+' °C de media · '+movement+'</p>';
   }else{
     weather='<p class="nation-live-weather">Sin lectura real de capital en este respaldo.</p>';
   }
   const cenicienta=entry.cenicienta?
-    '<p class="nation-live-cenicienta"><b>Cenicienta del día:</b> su castigo se reduce a la mitad'+
-    (state.trait==='punteria'?' y suma +2 de puntería':'')+'.</p>':'';
+    '<p class="nation-live-cenicienta"><b>Cenicienta del día:</b> castigo a la mitad'+
+    (state.trait==='punteria'?' y +2 de puntería':'')+'.</p>':'';
   return '<article class="nation-live-card'+(mine?' nation-live-mine':'')+'">'+
     nationLiveFlagStripes(nation)+'<div class="nation-live-card-body">'+
     '<h3>'+nlEsc(nation.name)+(mine?' <span class="nation-live-tag">Tu nación</span>':'')+'</h3>'+

@@ -24,8 +24,8 @@ export function firstMatchPanelMarkup(input){
     helpTipMarkup('primera partida','Durante la partida verás una ayuda breve de qué hacer ahora. Al terminar, un resumen te dirá qué pasó, qué ganaste y qué probar distinto, con revancha de otro modo y otro mapa. El resto del menú sigue abierto abajo: modos, historia, Armería y configurador.')+
     '<span class="first-kicker">Primera partida · ruta corta</span>'+
     '<h2>Tu primera partida, sin configurar nada</h2>'+
-    '<p>Un solo modo y un solo mapa para empezar: <b>'+fmEsc(o.modeLabel||FIRST_MATCH_MODE_LABELS[FIRST_MATCH_ROUTE.mode])+'</b> en <b>'+fmEsc(o.mapName||'')+'</b>, 4 contra 4 contra la IA en Recluta. Aguanta la zona ámbar del centro 5 turnos o derriba a la escuadra rival.</p>'+
-    '<p><b>Escuadra preparada</b> con armas propias ya equipadas por rol:</p>'+
+    '<p><b>'+fmEsc(o.modeLabel||FIRST_MATCH_MODE_LABELS[FIRST_MATCH_ROUTE.mode])+'</b> en <b>'+fmEsc(o.mapName||'')+'</b> · 4 contra 4 · Recluta. Aguanta la zona ámbar 5 turnos o derriba al rival.</p>'+
+    '<p><b>Escuadra preparada:</b></p>'+
     '<ul class="first-squad">'+squad.map(line=>'<li>'+fmEsc(line)+'</li>').join('')+'</ul>'+
     '<div class="first-actions"><button class="btn primary big first-main-btn" id="firstMatchBtn" type="button">Jugar mi primera partida</button>'+
     '</div>'+
@@ -41,16 +41,15 @@ export function firstMatchNationIntroMarkup(input){
       firstMatchFlagStripes(nation)+
       '<b>'+fmEsc(nation.name)+'</b>'+
       (nation.pers?'<span>'+fmEsc(nation.pers.name)+': '+fmEsc(nation.pers.desc)+'</span>':'')+
-      (entry.effectLabel?'<span class="first-nation-today">Hoy entra con '+fmEsc(entry.effectLabel)+' por el parte de naciones vivas.</span>':'')+
-      '<span class="first-nation-pick">Elegir '+fmEsc(nation.name)+'</span>'+
+      (entry.effectLabel?'<span class="first-nation-today">Hoy entra con '+fmEsc(entry.effectLabel)+'.</span>':'')+
     '</button>';
   }).join('');
   return '<section class="first-nation-intro has-help" aria-label="Primera partida: elige nación">'+
     helpTipMarkup('elegir nación','No necesitas entender las 12 naciones ni las 105 armas antes de jugar. Estas tres destacan hoy, con su rasgo del parte diario; las doce están en la parrilla de abajo y valen igual en equilibrio.')+
     '<span class="first-kicker">Primera partida · paso único</span>'+
-    '<h2>Elige nación y juega: lo demás viene preparado</h2>'+
+    '<h2>Elige nación y juega</h2>'+
     '<div class="first-nation-grid">'+cards+'</div>'+
-    '<p><b>La elección es permanente</b> en este dispositivo y no se puede cambiar después. Al confirmar, tu primera partida te espera preparada en el menú: un modo, un mapa y la escuadra equipada.</p>'+
+    '<p><b>La elección es permanente.</b> Al confirmar, tu primera partida te espera preparada.</p>'+
   '</section>';
 }
 

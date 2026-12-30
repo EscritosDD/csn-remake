@@ -49,12 +49,19 @@ export function saveGamePersistText(state){
   return 'Almacenamiento persistente aún no concedido: el navegador podría borrar el guardado si necesita espacio o si limpias sus datos. Exporta tu partida para tener una copia tuya.';
 }
 
+export function saveGamePersistShort(text){
+  const t=String(text||'');
+  if(t.indexOf('persistente concedido')>=0)return 'Almacenamiento persistente: concedido. Exporta para tener tu copia.';
+  if(t.indexOf('aún no concedido')>=0)return 'Almacenamiento persistente: aún no. Exporta para tener tu copia.';
+  if(t.indexOf('no ofrece')>=0)return 'Sin almacenamiento persistente. Exporta para tener tu copia.';
+  return t;
+}
 export function saveGamePanelMarkup(input){
   const o=input||{};
-  return helpTipMarkup('guardado seguro','Tu progreso de los dos mundos se guarda en este navegador, con copia de seguridad interna y suma de comprobación. Sin cuenta y sin servidor: si cambias de navegador o de dispositivo, la partida solo viaja si la exportas en un fichero y la importas allí. Exportar descarga un fichero JSON con fecha. Importar comprueba primero que el fichero es un guardado de CSN íntegro y te enseña qué va a sustituir antes de tocar nada.')+
+  return helpTipMarkup('guardado seguro','Tu progreso de los dos mundos se guarda en este navegador, con copia de seguridad interna y suma de comprobación. Sin cuenta y sin servidor: si cambias de navegador o de dispositivo, la partida solo viaja si la exportas en un fichero y la importas allí. Exportar descarga un fichero JSON con fecha. Importar comprueba primero que el fichero es un guardado de CSN íntegro y te enseña qué va a sustituir antes de tocar nada. '+(o.persistText||''))+
     '<p class="save-game-state"><b>Guardado actual:</b> '+saveGameEsc(o.summaryLine||'')+
     (o.savedAtText?'<br/><b>Última copia interna:</b> '+saveGameEsc(o.savedAtText):'')+'</p>'+
-    '<p class="save-game-persist">'+saveGameEsc(o.persistText||'')+'</p>'+
+    '<p class="save-game-persist">'+saveGameEsc(saveGamePersistShort(o.persistText))+'</p>'+
     '<div class="save-game-actions">'+
     '<button class="btn primary big" id="saveExportBtn" type="button">Exportar mi partida</button>'+
     '<button class="btn big" id="saveImportBtn" type="button">Importar una partida</button>'+

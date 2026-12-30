@@ -60,9 +60,19 @@ export function dailyPanelMarkup(input){
   if(!challenge)return '';
   const entry=o.entry||null;
   const isNew=o.isNew===true;
+  const help=helpTipMarkup('desafío diario','Escuadras, armas y semilla de partida vienen fijadas por la fecha, sin servidor: quien abra el juego hoy juega exactamente este desafío. Sin parte de naciones vivas y sin bonus de estrellas, para que las condiciones sean las mismas; tus armas sí suman turnos de servicio como en cualquier partida. La puntuación suma resultado, bajas, daño, supervivientes y rapidez si ganas. Es una cita, no una obligación: si hoy no juegas, no pierdes nada ni se rompe ninguna racha. El desafío cambia a las 00:00 UTC.');
+  if(isNew){
+    return dailyLinkBlockMarkup(o.linkState,isNew)+
+    '<section class="daily-panel has-help" aria-label="Desafío diario de Nación">'+help+
+    '<span class="daily-kicker">Desafío diario · '+dcEsc(dailyDateLabel(challenge.date))+' (UTC)</span>'+
+    '<h2>Desafío de hoy</h2>'+
+    '<p><b>Recompensa:</b> un paquete de academia al completarlo por primera vez hoy.</p>'+
+    '<p class="daily-note"><b>Primero tu primera partida</b>, preparada arriba. El desafío te espera después.</p>'+
+    '<div class="daily-actions"><button class="btn primary big daily-main-btn" id="dailyChallengeBtn" type="button" disabled>Jugar el desafío de hoy</button></div>'+
+    '</section>';
+  }
   return dailyLinkBlockMarkup(o.linkState,isNew)+
-  '<section class="daily-panel has-help" aria-label="Desafío diario de Nación">'+
-    helpTipMarkup('desafío diario','Escuadras, armas y semilla de partida vienen fijadas por la fecha, sin servidor: quien abra el juego hoy juega exactamente este desafío. Sin parte de naciones vivas y sin bonus de estrellas, para que las condiciones sean las mismas; tus armas sí suman turnos de servicio como en cualquier partida. La puntuación suma resultado, bajas, daño, supervivientes y rapidez si ganas. Es una cita, no una obligación: si hoy no juegas, no pierdes nada ni se rompe ninguna racha. El desafío cambia a las 00:00 UTC.')+
+  '<section class="daily-panel has-help" aria-label="Desafío diario de Nación">'+help+
     '<span class="daily-kicker">Desafío diario · '+dcEsc(dailyDateLabel(challenge.date))+' (UTC)</span>'+
     '<h2>El desafío de hoy, igual para todo el mundo</h2>'+
     '<p class="daily-line"><b>'+dcEsc(dailyChallengeLine(challenge))+'.</b> '+
@@ -74,10 +84,9 @@ export function dailyPanelMarkup(input){
     '<p><b>Recompensa:</b> un paquete de academia al completarlo por primera vez hoy, ganes o pierdas.</p>'+
     '<p class="daily-state"><b>'+dcEsc(dailyEntryText(entry))+'</b></p>'+
     '<div class="daily-actions">'+
-      '<button class="btn primary big daily-main-btn" id="dailyChallengeBtn" type="button"'+(isNew?' disabled':'')+'>'+
+      '<button class="btn primary big daily-main-btn" id="dailyChallengeBtn" type="button">'+
         (entry?'Rejugar el desafío de hoy':'Jugar el desafío de hoy')+'</button>'+
     '</div>'+
-    (isNew?'<p class="daily-note"><b>Primero tu primera partida</b>, que está preparada justo arriba sin configurar nada. El desafío diario te espera después, hoy mismo.</p>':'')+
   '</section>';
 }
 
