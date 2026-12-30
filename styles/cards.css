@@ -419,3 +419,49 @@ html[data-world="nation"] .barrack-sel,html[data-world="nation"] .barrack-info .
 .wp-cover.wp-art.metal-plata{border-color:#d7dde6}
 .wp-cover.wp-art.metal-oro{border:3px double #f0c040}
 .wp-cover.wp-art.metal-soberano{border:4px double #cdb2ff}
+.own-weapons-head{position:relative;padding-right:76px}
+.own-weapons-head .catalog-count{margin-right:4px}
+.own-weapon-card>header{padding-right:64px}
+.own-weapon-art figcaption{justify-content:flex-start}
+.own-weapon-line{margin:0;font-size:18px;line-height:1.4;color:var(--ink)}
+.own-weapon-line b{color:var(--metal);font-family:'JetBrains Mono',monospace}
+.own-weapon-seal-inline{font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.own-weapon-seal-inline.is-missing{color:var(--ink-caqui);text-decoration:underline dashed;text-underline-offset:4px}
+.own-weapon-stats-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.own-weapon-card .own-weapon-progress{margin-top:0;padding-top:8px}
+.own-collection{position:relative}
+.own-collection-head{padding-right:60px}
+.weapon-fn-legend{position:relative}
+.weapon-fn-legend ul{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.pack-panel-head{position:relative;padding-right:64px;align-items:center}
+.pack-panel-head h3{margin:0}
+.pack-summary{display:block;min-width:0;margin:0;padding:0;border:0;background:none;font-size:18px}
+.pack-odds-head{margin:0;color:var(--ink-caqui);font-size:18px;font-weight:700}
+.pack-odds-compact{margin:0;padding-left:22px;font-size:18px;line-height:1.45}
+.pack-odds-compact li{margin:4px 0}
+#nationKitPanel{position:relative}
+.modal-box:has(.own-weapon-detail){max-width:880px;max-height:calc(100vh - 32px);overflow-y:auto;text-align:left}
+.own-weapon-detail{display:grid;gap:12px}
+.own-weapon-detail .pack-kicker{padding-right:60px}
+.own-weapon-detail h2{margin:0}
+.own-weapon-detail .weapon-fn-tag{justify-self:start}
+.own-weapon-3d{min-height:260px;border:1px solid var(--line-accent);border-radius:12px}
+.own-weapon-3d-note{margin:0;color:var(--ink-caqui);font-size:18px;text-align:center}
+.own-weapon-real{margin:0;padding:10px 12px;border-left:4px solid var(--ink-oliva);background:var(--bg-elev);font-size:18px;line-height:1.45}
+.own-weapon-dev{position:relative;display:grid;gap:12px;padding:16px;border:2px dashed var(--ink-gold);border-radius:12px;background:var(--bg-elev);color:var(--ink);font-size:18px;line-height:1.45}
+.own-weapon-dev h3{margin:0;padding-right:60px;color:var(--ink-gold);font-size:24px;letter-spacing:.05em;text-transform:uppercase}
+.own-weapon-dev-note,.own-weapon-dev-state{margin:0}
+.own-weapon-dev-state{font-weight:700}
+.own-weapon-dev-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.own-weapon-dev-label{min-width:84px;color:var(--ink-caqui);font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.own-weapon-dev-step{width:56px;height:56px;flex:none;border:2px solid var(--ink-gold);border-radius:10px;background:var(--surface);color:var(--ink-gold);font-size:22px;line-height:1;cursor:pointer}
+.own-weapon-dev-step:disabled{opacity:.35;cursor:default}
+.own-weapon-dev-select{flex:1 1 200px;min-height:56px;padding:8px;border:1.5px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink);font-size:18px}
+.own-weapon-dev-range{flex:1 1 160px;height:56px;accent-color:var(--ink-gold)}
+.own-weapon-dev-number{width:92px;min-height:56px;padding:8px;border:1.5px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink);font-size:18px;text-align:center}
+.own-weapon-dev-actions{display:flex;gap:10px;flex-wrap:wrap}
+.own-weapon-dev-actions .btn{min-height:56px;flex:1 1 200px;font-size:18px}
+.own-weapon-dev-actions [data-wd-apply]{border-color:var(--ink-gold);color:var(--ink-gold);font-weight:800}
+.own-weapon-dev-actions [data-wd-apply]:disabled{opacity:.45}
+@media(max-width:700px){.own-weapon-dev-label{min-width:100%}.own-weapon-detail h2{font-size:32px}}
+html[data-world="nation"] #arsSectionSeg{display:none}

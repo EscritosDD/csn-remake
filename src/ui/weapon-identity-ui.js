@@ -10,16 +10,17 @@ export function weaponFunctionTagMarkup(weaponId){
   const fn=weaponFunctionForWeapon(weaponId);
   if(!fn)return '';
   return '<span class="weapon-fn-tag" data-fn="'+wiEsc(fn.id)+'" style="--fn:'+wiEsc(fn.color)+'" title="'+wiEsc(fn.label+' · '+fn.shapeLabel)+'">'+
-    '<i class="weapon-fn-swatch" aria-hidden="true"></i>'+wiEsc(fn.tag)+' · '+wiEsc(fn.shapeLabel)+'</span>';
+    '<i class="weapon-fn-swatch" aria-hidden="true"></i>'+wiEsc(fn.tag)+'</span>';
 }
 
 export function weaponFunctionLegendMarkup(){
+  const detail=WEAPON_FUNCTIONS.map(fn=>fn.tag+': '+fn.label+', '+fn.shapeLabel).join('. ')+'.';
   return '<section class="weapon-fn-legend has-help" aria-label="Leyenda de función de las armas en el tablero">'+
-    helpTipMarkup('color por función','La malla y la trazadora codifican qué amenaza es el arma. La rareza vive en el marco de metal y en el arte de la tarjeta.')+
-    '<h3>Color en el tablero: función, no rareza</h3>'+
+    helpTipMarkup('color por función','En el tablero, la malla y la trazadora codifican qué amenaza es el arma; la rareza vive en el marco de metal y en el arte de la tarjeta. '+detail)+
+    '<h3>Función, no rareza</h3>'+
     '<ul>'+WEAPON_FUNCTIONS.map(fn=>
       '<li data-fn="'+wiEsc(fn.id)+'"><i class="weapon-fn-swatch" style="--fn:'+wiEsc(fn.color)+'" aria-hidden="true"></i>'+
-      '<b>'+wiEsc(fn.tag)+'</b><span>'+wiEsc(fn.label)+' · '+wiEsc(fn.shapeLabel)+'</span></li>').join('')+
+      '<b>'+wiEsc(fn.tag)+'</b></li>').join('')+
     '</ul></section>';
 }
 

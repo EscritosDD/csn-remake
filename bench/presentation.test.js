@@ -50,7 +50,7 @@ test('miniaturas: una por skin, mas ligeras que el arte grande y con presupuesto
 test('cada uso pide su tamano: miniatura en tarjetas y configurador, grande en detalle y paquete', () => {
   const arsenal = read('src/ui/arsenal.js');
   assert.match(arsenal, /arEsc\(art\.thumbPath\)[^>]*loading="lazy"/);
-  assert.match(arsenal, /ownWeaponDetailMarkup[\s\S]*?arEsc\(art\.path\)/);
+  assert.match(read('src/ui/weapon-detail.js'), /ownWeaponDetailMarkup[\s\S]*?wdEsc\(art\.path\)/);
   assert.match(read('src/ui/setup-preview.js'), /cover:art\.thumbPath/);
   assert.match(read('src/ui/unit-card.js'), /ownArt\.thumbPath/);
   const pack = read('src/ui/pack-opening.js');
@@ -61,7 +61,8 @@ test('cada uso pide su tamano: miniatura en tarjetas y configurador, grande en d
 test('Armeria de Nacion abre por rol y la coleccion dice tengo, falta y proximidad', async () => {
   const arsenal = read('src/ui/arsenal.js');
   assert.match(arsenal, /if\(!arsNationFilterTouched&&arsFilter==='Todas'\)arsFilter=ROLE_NAMES\[0\]/);
-  const { ownWeaponCollectionMarkup, ownWeaponDetailMarkup } = await import('../src/ui/arsenal.js');
+  const { ownWeaponCollectionMarkup } = await import('../src/ui/arsenal.js');
+  const { ownWeaponDetailMarkup } = await import('../src/ui/weapon-detail.js');
   const { ARMAS_PROPIAS } = await import('../src/data/armas-propias.js');
   const summary = { roles: [
     { role: 'Francotirador', owned: 14, total: 15, maxed: 0 },
@@ -69,9 +70,10 @@ test('Armeria de Nacion abre por rol y la coleccion dice tengo, falta y proximid
     { role: 'Espía', owned: 15, total: 15, maxed: 2 }
   ] };
   const html = ownWeaponCollectionMarkup(summary);
-  assert.match(html, /Rol más cerca de completarse: <b>Francotirador<\/b>, te falta 1 arma de 15/);
-  assert.match(html, /14 de 15 registradas/);
-  assert.match(html, /Rol completo/);
+  assert.match(html, /Rol más cerca de completarse: Francotirador, te falta 1 arma de 15/);
+  assert.match(html, /14\/15/);
+  assert.match(html, /aria-label="Francotirador: 14 de 15 registradas, faltan 1"/);
+  assert.match(html, /15\/15 · Completo/);
   assert.match(html, /data-collection-role="Artillero"/);
   const detail = ownWeaponDetailMarkup(ARMAS_PROPIAS[0]);
   assert.match(detail, /assets\/armas-propias\/csn_m82_barrett\/(star1-bronce|estandar)\.jpg/);

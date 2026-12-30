@@ -190,7 +190,7 @@ test('colección entera al máximo: la tecnología se convierte en turnos de ser
   weaponProgressSave(weaponProgressEmpty());
 });
 
-test('presentación: probabilidades visibles, sin controles de desarrollo y norma UX', () => {
+test('presentación: probabilidades visibles, desarrollo fuera de la colección y norma UX', () => {
   weaponProgressSave(stateWith({}, { academia: 2, guerra: 1 }, { streak: 3, pity: 4 }));
   const panel = packPanelMarkup();
   assert.match(panel, /Probabilidades de cada tecnología/);
@@ -212,7 +212,7 @@ test('presentación: probabilidades visibles, sin controles de desarrollo y norm
   const arsenal = fs.readFileSync(path.join(ROOT, 'src', 'ui', 'arsenal.js'), 'utf8');
   assert.doesNotMatch(arsenal, /data-weapon-tier|data-weapon-level|own-weapon-dev|◀|▶/);
   assert.match(arsenal, /packPanelMarkup\(\)/);
-  assert.match(arsenal, /own-weapon-collection/);
+  assert.match(arsenal, /own-collection/);
   const opening = fs.readFileSync(path.join(ROOT, 'src', 'ui', 'pack-opening.js'), 'utf8');
   assert.match(opening, /pack-seal/);
   assert.match(opening, /Señal del sobre/);

@@ -31,17 +31,24 @@ export function packOddsMarkup(type){
     '<li>Arma nueva: se registra en tu colección. Duplicada: eleva un peldaño de metal, y de estrella al completar el metal. Si ya está en 5★ Soberano, eliges a qué arma del mismo rol pasa la tecnología.</li>'+
     '</ul></div>';
 }
+function packOddsCompactMarkup(type){
+  const odds=packOdds(type);
+  if(!odds)return '';
+  return '<ul class="pack-odds-compact">'+
+    '<li>Principal <b>'+packPct(odds.principal)+'</b> · cada una '+packPct(odds.perPrincipalWeapon)+'</li>'+
+    '<li>Alternativa <b>'+packPct(odds.alternativa)+'</b> · cada una '+packPct(odds.perAlternativaWeapon)+'</li>'+
+    '</ul>';
+}
 export function packPanelMarkup(){
   const summary=weaponCollectionSummary();
   const counts=summary.packs;
   const nation=packNation();
   const pityText=summary.owned>=summary.total
-    ?'Colección completa: cada duplicada eleva un peldaño.'
-    :'Garantía de arma nueva: '+summary.pity+' de '+(PACK_PITY_LIMIT-1)+' tecnologías sin arma nueva; '+
-      (summary.pity>=PACK_PITY_LIMIT-1?'la siguiente garantiza una que te falta.'
-        :'la '+(PACK_PITY_LIMIT-summary.pity)+'ª garantiza una que te falta.');
+    ?'Colección completa'
+    :'Garantía de nueva: '+summary.pity+'/'+(PACK_PITY_LIMIT-1)+
+      (summary.pity>=PACK_PITY_LIMIT-1?' · la siguiente es nueva':'');
   const pending=summary.pending
-    ?'<div class="pack-pending"><p>Tienes una tecnología de un arma al máximo esperando elección. No se ha perdido.</p>'+
+    ?'<div class="pack-pending"><p>Una tecnología espera tu elección. No se ha perdido.</p>'+
       '<button type="button" class="btn primary pack-main-btn" data-pack-resume>Retomar la elección</button></div>'
     :'';
   const packCard=type=>{
@@ -49,20 +56,18 @@ export function packPanelMarkup(){
     return '<article class="pack-card pack-card-'+type+'">'+packFlagStripes(nation)+
       '<div class="pack-card-body"><h3>'+packEsc(pack.name)+'</h3>'+
       '<p class="pack-count">Disponibles: <b>'+counts[type]+'</b> · '+
-      (type==='guerra'?'2 tecnologías por sobre':'1 tecnología por sobre')+'</p>'+
-      packOddsMarkup(type)+
-      '<button type="button" class="btn primary pack-main-btn" data-pack-open="'+type+'"'+
-      (counts[type]<=0||summary.pending?' disabled':'')+'>Abrir '+packEsc(pack.name.toLowerCase())+'</button>'+
+      (type==='guerra'?'2 tecnologías':'1 tecnología')+'</p>'+
+      packOddsCompactMarkup(type)+
+      '<button type="button" class="btn primary pack-main-btn" data-pack-open="'+type+'" aria-label="Abrir '+packEsc(pack.name.toLowerCase())+'"'+
+      (counts[type]<=0||summary.pending?' disabled':'')+'>Abrir paquete</button>'+
       '</div></article>';
   };
   return '<section class="pack-panel" style="grid-column:1/-1" aria-label="Paquetes de tecnologías">'+
-    '<header class="pack-panel-head has-help">'+helpTipMarkup('paquetes','Victoria en Nación contra la IA: 1 paquete de academia. Victoria en Guerra de Naciones: 1 paquete de Guerra. Primera partida completada de cada día: 1 paquete de academia por racha, y 1 de Guerra al llegar a 7 días seguidos. Sin compra posible: los paquetes solo se ganan en partida. Las probabilidades de cada sobre se enseñan en su tarjeta, antes de abrir.')+'<div><p class="pack-kicker">Academia militar · tecnologías de arma</p>'+
-    '<h3>Paquetes ganados jugando</h3>'+
-    '</div>'+
-    '<div class="pack-summary"><span>Colección <b>'+summary.owned+' de '+summary.total+'</b></span>'+
-    '<span>Racha <b>'+summary.streak+' '+(summary.streak===1?'día':'días')+'</b></span>'+
-    '<span>Paquetes <b>'+counts.total+'</b></span></div></header>'+
-    '<p class="pack-pity">'+packEsc(pityText)+'</p>'+pending+
+    '<header class="pack-panel-head has-help">'+helpTipMarkup('paquetes','Victoria en Nación contra la IA: 1 paquete de academia. Victoria en Guerra de Naciones: 1 paquete de Guerra. Primera partida completada de cada día: 1 paquete de academia por racha, y 1 de Guerra al llegar a 7 días seguidos. Sin compra posible: los paquetes solo se ganan en partida. Cada tecnología elige rol al azar entre los 7 y después principal o alternativa con las probabilidades de su tarjeta. Arma nueva: se registra en tu colección. Duplicada: eleva un peldaño de metal, y de estrella al completar el metal. Si ya está en Suprema, eliges a qué arma del mismo rol pasa la tecnología. Si salen '+(PACK_PITY_LIMIT-1)+' tecnologías seguidas sin arma nueva, la siguiente garantiza un arma que aún no tienes.')+
+    '<h3>Paquetes</h3>'+
+    '<p class="pack-summary">Racha <b>'+summary.streak+' '+(summary.streak===1?'día':'días')+'</b> · '+packEsc(pityText)+'</p></header>'+
+    '<p class="pack-odds-head">Probabilidades de cada tecnología · rol al azar, '+packPct(1/7)+' cada uno</p>'+
+    pending+
     '<div class="pack-cards">'+packCard('academia')+packCard('guerra')+'</div></section>';
 }
 function packSealedMarkup(type){

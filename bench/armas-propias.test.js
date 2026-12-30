@@ -106,7 +106,7 @@ test('Armería de Nación presenta tarjetas propias y filtros por rol', () => {
   assert.match(arsenal, /armasPropiasForRole\(role\)\.length/);
   assert.doesNotMatch(arsenal, /data-weapon-tier|data-weapon-level|own-weapon-dev/);
   assert.match(arsenal, /packPanelMarkup/);
-  assert.match(arsenal, /own-weapon-collection/);
+  assert.match(arsenal, /own-collection/);
   assert.doesNotMatch(arsenal, /data-weapon-upgrade/);
   assert.doesNotMatch(arsenal, /Object\.entries\(WEAPONS\)/);
   assert.match(cardsCss, /\.own-weapon-card\.metal-soberano/);

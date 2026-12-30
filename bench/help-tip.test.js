@@ -178,7 +178,8 @@ test('paneles dinámicos: explicación tras la interrogación, decisión visible
 
   const legend = wi.weaponFunctionLegendMarkup();
   assert.ok(!visible(legend).includes('La malla y la trazadora codifican'));
-  assert.ok(visible(legend).length > 100, 'la leyenda de funciones sigue visible');
+  assert.ok(visible(legend).includes('PRECISIÓN') && visible(legend).includes('CONTACTO'), 'las etiquetas de función siguen visibles');
+  assert.ok(!visible(legend).includes('trazadora aguja'), 'la forma de la trazadora vive en el banner');
 
   for (const html of [first, intro, challenge, save, packs, story, live, legend]) {
     for (const m of html.matchAll(/class="help-tip"[^>]*>/g)) {

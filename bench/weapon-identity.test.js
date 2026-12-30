@@ -45,7 +45,7 @@ test('leyenda de función: ocho funciones, color legible y segunda señal siempr
     assert.ok(fn.cats.includes(weapon.cat), weapon.id + ' ' + weapon.cat);
   }
   const legend = weaponFunctionLegendMarkup();
-  assert.match(legend, /función, no rareza/);
+  assert.match(legend, /Función, no rareza/);
   for (const fn of WEAPON_FUNCTIONS) {
     assert.match(legend, new RegExp('data-fn="' + fn.id + '"'));
     assert.ok(legend.includes(fn.tag) && legend.includes(fn.shapeLabel), fn.id);
@@ -126,7 +126,7 @@ test('rareza dentro del marco: metal, ancho y estilo en tarjetas y recompensa', 
     WEAPONS, portraitURL: () => '', weaponURL: () => null
   });
   assert.match(card, /weapon-fn-tag" data-fn="precision"/);
-  assert.match(weaponFunctionTagMarkup('csn_spas12_engineer'), /data-fn="dispersion"[\s\S]*DISPERSIÓN · abanico/);
+  assert.match(weaponFunctionTagMarkup('csn_spas12_engineer'), /data-fn="dispersion"[^>]*title="Dispersión · abanico de perdigones"[\s\S]*>DISPERSIÓN<\/span>/);
   assert.equal(weaponFunctionTagMarkup('M4A1'), '');
 });
 

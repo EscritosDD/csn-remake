@@ -34,10 +34,10 @@
 - `src/core/`: storage, RNG, tiempo y geometría.
 - `src/audio/`: sonido sintetizado y audio original.
 - `src/core-and-audio.js`: agregador de core/audio.
-- `src/game/`: reglas, IA, input, turnos, misiones, personajes, demo, teclado y quick actions.
+- `src/game/`: reglas, IA, input, turnos, misiones, personajes, demo, teclado, quick actions, progresión de armas (`weapon-progress.js`) y vista previa de desarrollo de peldaños/niveles con aplicar/revertir (`weapon-dev.js`, sin tocar la progresión al explorar).
 - `src/render2d/`: tablero, tiles, sprites, FX y fachada `index.js`.
 - `src/render3d/`: escena, assets, clips, retarget, movimiento propio del patrón Tripo (`pattern-motion.js`), soldados, armas, FX, FX arcade (`fx-arcade.js`, pool de trazadoras/impactos/flotantes), cámara, runtime, carga GLTF, actor GLB, caché de assets y fachada `index.js`.
-- `src/ui/`: shell, campaña, recuento de campaña (`campaign-tally.js`), HUD arcade (`arcade-hud.js`), previsualización de escuadra, unit card, arsenal, habilidades, cuartel, laboratorio GLB, wiring y fachada `index.js`.
+- `src/ui/`: shell, campaña, recuento de campaña (`campaign-tally.js`), HUD arcade (`arcade-hud.js`), previsualización de escuadra, unit card, arsenal (colección escaneable de Nación), detalle grande de arma con visor 3D y navegación de desarrollo (`weapon-detail.js`), paquetes, habilidades, cuartel, laboratorio GLB, wiring y fachada `index.js`.
 - `src/bridge.js`: `installEarlyBridge`/`installFullBridge`; exporta las variables de `main.js` a `window` para capturas, visor y tests.
 - `src/viewer/`: `main.js` (visor/galería), `card-stage.js` (renderer del visor y las tarjetas), `body-loader.js` (carga y escalado de cuerpos con rig), `inspector.js` y `troop-cards.js`.
 - `assets/competitive/`: `manifest.json` y contenedores `chars/`, `weapons/`, `anims/` para el Modo Competitivo.
@@ -49,7 +49,7 @@
 
 ## Tamaño y estilo
 - Objetivo: cada módulo en `src/` por debajo de 450 líneas.
-- Estado actual: `src/main.js` 354 líneas; `src/viewer/main.js` 420 líneas; `src/viewer/card-stage.js` 449 líneas; módulo más grande `src/ui/ui-shell.js` 434 líneas; 79 módulos en `src/`.
+- Estado actual (30/12/2026, frente Armería): `src/main.js` 448 líneas; `src/viewer/main.js` 484 líneas; `src/viewer/card-stage.js` 449 líneas; módulo más grande `src/ui/ui-shell.js` 635 líneas, sobre el objetivo; 115 módulos en `src/`.
 - Preferir extraer bloques completos a módulos con `ctx` antes que duplicar estado.
 - Si se compactan líneas, validar siempre con `npm run lint` y la suite headless.
 - No añadir comentarios nuevos salvo marcadores funcionales exigidos por tests.
