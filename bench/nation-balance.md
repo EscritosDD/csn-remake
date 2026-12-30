@@ -1,5 +1,9 @@
 # Equilibrio de la rotación de Nación — medición harness 30/12/2026
 
+Medición superada por el laboratorio en espejo con semillas controladas y armas
+propias: ver `bench/lab-report.md` y `bench/lab-results.json`. Este documento
+queda como registro de la primera jornada (armas originales, n=40-50).
+
 Harness IA contra IA (`bench/harness.js`), formato 4 contra 4, dificultad
 normal, escuadras por defecto. En Escolta, A es la escolta y B la defensa.
 Las cifras son de la geometría y la IA finales del Frente D; selva01 se

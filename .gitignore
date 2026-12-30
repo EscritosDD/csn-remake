@@ -32,3 +32,6 @@ public/assets/aistudio/
 .DS_Store
 Thumbs.db
 
+
+# Datos crudos del laboratorio de equilibrio (resultados fijados en bench/lab-results.json)
+bench/lab-data/
