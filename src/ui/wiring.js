@@ -2,9 +2,11 @@ import { audioCtx, lsSet } from '../core-and-audio.js';
 import { REAL } from '../render3d/index.js';
 import { undoLastMove } from '../game/index.js';
 import { CHAR_PREFS, charsForRole, loadChars, saveChars, setCHAR_PREFS } from '../game/chars.js';
+import { installHelpTips } from './help-tip.js';
 import { armTab, buildSquads, coinsGet, coinsSet, openBarracks, renderAbilityCatalog, rolePortraitURL, showScreen, syncPlayingViewport, toast, updateUI } from './index.js';
 
 export function wireUI(ctx){
+installHelpTips();
 const {TUT_TEXTS,tutShow,tutHide}=ctx;
 document.addEventListener('pointerdown',()=>{audioCtx();});
 document.getElementById('undoBtn')?.addEventListener('click',undoLastMove);

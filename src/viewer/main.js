@@ -1,6 +1,6 @@
 import { ensureCardStage, activeCard, resizeStage, renderStage, snapshotStage, computeAccurateBounds, setCardModelBuilder, setCardStageCallbacks, setCardRestPose, setCardPresentation, setStageBaseDistance, setStageZoom, stageZoom, mountStageInto, unmountStage, scanCardBoxes, isCardStageRendering } from './card-stage.js';
 import { loadGlbActor, updateGlbActor, playOnce, disposeGlbActor } from '../render3d/actor-glb.js';
-import { setGlbLabActor } from '../ui/glb-lab.js';
+import { setGlbLabActor } from '../ui/glb-lab.js'; import { installHelpTips } from '../ui/help-tip.js';
 import { renderTroopCards } from './troop-cards.js';
 import { getWorldMode, WORLD_ORIGINAL } from '../data/worlds.js';
 import { weaponPoseOffsetFor } from '../data/weapon-pose-offsets.js';
@@ -11,7 +11,7 @@ import { DEPLOYABLES } from '../data/deployables.js';
 import { auWeaponFile, auVoice } from '../core-and-audio.js';
 import { PATTERN_CAST } from '../data/cast.js'; import { loadPatternModel, makePatternGunHolder, attachPatternViewerGun, PATTERN_WEAPON_ID } from '../render3d/assets-pattern.js';
 import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_OVERRIDE, VIEWER_BODY_ROLE, VIEWER_CARD_PRESENTATION, createBodyLoader } from './body-loader.js';
-(function(){ const stage=document.getElementById('viewerCanvas'); if(!stage||typeof THREE==='undefined')return;
+(function(){ installHelpTips(); const stage=document.getElementById('viewerCanvas'); if(!stage||typeof THREE==='undefined')return;
   const status=document.getElementById('viewerStatus'); const zoomControl=document.getElementById('viewerZoom'); const texturePreview=document.getElementById('viewerTexture');
   const viewer={ renderer:null,scene:null,camera:null,spin:null,platform:null,fillLight:null,rimLight:null, baseDistance:3,drag:null,dragVel:0,lastFrame:0,selection:0,
     kind:'roles',name:'',skinIndex:0,weapon:'',weaponChar:'',weaponTouched:false,idleActor:null,gripActor:null,idleClipKey:'idle2h',testFire:null,

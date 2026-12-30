@@ -916,3 +916,13 @@ html[data-world="nation"] .arcade-hero.heroOrigen{min-height:0;padding:34px 28px
 .save-game-table thead th{background:var(--surface-2)}
 .save-game-confirm .btn{min-height:48px;font-size:18px}
 #saveImportConfirm{min-height:56px}
+
+.has-help{position:relative}
+.has-help>h1,.has-help>h2,.has-help>h3,.has-help>h4{padding-right:60px}
+.help-tip-wrap{position:absolute;top:8px;right:8px;z-index:30;display:inline-flex}
+.help-tip-wrap.help-tip-inline{position:relative;top:auto;right:auto;vertical-align:middle;margin-left:8px}
+.help-tip{width:48px;height:48px;min-height:48px;border-radius:50%;border:2px solid var(--ink-gold);background:var(--bg-elev);color:var(--ink-gold);font-family:'Barlow Condensed','Barlow',sans-serif;font-size:26px;font-weight:800;line-height:1;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.42)}
+.help-tip:hover,.help-tip[aria-expanded="true"]{background:var(--ink-gold);color:#14160f}
+.help-banner{position:fixed;z-index:200;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:auto;background:var(--bg-elev);color:var(--ink);border:2px solid var(--ink-gold);border-radius:10px;padding:14px 16px;font-size:18px;line-height:1.5;box-shadow:0 12px 32px rgba(0,0,0,.55);text-align:left;text-transform:none;letter-spacing:normal}
+.help-banner[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.help-tip,.help-banner{transition:none!important;animation:none!important}}
