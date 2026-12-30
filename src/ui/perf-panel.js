@@ -1,6 +1,7 @@
 import { lsGet, lsSet } from '../core/storage.js';
 import { T3 } from '../render3d/scene.js';
 
+import { helpTipMarkup } from './help-tip.js';
 export const LS_PERF_PANEL='csn_perf_panel_v1';
 export const PERF_WINDOW_FRAMES=240;
 export const PERF_WORST_WINDOW_FRAMES=30;
@@ -98,9 +99,9 @@ export function perfPanelMarkup(snap){
   const note=s.rendererReady
     ?'Lectura del renderer principal del juego, sin crear otro. Compara el mismo mapa y la misma cámara entre LOD y mapas: menos triángulos y draw calls con FPS estable es mejor.'
     :'El renderer principal aún no ha dibujado: entra en una partida en vista 3D para medir. En vista 2D estas cifras no se actualizan.';
-  return '<div class="perf-head"><h2>Rendimiento en este dispositivo</h2><p class="perf-verdict">'+s.verdict+'</p></div>'+
+  return '<div class="perf-head has-help">'+helpTipMarkup('rendimiento',note+' Objetivo orientativo: 30 FPS estables en tablet modesta y 60 donde el dispositivo lo permita; son cifras de tu aparato, no una promesa.')+'<h2>Rendimiento en este dispositivo</h2><p class="perf-verdict">'+s.verdict+'</p></div>'+
     '<dl class="perf-grid">'+rows.map(row=>'<div><dt>'+row[0]+'</dt><dd>'+row[1]+'</dd></div>').join('')+'</dl>'+
-    '<p class="perf-note">'+note+' Objetivo orientativo: 30 FPS estables en tablet modesta y 60 donde el dispositivo lo permita; son cifras de tu aparato, no una promesa.</p>';
+    '';
 }
 
 const perfTracker=createPerfTracker();

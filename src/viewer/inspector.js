@@ -4,6 +4,7 @@ import { CHARACTER_ABILITIES, ABILITY_OBJECTS } from '../data/cast.js';
 import { DEPLOYABLES } from '../data/deployables.js';
 import { auWeaponFile, auDeployable, auVoice } from '../core-and-audio.js';
 import { getCardStage, setCardStagePaused, setStageZoom, stageZoom, renderStage, snapshotStage, scanCardBoxes } from './card-stage.js';
+import { helpTipMarkup } from '../ui/help-tip.js';
 
 const insEsc=value=>String(value==null?'':value).replace(/[&<>"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[char]));
 let insRoot=null;
@@ -82,10 +83,10 @@ function insRolePanel(spec,entry){
   const skins='<button type="button" class="inspector-skin-step" data-inspector-skin-step="-1" aria-label="Skin anterior"'+(entries.length<2?' disabled':'')+'>‹</button>'+
     '<span class="inspector-skin-name" data-inspector-skin-name="'+skinIndex+'">'+insEsc(skinName)+'</span>'+
     '<button type="button" class="inspector-skin-step" data-inspector-skin-step="1" aria-label="Skin siguiente"'+(entries.length<2?' disabled':'')+'>›</button>';
-  const weaponBlock=(entry.pattern?'<p class="note sub">Cuerpo patrón de Nación en LOD alto con la Antimaterial Barrett M82-Air.</p>':csn?'<p class="note sub">Representación genérica provisional por rol hasta el modelo definitivo de CSN.</p>':'')+
+  const weaponBlock=''+
+
     '<label class="inspector-select"><span>Arma del original · '+((insViewer()&&insViewer().getWeaponFiles()||[]).length)+' disponibles</span><select data-inspector-weapon>'+insWeaponOptions(spec.weapon)+'</select></label>';
-  return '<div class="inspector-tags"><span class="tag'+(csn?'':' amber')+'">'+(csn?'CSN provisional':'Archivo original')+'</span><span class="tag">'+insEsc(entry.role||'Sin rol')+'</span></div>'+
-    '<p class="inspector-bio">'+insEsc(entry.bio||'')+'</p>'+
+  return '<div class="inspector-tags has-help">'+helpTipMarkup('personaje: '+(entry.label||entry.name||''),(entry.bio||'')+(entry.pattern?' Cuerpo patrón de Nación en LOD alto con la Antimaterial Barrett M82-Air.':csn?' Representación genérica provisional por rol hasta el modelo definitivo de CSN.':''))+'<span class="tag'+(csn?'':' amber')+'">'+(csn?'CSN provisional':'Archivo original')+'</span><span class="tag">'+insEsc(entry.role||'Sin rol')+'</span></div>'+
     '<h3>Skin</h3><div class="inspector-skins">'+skins+'</div>'+weaponBlock+
     '<h3>Habilidades del original</h3><div class="inspector-abilities">'+insAbilities(entry)+'</div>';
 }
@@ -95,27 +96,18 @@ function insWeaponPanel(spec){
   const csn=spec.csn||null;
   const profile=originalWeaponProfile(spec.file)||{};
   const stats=csn?'<div class="wstats"><div><b>'+insEsc(csn.dmg)+'</b><span>Daño</span></div><div><b>'+insEsc(csn.rng)+'</b><span>Casillas</span></div><div><b>'+insEsc(csn.cost)+' ⚡</b><span>Coste</span></div></div>':'';
-  const data=spec.pattern?'<p class="note sub">Arma patrón de Nación en LOD alto: rifle de precisión con bípode y óptica. Daño 100 · Alcance 10 · Coste 5 ⚡ · 5 estrellas · nivel 100.</p>':csn?'<p class="note"><b>Ficha real:</b> '+insEsc(csn.real||'')+'</p>'+
-      '<p class="note sub"><b>Roles:</b> '+insEsc(csn.roles||'')+'</p>'+
-      '<p class="note sub">Modelo 3D CSN pendiente · '+insEsc(csn.note||'')+'</p>'+stats:
-    '<p class="note sub">'+insEsc(info.cat||'Arma')+' · '+insEsc(info.roles||'Sin asignación específica')+'</p>'+
-    '<p class="note sub">'+insEsc((info.dims||[]).join(' × '))+' m · '+insEsc(info.verts||'?')+' vértices · '+insEsc(info.uses&&info.uses.join(', ')||'Sin equivalente CSN')+'</p>'+
-    '<p class="note sub">Presentación 3D del arma de referencia'+(profile.actionLabel?' · '+insEsc(profile.actionLabel):'')+'.</p>';
-  return '<div class="inspector-tags"><span class="tag'+(csn||spec.pattern?'':' amber')+'">'+(spec.pattern?'CSN patrón':csn?'CSN':'Archivo original')+'</span><span class="tag">'+insEsc(info.cat||(csn&&csn.cat)||'Francotirador')+'</span></div>'+
-    '<p class="inspector-bio">'+insEsc(info.note||csn&&csn.real||info.name||spec.label||'')+'</p>'+data;
+  const data=spec.pattern?'<p class="note sub">Daño 100 · Alcance 10 · Coste 5 ⚡ · 5 estrellas · nivel 100</p>':csn?stats:
+    '<p class="note sub">'+insEsc((info.dims||[]).join(' × '))+' m · '+insEsc(info.verts||'?')+' vértices</p>';
+  return '<div class="inspector-tags has-help">'+helpTipMarkup('arma: '+(info.name||spec.label||''),spec.pattern?'Arma patrón de Nación en LOD alto: rifle de precisión con bípode y óptica.':csn?('Ficha real: '+(csn.real||'')+' Roles: '+(csn.roles||'')+'. Modelo 3D CSN pendiente · '+(csn.note||'')):((info.note||'')+' '+(info.cat||'Arma')+' · '+(info.roles||'Sin asignación específica')+'. '+(info.uses&&info.uses.join(', ')||'Sin equivalente CSN')+'. Presentación 3D del arma de referencia'+(profile.actionLabel?' · '+profile.actionLabel:'')+'.'))+'<span class="tag'+(csn||spec.pattern?'':' amber')+'">'+(spec.pattern?'CSN patrón':csn?'CSN':'Archivo original')+'</span><span class="tag">'+insEsc(info.cat||(csn&&csn.cat)||'Francotirador')+'</span></div>'+data;
 }
 
 function insGlbPanel(spec){
-  return '<div class="inspector-tags"><span class="tag amber">Competitivo</span><span class="tag">.glb</span></div>'+
-    '<p class="inspector-bio">'+insEsc(spec.label||'Modelo competitivo')+'</p>'+
-    '<p class="note sub">Modelo: '+insEsc(spec.glbUrl||'sin cargar')+'.</p>';
+  return '<div class="inspector-tags has-help">'+helpTipMarkup('modelo competitivo',(spec.label||'Modelo competitivo')+'. Modelo: '+(spec.glbUrl||'sin cargar')+'.')+'<span class="tag amber">Competitivo</span><span class="tag">.glb</span></div>';
 }
 
 function insPropPanel(spec){
   const prop=DEPLOYABLES.find(item=>item.key===spec.key)||{};
-  return '<div class="inspector-tags"><span class="tag amber">Archivo original</span><span class="tag">Objeto desplegable</span></div>'+
-    '<p class="inspector-bio">'+insEsc(prop.note||prop.label||spec.label||'')+'</p>'+
-    '<p class="note sub">Malla '+insEsc(prop.file||'')+' · Textura '+insEsc(prop.tex||'')+'.</p>';
+  return '<div class="inspector-tags has-help">'+helpTipMarkup('desplegable: '+(prop.label||spec.label||''),(prop.note||prop.label||spec.label||'')+' Malla '+(prop.file||'')+' · Textura '+(prop.tex||'')+'.')+'<span class="tag amber">Archivo original</span><span class="tag">Objeto desplegable</span></div>';
 }
 
 function insRenderPanel(){

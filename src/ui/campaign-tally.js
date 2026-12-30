@@ -51,7 +51,7 @@ export function campaignMissionCardMarkup(mission,index,state,stars,thumb){
   return '<button class="campaign-mission '+tallyEsc(state||'locked')+'" type="button" data-campaign-index="'+index+'"'+(locked?' disabled':'')+'>'+
     '<span class="mission-thumb"><img src="'+src+'" alt=""/></span>'+
     '<span class="mission-num">'+(state==='done'?'✓':(index+1))+'</span>'+
-    '<span class="mission-copy"><b>Misión '+(index+1)+' · '+tallyEsc(m.title)+'</b><small>'+tallyEsc(campaignObjectiveLabel(m.objective))+'</small><p>'+tallyEsc(m.brief)+'</p></span>'+
+    '<span class="mission-copy"><b>Misión '+(index+1)+' · '+tallyEsc(m.title)+'</b><small>'+tallyEsc(campaignObjectiveLabel(m.objective))+'</small></span>'+
     '<span class="mission-stars">'+tallyStars(stars)+'</span>'+
     (locked?'<span class="ch-lock">Bloqueada</span>':'')+'</button>';
 }

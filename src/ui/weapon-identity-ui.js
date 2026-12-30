@@ -1,6 +1,7 @@
 import { armaPropiaArtInfo } from '../data/armas-propias.js';
 import { isNationWeaponId, weaponDisplayName, weaponTierLabelForIndex } from '../data/nation-weapons.js';
 import { WEAPON_FUNCTIONS, editorialCutDecision, editorialCutEnabled, setEditorialCutEnabled, weaponFunctionForWeapon, weaponRarityFrame } from '../data/weapon-identity.js';
+import { helpTipMarkup } from './help-tip.js';
 const WI_REDUCED_MOTION=typeof window!=='undefined'&&!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 const wiEsc=value=>String(value==null?'':value).replace(/[&<>"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[char]));
@@ -13,9 +14,9 @@ export function weaponFunctionTagMarkup(weaponId){
 }
 
 export function weaponFunctionLegendMarkup(){
-  return '<section class="weapon-fn-legend" aria-label="Leyenda de función de las armas en el tablero">'+
+  return '<section class="weapon-fn-legend has-help" aria-label="Leyenda de función de las armas en el tablero">'+
+    helpTipMarkup('color por función','La malla y la trazadora codifican qué amenaza es el arma. La rareza vive en el marco de metal y en el arte de la tarjeta.')+
     '<h3>Color en el tablero: función, no rareza</h3>'+
-    '<p>La malla y la trazadora codifican qué amenaza es el arma. La rareza vive en el marco de metal y en el arte de la tarjeta.</p>'+
     '<ul>'+WEAPON_FUNCTIONS.map(fn=>
       '<li data-fn="'+wiEsc(fn.id)+'"><i class="weapon-fn-swatch" style="--fn:'+wiEsc(fn.color)+'" aria-hidden="true"></i>'+
       '<b>'+wiEsc(fn.tag)+'</b><span>'+wiEsc(fn.label)+' · '+wiEsc(fn.shapeLabel)+'</span></li>').join('')+

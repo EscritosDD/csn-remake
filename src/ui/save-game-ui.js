@@ -4,6 +4,8 @@ import {
   saveGamePersistRequest, saveGamePersistState, saveGameReadSlots, saveGameSummary
 } from '../core/save-game.js';
 
+import { helpTipMarkup } from './help-tip.js';
+
 const saveGameEsc=value=>String(value==null?'':value).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
 
 export function saveGameNationLabel(nationId){
@@ -42,7 +44,7 @@ export function saveGamePersistText(state){
 
 export function saveGamePanelMarkup(input){
   const o=input||{};
-  return '<p>Tu progreso de los dos mundos se guarda en este navegador, con copia de seguridad interna y suma de comprobación. Sin cuenta y sin servidor: si cambias de navegador o de dispositivo, la partida solo viaja si la exportas en un fichero y la importas allí.</p>'+
+  return helpTipMarkup('guardado seguro','Tu progreso de los dos mundos se guarda en este navegador, con copia de seguridad interna y suma de comprobación. Sin cuenta y sin servidor: si cambias de navegador o de dispositivo, la partida solo viaja si la exportas en un fichero y la importas allí. Exportar descarga un fichero JSON con fecha. Importar comprueba primero que el fichero es un guardado de CSN íntegro y te enseña qué va a sustituir antes de tocar nada.')+
     '<p class="save-game-state"><b>Guardado actual:</b> '+saveGameEsc(o.summaryLine||'')+
     (o.savedAtText?'<br/><b>Última copia interna:</b> '+saveGameEsc(o.savedAtText):'')+'</p>'+
     '<p class="save-game-persist">'+saveGameEsc(o.persistText||'')+'</p>'+
@@ -51,7 +53,7 @@ export function saveGamePanelMarkup(input){
     '<button class="btn big" id="saveImportBtn" type="button">Importar una partida</button>'+
     '<input id="saveImportFile" type="file" accept=".json,application/json" hidden/>'+
     '</div>'+
-    '<p class="save-game-note">Exportar descarga un fichero JSON con fecha. Importar comprueba primero que el fichero es un guardado de CSN íntegro y te enseña qué va a sustituir antes de tocar nada.</p>';
+    '';
 }
 
 function saveGameCompareRow(label,current,incoming){

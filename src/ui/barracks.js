@@ -9,6 +9,7 @@ import { CAST_BODIES, CHAR_PREFS, charsForRole, loadChars, setCHAR_PREFS } from 
 import { rolePortraitURL, showScreen } from './ui-shell.js';
 import { ABILITY_CATALOG, ABILITY_IMPL, CLASS_LABEL } from './abilities.js';
 import { setArsSection } from './arsenal.js';
+import { helpTipMarkup } from './help-tip.js';
 
 export const COINS_KEY='radsoldiers_coins';
 
@@ -65,17 +66,17 @@ export function renderBarracks(){
     const list=source.filter(c=>c.body===body);
     if(!list.length)return '';
     return '<h3 style="margin:12px 0 4px;font-size:18px">'+(CLASS_LABEL[body]||body)+' <span class="sub" style="font-size:18px">· '+list.length+'</span></h3><div class="grid3">'+
-      list.map(c=>'<div class="panel" style="'+(c.play?'border-color:var(--amber)':'opacity:.75')+'"><b style="font-size:18px">'+(c.own?'★ ':'')+c.name+'</b><p class="sub" style="margin:2px 0 0;font-size:18px">'+c.body+' · '+c.outfit+'</p>'+(c.bio?'<p class="sub" style="margin:3px 0 0;font-size:18px;opacity:.9">'+c.bio+'</p>':'')+(c.play?'<span class="tag amber" style="margin-top:4px">jugable · '+c.role+(c.own?' · propio':'')+'</span>':'<span class="tag" style="margin-top:4px">pendiente</span>')+'</div>').join('')+
+      list.map(c=>'<div class="panel has-help" style="'+(c.play?'border-color:var(--amber)':'opacity:.75')+'">'+(c.bio?helpTipMarkup('personaje: '+c.name,c.bio):'')+'<b style="font-size:18px">'+(c.own?'★ ':'')+c.name+'</b><p class="sub" style="margin:2px 0 0;font-size:18px">'+c.body+' · '+c.outfit+'</p>'+(c.play?'<span class="tag amber" style="margin-top:4px">jugable · '+c.role+(c.own?' · propio':'')+'</span>':'<span class="tag" style="margin-top:4px">pendiente</span>')+'</div>').join('')+
       '</div>';
   }).join('');
   el.innerHTML=
     heroHTML+
-    '<div class="panel" style="margin-top:12px"><h2>Tus tropas</h2><p class="sub" style="margin:0 0 6px">Un personaje por rol. El retrato es el modelo del juego con su uniforme.</p>'+(original?'':'<p class="sub" style="margin:0 0 6px">El francotirador ya tiene cuerpo patrón propio; el resto de roles usa representación genérica provisional hasta su modelo definitivo.</p>')+'<div class="barrack-grid">'+troops+'</div></div>'+
+    '<div class="panel has-help" style="margin-top:12px">'+helpTipMarkup('tus tropas','Un personaje por rol. El retrato es el modelo del juego con su uniforme.'+(original?'':' El francotirador ya tiene cuerpo patrón propio; el resto de roles usa representación genérica provisional hasta su modelo definitivo.')+' Desbloqueos: skins Estándar, Camuflaje, Clase y Nación, ninguna con pasivas. Monedas: '+coinsGet()+' (25 por victoria contra la IA; ya no mejoran armas). En Nación, el nivel de cada arma sube con turnos activos y las estrellas con tecnologías duplicadas de paquetes ganados jugando, en la Armería. Armas: todas disponibles al configurar la partida.')+'<h2>Tus tropas</h2><div class="barrack-grid">'+troops+'</div></div>'+
     '<details class="more" style="margin-top:12px"><summary>Reparto completo · '+castCount+' personajes</summary>'+cast+'</details>'+
     '<details class="more" style="margin-top:12px"><summary>Arsenal · '+weaponCount+' armas '+(original?'por categoría':'propias por rol')+'</summary>'+
       catOrder.map(c=>'<p class="sub" style="margin:6px 0 0"><b>'+c+'</b>: '+byCat[c].join(' · ')+'</p>').join('')+
     '</details>'+
-    '<details class="more" style="margin-top:12px"><summary>Desbloqueos</summary><p class="sub" style="margin:6px 0 0">Skins: <b>Estándar</b>, <b>Camuflaje</b>, <b>Clase</b> y <b>Nación</b> (ninguna tiene pasivas). Monedas: <b>'+coinsGet()+'</b> (25 por victoria contra la IA; ya no mejoran armas). En Nación, el nivel de cada arma sube con turnos activos y las estrellas con tecnologías duplicadas de paquetes ganados jugando, en la Armería. Armas: todas disponibles al configurar la partida.</p></details>';
+    '';
   el.querySelectorAll('[data-herorole]').forEach(btn=>btn.addEventListener('click',()=>{window.__csnBarracksHero=btn.getAttribute('data-herorole');renderBarracks();}));
 }
 

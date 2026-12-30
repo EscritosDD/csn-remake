@@ -6,6 +6,8 @@ import {
   nationLivePhrase, nationLiveTodayStr, refreshNationLiveState
 } from '../game/nation-live.js';
 
+import { helpTipMarkup } from './help-tip.js';
+
 const nlEsc=value=>String(value==null?'':value)
   .replace(/[&<>\"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[char]));
 let nationLiveCtx=null;
@@ -28,6 +30,12 @@ function nlStatusText(state,today){
   }
   return '<b>Datos reales del '+nlEsc(nationLiveDateLabel(state.date))+'.</b> Temperatura media del día en cada '+
     'capital, comparada con el día anterior, con la fecha de referencia de Europe/Madrid.';
+}
+
+function nlStatusShort(state,today){
+  if(state.simulated!==false)return '<b>Respaldo sin datos reales</b> · '+nlEsc(nationLiveDateLabel(state.date));
+  if(state.date!==today)return '<b>Último parte real válido</b> · '+nlEsc(nationLiveDateLabel(state.date));
+  return '<b>Datos reales</b> · '+nlEsc(nationLiveDateLabel(state.date));
 }
 
 function nlCardMarkup(state,nation,myNationId){
@@ -77,26 +85,14 @@ export function nationLivePanelMarkup(state,options){
   const myNation=NATIONS.find(nation=>nation.id===myNationId)||null;
   const traitLabel=NATION_LIVE_TRAIT_LABELS[state.trait]||state.trait;
   const phrase=myNation?'<p class="nation-live-phrase">'+nlEsc(nationLivePhrase(state,myNation))+'</p>':'';
-  const source=state.simulated===false?
-    '<p class="nation-live-source">Fuente: <a href="'+NATION_LIVE_SOURCE_URL+'" target="_blank" rel="noopener">'+
-    NATION_LIVE_SOURCE+'</a>, temperatura media diaria a 2 metros en la capital de cada nación. '+
-    'El parte se renueva solo al abrir el juego cada día; si la fuente falla, se usa el último parte real '+
-    'válido y, en última instancia, el respaldo determinista, siempre etiquetado como tal.</p>':
-    '<p class="nation-live-source">Fuente prevista: <a href="'+NATION_LIVE_SOURCE_URL+'" target="_blank" rel="noopener">'+
-    NATION_LIVE_SOURCE+'</a>. Cuando vuelva a responder, el parte real sustituirá a este respaldo sin tocar nada.</p>';
+  const source='<p class="nation-live-source">Fuente: <a href="'+NATION_LIVE_SOURCE_URL+'" target="_blank" rel="noopener">'+
+    NATION_LIVE_SOURCE+'</a></p>';
   return '<div class="nation-live-inner">'+
-    '<header class="nation-live-head"><div>'+
+    '<header class="nation-live-head has-help">'+helpTipMarkup('naciones vivas',nlStatusText(state,today).replace(/<[^>]+>/g,'')+' El rasgo de este parte es la '+traitLabel+'. Cada grado de subida o bajada de la temperatura media de la capital vale 20 puntos; entre −1,25 °C y +1,25 °C no hay efecto. Los techos son pequeños: moral ±'+NATION_LIVE_MAX_EFFECT.moral+' PV, puntería ±'+NATION_LIVE_MAX_EFFECT.punteria+' y daño ±'+NATION_LIVE_MAX_EFFECT.dano+' %. Las tres naciones con peor variación son las cenicientas: su castigo se reduce a la mitad y, en días de puntería, suman +2. El efecto se aplica igual a tu escuadra y a la rival en los modos de Nación, y se normaliza a cero en Guerra de Naciones, campaña, tutorial e historia. La métrica es solo el tiempo de la capital: nunca castiga una desgracia, una guerra o un desastre. Fuente: temperatura media diaria a 2 metros en la capital de cada nación; el parte se renueva solo al abrir el juego cada día y, si la fuente falla, se usa el último parte real válido y, en última instancia, el respaldo determinista, siempre etiquetado como tal.')+'<div>'+
     '<p class="nation-live-kicker">Ejercicio Nación · Parte diario de la academia</p>'+
     '<h2>Naciones vivas</h2>'+
-    '<p class="nation-live-status">'+nlStatusText(state,today)+'</p>'+
-    '<p>El rasgo de este parte es la <b>'+nlEsc(traitLabel)+'</b>. Cada grado de subida o bajada de la '+
-    'temperatura media de la capital vale 20 puntos; entre −1,25 °C y +1,25 °C no hay efecto. Los techos son '+
-    'pequeños: moral ±'+NATION_LIVE_MAX_EFFECT.moral+' PV, puntería ±'+NATION_LIVE_MAX_EFFECT.punteria+
-    ' y daño ±'+NATION_LIVE_MAX_EFFECT.dano+' %. Las tres naciones con peor variación son las cenicientas: '+
-    'su castigo se reduce a la mitad y, en días de puntería, suman +2.</p>'+
-    '<p>El efecto se aplica igual a tu escuadra y a la rival en los modos de Nación, y se normaliza a cero en '+
-    'Guerra de Naciones, campaña, tutorial e historia. La métrica es solo el tiempo de la capital: nunca '+
-    'castiga una desgracia, una guerra o un desastre.</p>'+
+    '<p class="nation-live-status">'+nlStatusShort(state,today)+'</p>'+
+    '<p>Rasgo de hoy: <b>'+nlEsc(traitLabel)+'</b></p>'+
     phrase+'</div>'+
     '<button type="button" class="btn ghost nation-live-btn" id="nationLiveBack">Volver a modos</button></header>'+
     '<div class="nation-live-grid">'+NATIONS.map(nation=>nlCardMarkup(state,nation,myNationId)).join('')+'</div>'+

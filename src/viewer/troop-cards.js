@@ -3,6 +3,7 @@ import { prettySkinName } from '../data/skin-names.js';
 import { CHARACTER_ABILITIES, ABILITY_OBJECTS } from '../data/cast.js';
 import { scanCardBoxes } from './card-stage.js';
 import { getWorldMode, WORLD_ORIGINAL } from '../data/worlds.js';
+import { helpTipMarkup } from '../ui/help-tip.js';
 
 let tcRoster=[];
 let tcWeaponFiles=[];
@@ -35,15 +36,13 @@ function tcTroopCardHTML(entry,index){
   const skinIndex=Math.min(saved.skinIndex||0,Math.max(0,(entry.skins||[]).length-1));
   const skin=entry.skins&&entry.skins[skinIndex];
   const spec={kind:'roles',key:entry.key,skinIndex,weapon,file:entry.file||'',label:entry.label,inspect:true};
-  return '<article class="catalog-card troop-card" data-origin="'+origin+'" data-role="'+tcEsc(entry.role||'')+'" data-troop-key="'+tcEsc(entry.key)+'">'+
+  return '<article class="catalog-card troop-card has-help" data-origin="'+origin+'" data-role="'+tcEsc(entry.role||'')+'" data-troop-key="'+tcEsc(entry.key)+'">'+
+    helpTipMarkup('tropa: '+entry.label,(entry.bio||'')+(entry.pattern?' Cuerpo patrón de Nación en LOD alto.':csn?' Representación genérica provisional por rol hasta el modelo definitivo de CSN.':''))+
     '<header><span class="tag'+(csn?'':' amber')+'">'+origin+'</span><span class="catalog-count">'+String(index+1).padStart(2,'0')+'</span></header>'+
     tcCard3dBox(spec,entry.label)+
     '<div class="card-body"><h3>'+tcEsc(entry.label)+'</h3>'+
     '<div class="card-meta"><span class="tag">'+tcEsc(entry.role||'Sin rol')+'</span><span class="tag">'+(entry.pattern?'Cuerpo patrón':csn?'Representación provisional':tcEsc(prettySkinName(skin&&skin.key&&skin.key.indexOf('cast:')===0?skin.key.slice(5):skin&&skin.label,skinIndex)))+'</span></div>'+
-    '<p class="note sub">'+tcEsc(entry.bio||'')+'</p>'+
-    (entry.pattern?'<p class="note">Cuerpo patrón de Nación en LOD alto. Arma: '+tcEsc(weapon||'sin arma')+'.</p>'
-      :csn?'<p class="note">Representación genérica provisional por rol hasta el modelo definitivo de CSN. Arma: '+tcEsc(weapon||'sin arma')+'.</p>'
-      :'<p class="note sub">Arma: '+tcEsc((WEAPONS_ORIGINAL[weapon]||{}).name||weapon||'sin arma')+' · '+(profile&&profile.actionLabel||'Sin acción')+'.</p>')+
+    '<p class="note sub">Arma: '+tcEsc(entry.pattern||csn?(weapon||'sin arma'):((WEAPONS_ORIGINAL[weapon]||{}).name||weapon||'sin arma'))+(entry.pattern||csn?'':' · '+(profile&&profile.actionLabel||'Sin acción'))+'.</p>'+
     tcAbilitiesHTML(entry)+
     '<button type="button" class="inspector-open" data-inspector-open>Ver ficha y 3D ampliado →</button></div></article>';
 }

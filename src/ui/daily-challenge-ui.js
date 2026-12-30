@@ -4,6 +4,7 @@ import {
   dailyEntryFor, dailyLinkDecode, dailyNumberText, dailyResultLabel, dailySquadLine
 } from '../game/daily-challenge.js';
 import { firstMatchIsNew, firstMatchLoad, firstMatchVeteranSignals } from '../game/first-match.js';
+import { helpTipMarkup } from './help-tip.js';
 
 const dcEsc=value=>String(value==null?'':value).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
 
@@ -60,7 +61,8 @@ export function dailyPanelMarkup(input){
   const entry=o.entry||null;
   const isNew=o.isNew===true;
   return dailyLinkBlockMarkup(o.linkState,isNew)+
-  '<section class="daily-panel" aria-label="Desafío diario de Nación">'+
+  '<section class="daily-panel has-help" aria-label="Desafío diario de Nación">'+
+    helpTipMarkup('desafío diario','Escuadras, armas y semilla de partida vienen fijadas por la fecha, sin servidor: quien abra el juego hoy juega exactamente este desafío. Sin parte de naciones vivas y sin bonus de estrellas, para que las condiciones sean las mismas; tus armas sí suman turnos de servicio como en cualquier partida. La puntuación suma resultado, bajas, daño, supervivientes y rapidez si ganas. Es una cita, no una obligación: si hoy no juegas, no pierdes nada ni se rompe ninguna racha. El desafío cambia a las 00:00 UTC.')+
     '<span class="daily-kicker">Desafío diario · '+dcEsc(dailyDateLabel(challenge.date))+' (UTC)</span>'+
     '<h2>El desafío de hoy, igual para todo el mundo</h2>'+
     '<p class="daily-line"><b>'+dcEsc(dailyChallengeLine(challenge))+'.</b> '+
@@ -69,13 +71,11 @@ export function dailyPanelMarkup(input){
       dcSquadList('Tu escuadra',challenge.playerRoles,challenge.playerWeapons)+
       dcSquadList('Escuadra rival de '+challenge.rivalNationName,challenge.rivalRoles,challenge.rivalWeapons)+
     '</div>'+
-    '<p>Escuadras, armas y semilla de partida vienen fijadas por la fecha, sin servidor: quien abra el juego hoy juega exactamente este desafío. Sin parte de naciones vivas y sin bonus de estrellas, para que las condiciones sean las mismas; tus armas sí suman turnos de servicio como en cualquier partida.</p>'+
-    '<p><b>Recompensa:</b> un paquete de academia al completarlo por primera vez hoy, ganes o pierdas, además de lo que ya den la victoria y la primera partida del día. La puntuación suma resultado, bajas, daño, supervivientes y rapidez si ganas.</p>'+
+    '<p><b>Recompensa:</b> un paquete de academia al completarlo por primera vez hoy, ganes o pierdas.</p>'+
     '<p class="daily-state"><b>'+dcEsc(dailyEntryText(entry))+'</b></p>'+
     '<div class="daily-actions">'+
       '<button class="btn primary big daily-main-btn" id="dailyChallengeBtn" type="button"'+(isNew?' disabled':'')+'>'+
         (entry?'Rejugar el desafío de hoy':'Jugar el desafío de hoy')+'</button>'+
-      '<span class="daily-note">Es una cita, no una obligación: si hoy no juegas, no pierdes nada ni se rompe ninguna racha. El desafío cambia a las 00:00 UTC.</span>'+
     '</div>'+
     (isNew?'<p class="daily-note"><b>Primero tu primera partida</b>, que está preparada justo arriba sin configurar nada. El desafío diario te espera después, hoy mismo.</p>':'')+
   '</section>';

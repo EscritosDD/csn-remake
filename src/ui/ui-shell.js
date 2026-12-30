@@ -358,7 +358,7 @@ export function refreshGuerra(){
   $('#guerraBtn').disabled=!wk;
   $('#guerraTag').textContent=wk?'Evento abierto · fin de semana':'Bloqueado · solo sáb y dom';
   $('#guerraTag').className='tag '+(wk?'amber':'lock');
-  $('#guerraDesc').innerHTML=wk?'El evento está <b>abierto</b>. Captura de baliza 4 contra 4: tu escuadra, con los colores de '+(myNation?myNation.name:'tu nación')+', contra una nación rival de la IA. Cada victoria suma un punto.':'Captura de baliza por tu nación contra una nación rival controlada por la IA. Cada victoria suma un punto al marcador de tu nación en este dispositivo.';
+  $('#guerraDesc').innerHTML=wk?'Evento <b>abierto</b> · baliza 4 contra 4':'Baliza 4 contra 4 · sáb y dom';
 }
 
 export function syncDiffSeg(){document.querySelectorAll('#diffSeg button').forEach(x=>x.classList.toggle('on',x.dataset.diff===setup.difficulty));}

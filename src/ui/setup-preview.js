@@ -4,6 +4,7 @@ import { armaPropiaArtInfo } from '../data/armas-propias.js';
 import { isNationWeaponId, weaponDisplayName, weaponTierLabelForIndex } from '../data/nation-weapons.js';
 import { weaponProgressInfo } from '../game/weapon-progress.js';
 import { weaponFunctionTagMarkup } from './weapon-identity-ui.js';
+import { helpTipMarkup } from './help-tip.js';
 
 function previewWeaponBits(weapon,opts){
   if(isNationWeaponId(weapon)){
@@ -115,11 +116,12 @@ export function updateSquadCard(row,opts){
 }
 
 export function setupSummaryMarkup(opts){
+  const help=helpTipMarkup('resumen de la partida','Si algo no encaja, cambia el paso que quieras: el resumen se actualiza al momento.');
   const o=opts||{};
   const rows=[['Modo',o.mode],['Mapa',o.map],['Formato',o.format],['Rival',o.rival],['Dificultad',o.difficulty],['Skin',o.skin]].filter(r=>r[1]);
   const squad=Array.isArray(o.squad)?o.squad:[];
-  return '<h3>Resumen antes de desplegar</h3><dl class="setup-summary-rows">'+
+  return help+'<h3>Resumen antes de desplegar</h3><dl class="setup-summary-rows">'+
     rows.map(r=>'<div><dt>'+previewEsc(r[0])+'</dt><dd>'+previewEsc(r[1])+'</dd></div>').join('')+'</dl>'+
     (squad.length?'<p class="setup-summary-squad"><b>Tu escuadra:</b> '+squad.map(s=>previewEsc(s.role)+' con '+previewEsc(s.weapon)).join(' · ')+'.</p>':'')+
-    '<p class="setup-summary-note">Si algo no encaja, cambia el paso que quieras: el resumen se actualiza al momento.</p>';
+    '';
 }

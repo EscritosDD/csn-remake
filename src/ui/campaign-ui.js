@@ -1,6 +1,7 @@
 import { CAMPAIGN_MISSIONS, CAMPAIGN_CHAPTERS, TUTORIAL_MISSION, MAP_DEFS, SKIRMISH_GEO, radioLines, rosterKey } from '../data/maps.js';
 import { mapPreviewURL } from './setup-preview.js';
 import { tallyStars, campaignObjectiveLabel, nextMissionIndex } from './campaign-tally.js';
+import { helpTipMarkup } from './help-tip.js';
 
 const CAMPAIGN_CITIES=[
   {id:'london',name:'Londres',sub:'Capítulos 1–4 · Operación Londres',from:0,to:55,chapters:[0,1,2,3]},
@@ -34,7 +35,7 @@ function campaignMapWorldMarkup(c){
     return '<button class="cmap-city'+(locked?' locked':'')+'" type="button" data-cmap-city="'+city.id+'"'+(locked?' disabled':'')+'>'+
       '<span class="cmap-city-pin">●</span><b>'+esc(city.name)+'</b><small>'+esc(city.sub)+'</small><span class="cmap-city-prog">'+done+' superadas</span>'+(locked?'<span class="ch-lock">Bloqueada</span>':'')+'</button>';
   }).join('');
-  return '<div class="campaign-map world"><div class="cmap-globe"><img src="assets/ui/original/GeoEarth_01.png" alt="Mapa del mundo"/><p class="cmap-globe-cap">TOMA MISIONES POR TODO EL MUNDO</p></div><div class="cmap-cities">'+cities+'</div><p class="sub cmap-hint">Elige una ciudad para ver sus misiones. La siguiente misión está marcada en vino.</p></div>';
+  return '<div class="campaign-map world has-help">'+helpTipMarkup('mapa de campaña','Elige una ciudad para ver sus misiones. La siguiente misión está marcada en vino.')+'<div class="cmap-globe"><img src="assets/ui/original/GeoEarth_01.png" alt="Mapa del mundo"/><p class="cmap-globe-cap">TOMA MISIONES POR TODO EL MUNDO</p></div><div class="cmap-cities">'+cities+'</div></div>';
 }
 
 function campaignMapCityMarkup(c,city){

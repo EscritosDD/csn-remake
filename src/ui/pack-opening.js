@@ -5,6 +5,7 @@ import {
 } from '../game/weapon-progress.js';
 import { closeModal, showModal } from '../game/turn.js';
 import { weaponFunctionTagMarkup } from './weapon-identity-ui.js';
+import { helpTipMarkup } from './help-tip.js';
 
 const packEsc=value=>String(value==null?'':value).replace(/[&<>"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[char]));
 const packPct=value=>(value*100).toFixed(2).replace('.',',')+' %';
@@ -55,11 +56,9 @@ export function packPanelMarkup(){
       '</div></article>';
   };
   return '<section class="pack-panel" style="grid-column:1/-1" aria-label="Paquetes de tecnologías">'+
-    '<header class="pack-panel-head"><div><p class="pack-kicker">Academia militar · tecnologías de arma</p>'+
+    '<header class="pack-panel-head has-help">'+helpTipMarkup('paquetes','Victoria en Nación contra la IA: 1 paquete de academia. Victoria en Guerra de Naciones: 1 paquete de Guerra. Primera partida completada de cada día: 1 paquete de academia por racha, y 1 de Guerra al llegar a 7 días seguidos. Sin compra posible: los paquetes solo se ganan en partida. Las probabilidades de cada sobre se enseñan en su tarjeta, antes de abrir.')+'<div><p class="pack-kicker">Academia militar · tecnologías de arma</p>'+
     '<h3>Paquetes ganados jugando</h3>'+
-    '<p>Victoria en Nación contra la IA: 1 paquete de academia. Victoria en Guerra de Naciones: 1 paquete de Guerra. '+
-    'Primera partida completada de cada día: 1 paquete de academia por racha, y 1 de Guerra al llegar a 7 días seguidos. '+
-    'Sin compra posible: los paquetes solo se ganan en partida.</p></div>'+
+    '</div>'+
     '<div class="pack-summary"><span>Colección <b>'+summary.owned+' de '+summary.total+'</b></span>'+
     '<span>Racha <b>'+summary.streak+' '+(summary.streak===1?'día':'días')+'</b></span>'+
     '<span>Paquetes <b>'+counts.total+'</b></span></div></header>'+
@@ -70,7 +69,8 @@ function packSealedMarkup(type){
   const pack=PACK_TYPES[type];
   const nation=packNation();
   const counts=packCounts();
-  return '<section class="pack-ritual" aria-label="Sobre sellado">'+
+  return '<section class="pack-ritual has-help" aria-label="Sobre sellado">'+
+    helpTipMarkup('sobre sellado','Te quedan '+counts[type]+' sobres de este tipo, incluido este. Nada caduca y no hay prisa: puedes cerrarlo y abrirlo cuando quieras.')+
     '<p class="pack-kicker">Sobre sellado de la academia</p>'+
     '<div class="pack-envelope">'+packFlagStripes(nation)+
     '<span class="pack-seal" aria-hidden="true">'+packEsc(nation?nation.emblem:'★')+'</span>'+
@@ -78,18 +78,17 @@ function packSealedMarkup(type){
     '<p>'+(nation?'Sello de '+packEsc(nation.name)+' · ':'')+
     (pack.draws===2?'Dos tecnologías dentro':'Una tecnología dentro')+'</p></div>'+
     packOddsMarkup(type)+
-    '<p class="pack-note">Te quedan '+counts[type]+' sobres de este tipo, incluido este. Nada caduca y no hay prisa: puedes cerrarlo y abrirlo cuando quieras.</p>'+
     '<div class="pack-actions"><button type="button" class="btn primary pack-main-btn" id="packTear">Rasgar el sobre</button>'+
     '<button type="button" class="btn ghost pack-btn" id="packLater">Ahora no</button></div></section>';
 }
 function packSignalMarkup(result,index,total){
   const metalLabel=result.tierLabelAfter;
   const kind=result.slot==='Alternativa'?'Tecnología alternativa especial':'Tecnología principal';
-  return '<section class="pack-ritual pack-signal metal-'+packEsc(result.metalAfter)+'" aria-label="Señal de rareza">'+
+  return '<section class="pack-ritual pack-signal has-help metal-'+packEsc(result.metalAfter)+'" aria-label="Señal de rareza">'+
+    helpTipMarkup('señal de rareza','El metal se ve antes que el nombre, como en la academia. La tecnología ya está guardada en tu colección aunque cierres ahora.')+
     '<p class="pack-kicker">Señal del sobre · tecnología '+(index+1)+' de '+total+'</p>'+
     '<div class="pack-metal-band"><span>Metal</span><b>'+packEsc(metalLabel)+'</b></div>'+
     '<p class="pack-signal-kind">'+packEsc(kind)+' · rol '+packEsc(result.role)+'</p>'+
-    '<p class="pack-note">El metal se ve antes que el nombre, como en la academia. La tecnología ya está guardada en tu colección aunque cierres ahora.</p>'+
     '<div class="pack-actions"><button type="button" class="btn primary pack-main-btn" id="packReveal">Ver la tecnología</button></div></section>';
 }
 function packNextLoopMarkup(result){

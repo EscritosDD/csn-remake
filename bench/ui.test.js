@@ -43,7 +43,7 @@ test('los cuatro pasos están cableados al flujo real', () => {
 
 test('hay notas guía y el tutorial aparece en batalla', () => {
   for (const id of ['nationGuide', 'modeGuide']) assert.match(html, new RegExp('id="' + id + '"'));
-  assert.match(html, /Paso 4 de 5\.<\/b> Revisa mapa/);
+  assert.match(html, /Paso 4 de 5\. Revisa mapa, rival y escuadra/);
   assert.match(html, /Paso 5: toca un botón para saber qué hace en partida/);
   assert.match(html, /if\(!lsGet\('radsoldiers_tut'\)&&!G\.firstMatch\)setTimeout\(tutShow,900\)/);
   assert.doesNotMatch(html, /if\(!lsGet\('radsoldiers_tut'\)\)setTimeout\(tutShow,1200\)/);
