@@ -349,7 +349,7 @@ export function nationLiveEffectFor(state,nationId){
 }
 
 export function nationLiveAppliesToMatch(gate){
-  if(!gate||!gate.nationWorld||gate.isTutorial)return false;
+  if(!gate||!gate.nationWorld||gate.isTutorial||gate.dailyChallenge)return false;
   return !NATION_LIVE_EXCLUDED_MODES.includes(gate.mode);
 }
 

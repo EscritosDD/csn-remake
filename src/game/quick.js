@@ -13,7 +13,7 @@ export async function quickStart(mapId,ctx){
   await preloadNativeGrids();
   const {myNation,setup}=ctx;
   if(!myNation){toast('Primero elige una nación aquí abajo y confírmala: en cuanto entres, este mismo botón te despliega en 3D.');return;}
-  setup.mode='baliza';setup.campaignMission=0;setup.isTutorial=false;setup.campaignId=null;setup.fmt=4;setup.opp='ia';setup.map=mapId;setup.skinA='nacion';setup.rivalNation=null;setup.difficulty='normal';
+  setup.mode='baliza';setup.campaignMission=0;setup.isTutorial=false;setup.campaignId=null;setup.fmt=4;setup.opp='ia';setup.map=mapId;setup.skinA='nacion';setup.rivalNation=null;setup.difficulty='normal';setup.dailyChallenge=null;setup.dailyLink=null;setup.dailyReplay=false;setup.matchSeed=null;
   const mk=role=>({role:role,weapon:quickWeapon('A',role)});
   const mkB=role=>({role:role,weapon:quickWeapon('B',role)});
   const squad=DEFAULT_SQUADS[4].map(mk);
@@ -26,7 +26,7 @@ export async function quickSmoke(ctx){
   await preloadNativeGrids();
   const {myNation,setup}=ctx;
   if(!myNation){toast('Primero elige una nación aquí abajo y confírmala: en cuanto entres, este mismo botón te despliega con tu Espía listo.');return;}
-  setup.mode='baliza';setup.campaignMission=0;setup.isTutorial=false;setup.campaignId=null;setup.fmt=5;setup.opp='ia';setup.map='almacen';setup.skinA='nacion';setup.rivalNation=null;setup.difficulty='normal';
+  setup.mode='baliza';setup.campaignMission=0;setup.isTutorial=false;setup.campaignId=null;setup.fmt=5;setup.opp='ia';setup.map='almacen';setup.skinA='nacion';setup.rivalNation=null;setup.difficulty='normal';setup.dailyChallenge=null;setup.dailyLink=null;setup.dailyReplay=false;setup.matchSeed=null;
   const mk=role=>({role:role,weapon:quickWeapon('A',role)});
   const mkB=role=>({role:role,weapon:quickWeapon('B',role)});
   setViewMode3('3d');
@@ -41,7 +41,7 @@ export async function quickFlash(ctx){
   await preloadNativeGrids();
   const {myNation,setup}=ctx;
   if(!myNation){toast('Primero elige una nación aquí abajo y confírmala: en cuanto entres, este mismo botón te despliega con tu Comando listo.');return;}
-  setup.mode='baliza';setup.campaignMission=0;setup.isTutorial=false;setup.campaignId=null;setup.fmt=4;setup.opp='ia';setup.map='almacen';setup.skinA='nacion';setup.rivalNation=null;setup.difficulty='normal';
+  setup.mode='baliza';setup.campaignMission=0;setup.isTutorial=false;setup.campaignId=null;setup.fmt=4;setup.opp='ia';setup.map='almacen';setup.skinA='nacion';setup.rivalNation=null;setup.difficulty='normal';setup.dailyChallenge=null;setup.dailyLink=null;setup.dailyReplay=false;setup.matchSeed=null;
   const mk=role=>({role:role,weapon:quickWeapon('A',role)});
   const mkB=role=>({role:role,weapon:quickWeapon('B',role)});
   setViewMode3('3d');

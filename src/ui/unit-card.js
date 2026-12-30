@@ -7,6 +7,7 @@ import { WEAPON_MESH_FILE, WEAPON_COVER_BY_FILE, WEAPONS_ORIGINAL } from '../ren
 import { inBeacon, obAt } from '../game/board.js';
 import { aliveCount, canHealSpecial, canReviveSpecial, canSnipeSpecial, selectUnit, setOverwatch, teamName, unitHasAction } from '../game/combat.js';
 import { MINE_COST, MINE_DMG, captureTurret, useSpecial } from '../game/missions.js';
+import { dailyRecordMove } from '../game/daily-challenge.js';
 import { tutorialCheck, tutorialEvent } from '../game/tutorial.js';
 import { ARTY_COST, ARTY_DMG, ARTY_RANGE, BEES_COST, BEES_DMG, BEES_RANGE, BEES_TURNS, COVER_COST, CRATE_COST, GAS_COST, GAS_DMG, GAS_TURNS, MOLOTOV_COST, MOLOTOV_DMG, MOLOTOV_TURNS, ORB_COST, ORB_DMG, ORB_RANGE, SHIELD_COST, SWEEP_COST, SWEEP_RANGE, TELE_COST, TELE_RANGE, TOOL_COST, TOOL_HEAL, TOOL_RANGE, TRANQ_COST, TRANQ_RANGE, TRUNK_COST, TRUNK_DMG, WATER_COST, WATER_PUSH, WATER_RANGE, useShield, useToolkit } from '../game/gadgets.js';
 import { $, DOM_MAX_ROUNDS, DOM_TARGET, ESCORT_GUIDES_PER_ROUND, ESCORT_MAX_ROUNDS, domControl, domZones, effMode, escortExt, flagHTML, emblemHTML, portraitKey, rolePortraitURL, setStep, syncPlayingViewport, toast } from './ui-shell.js';
@@ -134,7 +135,9 @@ export function updateUI(){
   }catch(e){}
   syncPlayingViewport();
   document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
+    if(G.dailyReplay)return;
     const act=b.dataset.act;
+    if(G.dailyChallenge&&G.turn==='A'&&['shield','toolkit','overwatch','special','capture','deploy'].includes(act))dailyRecordMove(G,{a:act,u:u.slotIndex});
     if(act==='shoot'){G.actionMode='shoot';toast('Toca a un enemigo en alcance para disparar con '+weaponDisplayName(u.weapon)+'. Pasa el cursor sobre él para ver la puntería.');}
     if(act==='pistol'){G.actionMode='pistol';toast('Toca a un enemigo a 3 casillas o menos para disparar la M9.');}
     if(act==='grenade'){G.actionMode='grenade';tutorialEvent('grenade',{armed:true});toast('Toca la casilla destino de la M67 (máx. 3 casillas).');}

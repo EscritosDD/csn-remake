@@ -9,6 +9,7 @@ import { canHealSpecial, canSnipeSpecial, checkOverwatch, explodeBarrel, log, pi
 import { checkMines, deployTurret, guideDrone, mineAt, throwFlash, useSpecial } from './missions.js';
 import { fireArtillery, fireOrbital, placeCover, placeHealthCrate, sweepDetect, teleportUnit, throwBees, throwGas, throwMolotov, throwSmoke, throwTranq, throwTrunk, waterCannon } from './gadgets.js';
 import { tutorialEvent } from './tutorial.js';
+import { dailyRecordMove } from './daily-challenge.js';
 
 export let hoverTile=null;
 export function setHoverTile(v){hoverTile=v;}
@@ -22,9 +23,11 @@ export function tileFromEvent(e){
 
 export function boardTileClick(t){
   if(!G||G.over||G.aiBusy)return;
+  if(G.dailyReplay&&!G._dailyReplayApplying)return;
   if(G.opp==='ia'&&G.turn==='B')return;
   if(!t)return;
   const u=G.selected;
+  if(G.dailyChallenge&&G.turn==='A')dailyRecordMove(G,{a:G.actionMode,u:u?u.slotIndex:null,x:t.x,y:t.y});
   const clickedUnit=unitAt(t.x,t.y);
   const clickedDeployed=deployedAt(t.x,t.y);
   if(G.actionMode==='deploy'&&u){deployTurret(u,t.x,t.y);return;}
@@ -135,6 +138,8 @@ export function boardTileClick(t){
 
 export function undoLastMove(){
   if(!G||G.over||G.aiBusy||!G.lastMoveUndo)return;
+  if(G.dailyReplay&&!G._dailyReplayApplying)return;
+  if(G.dailyChallenge&&G.turn==='A')dailyRecordMove(G,{a:'undo'});
   const s=G.lastMoveUndo,u=G.units.find(x=>x.id===s.unitId&&x.alive&&x.team===G.turn);
   G.lastMoveUndo=null;
   if(!u){updateUI();return;}

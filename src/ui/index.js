@@ -11,3 +11,4 @@ export * from './ui-shell.js';
 export * from './unit-card.js';
 export * from './first-match-ui.js';
 export * from './save-game-ui.js';
+export * from './daily-challenge-ui.js';

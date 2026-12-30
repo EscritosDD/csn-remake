@@ -14,6 +14,7 @@ import { LS_WORLD, WORLD_ORIGINAL, WORLD_NATION, getWorldMode, setWorldMode, isN
 import { loadNationLiveState, nationLiveChipText } from '../game/nation-live.js';
 import { hideNationLiveView } from './nation-live-ui.js';
 import { renderFirstMatchNationIntro, renderFirstMatchPanel } from './first-match-ui.js';
+import { renderDailyChallengePanel } from './daily-challenge-ui.js';
 import { nationAiWeaponForRole, nationLoadoutSet, nationLoadoutWeapon, nationWeaponsForRole } from '../data/nation-weapons.js';
 import { weaponProgressInfo } from '../game/weapon-progress.js';
 import { REAL } from '../render3d/assets-real.js';
@@ -327,7 +328,7 @@ export function showScreen(id){
   document.querySelectorAll('#mainTabs button').forEach(b=>{const on=b.dataset.tab===id.replace('scr-','');b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   if(id!=='scr-play'||$('#setupArea')?.style.display!=='block')hideCampaignView();
   if(id!=='scr-play'){hideStoryView();hideNationLiveView();}
-  if(id==='scr-play'){try{renderFirstMatchPanel();}catch(e){}}
+  if(id==='scr-play'){try{renderFirstMatchPanel();}catch(e){}try{renderDailyChallengePanel();}catch(e){}}
   if(id==='scr-world'){applyNationTheme(null);setStep('world');}
   else if(id==='scr-nation')setStep('nation');
   else if(id==='scr-play')setStep($('#setupArea')?.style.display==='block'?'squad':(G&&!G.over?'battle':'mode'));
@@ -451,6 +452,7 @@ export function openSetup(mode,missionIdx){
   if(mode==='guerra'&&!myNation){toast('Elige primero tu nación para jugar la Guerra de Naciones.');return;}
   if(mode==='guerra'&&!isWeekend()){toast('Guerra de Naciones solo se juega sábado y domingo.');return;}
   setup.mode=mode;
+  setup.dailyChallenge=null;setup.dailyLink=null;setup.dailyReplay=false;setup.matchSeed=null;
   setup.campaignId=null;
   setup.isTutorial=mode==='tutorial';
   const banner=$('#campaignBanner');

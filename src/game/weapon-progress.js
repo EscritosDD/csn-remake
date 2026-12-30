@@ -82,7 +82,7 @@ export function weaponLegacyTierForLevel(level){
 }
 export function weaponStarBonusApplies(gate){
   if(!gate||gate.team!=='A'||!gate.nationWorld)return false;
-  if(gate.mode==='guerra'||gate.mode==='campana'||gate.mode==='tutorial'||gate.isTutorial)return false;
+  if(gate.mode==='guerra'||gate.mode==='campana'||gate.mode==='tutorial'||gate.isTutorial||gate.dailyChallenge)return false;
   return isCsnWeapon(gate.weapon);
 }
 export function weaponStarBonusForUnit(gate,state){

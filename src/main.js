@@ -29,6 +29,8 @@ import { configureTutorial, startTutorial as startTutorialFlow, skipTutorial, re
 import { FIRST_MATCH_ROUTE, firstMatchMarkStarted, firstMatchSquads } from './game/first-match.js';
 import { saveGameBoot } from './core/save-game.js';
 import { wireSaveGameUI } from './ui/save-game-ui.js';
+import { dailyChallengeToday, dailySquads } from './game/daily-challenge.js';
+import { dailyLinkStateFromLocation, runDailyReplay } from './ui/daily-challenge-ui.js';
 "use strict";
 Object.assign(WEAPON_MESH_FILE,CSN_WEAPON_MESH_FILE,NATION_WEAPON_MESH_FILE);
 import { WORLD_ORIGINAL, WORLD_NATION, getWorldMode } from './data/worlds.js';
@@ -63,7 +65,7 @@ function missionSquad(list){return list.map(entry=>({role:entry.role,weapon:entr
 async function deployMissionData(mission,mode,idx){
   await preloadNativeGrids();
   if(!myNation){myNation=NATIONS[0];setDemoNation(myNation);}
-  Object.assign(setup,{mode,campaignMission:idx,isTutorial:mode==='tutorial',map:mission.map,fmt:mission.playerRoster.length,opp:'ia',rivalNation:null,difficulty:mission.difficulty,skinA:'estandar',squadChars:{A:{},B:{}}});
+  Object.assign(setup,{mode,campaignMission:idx,isTutorial:mode==='tutorial',map:mission.map,fmt:mission.playerRoster.length,opp:'ia',rivalNation:null,difficulty:mission.difficulty,skinA:'estandar',dailyChallenge:null,dailyLink:null,dailyReplay:false,matchSeed:null,squadChars:{A:{},B:{}}});
   hideCampaignView();
   $('#setupArea').style.display='none';
   showScreen('scr-play');
@@ -91,7 +93,7 @@ async function deployStoryChapter(chapterId){
   if(getWorldMode()!==WORLD_NATION){toast('La Historia de Nación se juega desde el mundo Nación.');return;}
   await preloadNativeGrids();
   if(!myNation){myNation=NATIONS[0];setDemoNation(myNation);}
-  Object.assign(setup,{mode:'historia',storyChapter:chapter.id,storyObjective:chapter.mode,map:chapter.map,fmt:chapter.squad.length,opp:'ia',rivalNation:null,difficulty:chapter.difficulty,skinA:'nacion',skinB:'nacion',campaignMission:0,isTutorial:false,squadChars:{A:{},B:{}}});
+  Object.assign(setup,{mode:'historia',storyChapter:chapter.id,storyObjective:chapter.mode,map:chapter.map,fmt:chapter.squad.length,opp:'ia',rivalNation:null,difficulty:chapter.difficulty,skinA:'nacion',skinB:'nacion',campaignMission:0,isTutorial:false,dailyChallenge:null,dailyLink:null,dailyReplay:false,matchSeed:null,squadChars:{A:{},B:{}}});
   hideCampaignView();
   if(typeof hideStoryView==='function')hideStoryView();
   $('#setupArea').style.display='none';
@@ -106,7 +108,7 @@ async function launchFirstMatch(spec){
   if(!myNation){showScreen('scr-nation');toast('Primero elige tu nación: es permanente y tu primera partida te espera preparada.');return;}
   await preloadNativeGrids();
   const route=Object.assign({},FIRST_MATCH_ROUTE,spec||{});
-  Object.assign(setup,{mode:route.mode,map:route.map,fmt:route.fmt||4,opp:'ia',difficulty:route.difficulty||'recluta',skinA:'nacion',skinB:'nacion',rivalNation:null,campaignMission:0,isTutorial:false,campaignId:null,squadChars:{A:{},B:{}}});
+  Object.assign(setup,{mode:route.mode,map:route.map,fmt:route.fmt||4,opp:'ia',difficulty:route.difficulty||'recluta',skinA:'nacion',skinB:'nacion',rivalNation:null,campaignMission:0,isTutorial:false,campaignId:null,dailyChallenge:null,dailyLink:null,dailyReplay:false,matchSeed:null,squadChars:{A:{},B:{}}});
   hideCampaignView();hideStoryView();hideNationLiveView();
   $('#setupArea').style.display='none';
   showScreen('scr-play');
@@ -116,6 +118,33 @@ async function launchFirstMatch(spec){
   startGame(squads.A,squads.B);
   if(G)G.firstMatchRoute=!spec;
   toast(spec?'Revancha con variación: misma escuadra preparada, otro modo y otro mapa.':'Primera partida: aguanta la zona ámbar del centro 5 turnos o derriba a la escuadra rival.');
+}
+
+async function launchDailyChallenge(options){
+  const opts=options||{};
+  const challenge=opts.challenge||dailyChallengeToday();
+  if(!challenge){toast('No se ha podido derivar el desafío de hoy.');return;}
+  if(!myNation){showScreen('scr-nation');toast('Primero elige tu nación: el desafío diario te espera en el menú.');return;}
+  await preloadNativeGrids();
+  const rival=NATIONS.find(n=>n.id===challenge.rivalNationId)||NATIONS[0];
+  Object.assign(setup,{mode:challenge.mode,map:challenge.map,fmt:4,opp:'ia',difficulty:challenge.difficulty,
+    skinA:'nacion',skinB:'nacion',rivalNation:rival,campaignMission:0,isTutorial:false,campaignId:null,
+    dailyChallenge:challenge,dailyLink:opts.link||null,dailyReplay:!!opts.replay,
+    matchSeed:challenge.matchSeed,squadChars:{A:{},B:{}}});
+  hideCampaignView();hideStoryView();hideNationLiveView();
+  $('#setupArea').style.display='none';showScreen('scr-play');setViewMode3('3d');
+  const squads=dailySquads(challenge);
+  startGame(squads.A,squads.B);
+  if(opts.replay){
+    toast('Repetición del desafío del '+challenge.date+': jugada a jugada, sin tocar tu progreso. Puedes abandonarla cuando quieras.');
+    runDailyReplay(opts.link?opts.link.moves:[],{getGame:()=>G,selectUnit,boardTileClick,endTurn,undoLastMove,setOverwatch,useShield,useToolkit,captureTurret,useSpecial,toast});
+  }else if(opts.link)toast('Reto diferido: '+challenge.modeLabel+' en '+challenge.mapName+' contra '+challenge.rivalNationName+'. Marca a batir: '+opts.link.mark.score+' puntos.');
+  else toast('Desafío diario: '+challenge.modeLabel+' en '+challenge.mapName+' contra '+challenge.rivalNationName+' · '+challenge.restriction.label+'.');
+}
+function launchDailyFromLink(replay){
+  const link=dailyLinkStateFromLocation(window.location.search||'');
+  if(!link||!link.ok){toast('El enlace de reto no es válido: se ha ignorado sin tocar tu partida.');return;}
+  launchDailyChallenge({challenge:link.challenge,link:link,replay:!!replay});
 }
 function startTutorial(){deployMissionData(TUTORIAL_MISSION,'tutorial',0);}
 function deployCampaignMission(idx){const index=Math.max(0,Math.min(CAMPAIGN_MISSIONS.length-1,idx||0));deployMissionData(CAMPAIGN_MISSIONS[index],'campana',index);}
@@ -385,6 +414,9 @@ window.__csnStoryDeploy=deployStoryChapter;
 window.__csnStoryHub=showStoryHub;
 window.__csnStoryOpenPack=type=>{openPackFlow(type,()=>{backToMenu();showStoryHub();});};
 window.__csnFirstMatchLaunch=spec=>{launchFirstMatch(spec);};
+window.__csnDailyLaunch=()=>{launchDailyChallenge();};
+window.__csnDailyLinkPlay=()=>{launchDailyFromLink(false);};
+window.__csnDailyReplay=()=>{launchDailyFromLink(true);};
 loadSkirmishTop('skirmish03');loadSkirmishTop('skirmish04');
 (function(){
   setCHAR_PREFS(loadChars());

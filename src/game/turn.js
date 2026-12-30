@@ -3,6 +3,7 @@ import { auMusicStop, auStopAmbient, sfx, setTurnSeed } from '../core-and-audio.
 import { effMode, refreshGuerra, renderCampaignPanel, renderNationChip, showScreen, syncPlayingViewport, ESCORT_GUIDES_PER_ROUND } from '../ui/ui-shell.js';
 import { checkBeaconAtTurnEnd, checkWin, scoreDominationFor, turretFire } from './missions.js';
 import { creditActiveNationTurn, damage, log, maybeDropLoot, teamName } from './combat.js';
+import { dailyRecordMove } from './daily-challenge.js';
 
 export function showModal(html){$('#modalBox').innerHTML=html;$('#modal').classList.add('on');}
 
@@ -22,6 +23,8 @@ export function showTurnBanner(team,round){
 
 export function endTurn(){
   if(!G||G.over||G.aiBusy)return;
+  if(G.dailyReplay&&G.turn==='A'&&!G._dailyReplayApplying)return;
+  if(G.dailyChallenge&&G.turn==='A')dailyRecordMove(G,{a:'end'});
   creditActiveNationTurn();
   G.lastMoveUndo=null;
   turretFire(G.turn);

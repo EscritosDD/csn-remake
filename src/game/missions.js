@@ -9,7 +9,9 @@ import { DOM_TARGET, DOM_MAX_ROUNDS, ESCORT_MAX_ROUNDS, ESCORT_GUIDES_PER_ROUND,
 import { resultMarkup } from '../ui/arcade-hud.js';
 import { blocked, inBeacon, hasLOS, smokeBlocksLOS } from './board.js';
 import { creditActiveNationTurn, damage, log, playOnce, spendEnergy, tryShoot, aliveCount, teamName, hasCharAction, hasCharIcon, pickupLoot, checkOverwatch } from './combat.js';
-import { packAwardForMatch } from './weapon-progress.js';
+import { packAwardForMatch, packGrant } from './weapon-progress.js';
+import { dailyCardText, dailyLinkEncode, dailyMovesEncode, dailyRecordFinish, dailyScore } from './daily-challenge.js';
+import { dailyResultMarkup, wireDailyResult } from '../ui/daily-challenge-ui.js';
 import { storyChapterById, storyCompleteChapter } from './story-progress.js';
 import { completeTutorial, isTutorialActive } from './tutorial.js';
 import { firstMatchRecordFinish, firstMatchSummary } from './first-match.js';
@@ -287,10 +289,10 @@ export function checkWin(){
 
 export function endGame(winner,reason){
   creditActiveNationTurn();
-  const packAward=G._packAwarded?{awards:[]}:packAwardForMatch({winner:winner,mode:G.mode,opp:G.opp,nationWorld:isNationWorld(),isTutorial:!!G.isTutorial});
+  const packAward=(G._packAwarded||G.dailyReplay)?{awards:[]}:packAwardForMatch({winner:winner,mode:G.mode,opp:G.opp,nationWorld:isNationWorld(),isTutorial:!!G.isTutorial});
   G._packAwarded=true;
   const debriefMatch=isNationWorld()&&G.opp==='ia'&&['baliza','eliminacion','dominacion','escolta'].includes(G.mode);
-  if(isNationWorld()&&G.mode!=='campana'&&G.mode!=='tutorial'&&!G._firstRecorded){
+  if(isNationWorld()&&G.mode!=='campana'&&G.mode!=='tutorial'&&!G.dailyChallenge&&!G._firstRecorded){
     G._firstRecorded=true;
     try{const fmState=firstMatchRecordFinish({winner:winner,mode:G.mode,map:G.map?G.map.id:''});
       if(fmState&&fmState.finished===1)saveGamePersistRequest();}catch(e){}
@@ -391,10 +393,30 @@ export function endGame(winner,reason){
     extra+='<div class="pack-reward"><b>Nivel de armas</b><p>'+
       Object.values(seen).map(r=>r.weaponName+' sube al nivel '+r.levelAfter).join('<br>')+'</p></div>';
   }
-  if(winner==='A'&&G.opp==='ia'&&G.mode!=='historia')coinsSet(coinsGet()+25);
+  if(winner==='A'&&G.opp==='ia'&&G.mode!=='historia'&&!G.dailyReplay)coinsSet(coinsGet()+25);
   const survivors=G.units.filter(u=>u.alive).map(u=>u.role+' ('+u.team+', '+u.hp+' PV)').join(' · ')||'Sin supervivientes.';
   const ST=G.stats||{A:{dmg:0,kills:0},B:{dmg:0,kills:0}};
   const aliveN=t=>G.units.filter(u=>u.alive&&u.team===t).length;
+  if(G.dailyChallenge&&!G._dailyRecorded){
+    G._dailyRecorded=true;
+    const dailyResult={date:G.dailyChallenge.date,winner:winner,rounds:G.round,
+      killsA:ST.A.kills,killsB:ST.B.kills,dmgA:ST.A.dmg,dmgB:ST.B.dmg,aliveA:aliveN('A')};
+    dailyResult.score=dailyScore(dailyResult);
+    dailyResult.moves=dailyMovesEncode(G.dailyMoves||[]);
+    let dailyRecord=null;
+    if(!G.dailyLink&&!G.dailyReplay){
+      dailyRecord=dailyRecordFinish(dailyResult);
+      if(dailyRecord.reward)packGrant('academia','desafio-diario');
+    }
+    const dailyLinkParam=dailyLinkEncode(G.dailyChallenge,dailyResult,G.dailyMoves||[]);
+    const dailyBase=typeof window!=='undefined'&&window.location?window.location.origin+window.location.pathname:'';
+    const dailyUrl=dailyLinkParam?dailyBase+'?reto='+dailyLinkParam:null;
+    G._daily={challenge:G.dailyChallenge,result:dailyResult,record:dailyRecord,
+      linkParam:dailyLinkParam,url:dailyUrl,
+      card:dailyCardText(G.dailyChallenge,dailyResult,dailyUrl),
+      mark:G.dailyLink?G.dailyLink.mark:null,replay:!!G.dailyReplay,linked:!!G.dailyLink};
+    extra+=dailyResultMarkup(G._daily);
+  }
   let debrief=null;
   if(debriefMatch){
     debrief=firstMatchSummary({winner:winner,reason:reason,mode:G.mode,map:G.map?G.map.id:'',mapName:G.map?G.map.name:'',round:G.round,
@@ -428,6 +450,7 @@ export function endGame(winner,reason){
   wire('resRematchVar',()=>{const spec=G._debrief?G._debrief.rematch:null;closeModal();if(window.__csnFirstMatchLaunch&&spec)window.__csnFirstMatchLaunch(spec);});
   wire('resExplore',()=>{closeModal();backToMenu();});
   wire('resOpenPack',()=>{const type=packAward.awards.length?packAward.awards[0].type:null;if(type)openPackFlow(type,()=>backToMenu());});
+  if(G._daily)wireDailyResult(G._daily);
   wire('resStoryNext',()=>{closeModal();if(window.__csnStoryDeploy&&G._storyNextId)window.__csnStoryDeploy(G._storyNextId);});
   wire('resStoryRetry',()=>{closeModal();if(window.__csnStoryDeploy&&G.storyChapter)window.__csnStoryDeploy(G.storyChapter);});
   wire('resStoryHub',()=>{closeModal();backToMenu();if(window.__csnStoryHub)window.__csnStoryHub();});

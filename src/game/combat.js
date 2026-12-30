@@ -84,12 +84,12 @@ export function makeUnit(team,def,i,nation,skin,slots){
   if(team==='A'&&setup.mode==='campana'){const c=loadCampaign();vetLevel=(c.vet&&c.vet[i])||0;if(vetLevel>0){maxHp+=vetLevel*25;hp=maxHp;maxEnergy+=vetLevel;energy=maxEnergy;}}
   /* Dificultad de la IA: solo la escuadra rival cuando juega la máquina */
   if(team==='B'&&setup.opp==='ia'){if(setup.difficulty==='veterano'){maxEnergy+=1;energy=maxEnergy;}else if(setup.difficulty==='elite'){maxEnergy+=2;energy=maxEnergy;maxHp+=25;hp=maxHp;}}
-  const weaponStarDmg=weaponStarBonusForUnit({team:team,nationWorld:isNationWorld(),mode:setup.mode,isTutorial:!!setup.isTutorial,weapon:def.weapon});
+  const weaponStarDmg=weaponStarBonusForUnit({team:team,nationWorld:isNationWorld(),mode:setup.mode,isTutorial:!!setup.isTutorial,dailyChallenge:!!setup.dailyChallenge,weapon:def.weapon});
   const ownWeapon=isNationWeaponId(def.weapon);
   const ownInfo=ownWeapon&&(team==='A'||setup.opp==='local')?weaponProgressInfo(def.weapon):null;
   const weaponTier=ownWeapon?(ownInfo?ownInfo.tierIndex:0):null;
   const weaponMetal=ownWeapon?(ownInfo?ownInfo.metal:'bronce'):null;
-  const liveGate={nationWorld:isNationWorld(),mode:setup.mode,isTutorial:!!setup.isTutorial};
+  const liveGate={nationWorld:isNationWorld(),mode:setup.mode,isTutorial:!!setup.isTutorial,dailyChallenge:!!setup.dailyChallenge};
   const live=nationLiveAppliesToMatch(liveGate)?nationLiveAppliedEffect(loadNationLiveState(),nation&&nation.id,liveGate):null;
   if(live&&live.trait==='moral'&&live.effect){hp=Math.max(1,hp+live.effect);maxHp=Math.max(1,maxHp+live.effect);}
   const u={id:++uid,team,role:def.role,name:ch?ch.name:def.role,charKey:characterKey(ch),charName:ch?ch.name:def.role,charBio:ch?ch.bio:'',charTexture:ch&&ch.texture?ch.texture:'',charMesh:ch&&ch.mesh?ch.mesh:'',charAbilities:charAbilitiesFor(ch),weapon:def.weapon,weaponStarDmg:weaponStarDmg,weaponTier:weaponTier,weaponMetal:weaponMetal,skin:skin||'nacion',x:sp.x,y:sp.y,dx:sp.x,dy:sp.y,hp:hp,maxHp:maxHp,
@@ -107,14 +107,15 @@ export function startGame(squadA,squadB){
   uid=0;
   const storyChapter=setup.mode==='historia'?storyChapterById(setup.storyChapter):null;
   const protagonistNation=storyChapter?(NATIONS.find(n=>n.id===storyChapter.nations[0])||myNation):myNation;
-  const rivalNation=storyChapter?Object.assign({},STORY_RIVAL_FACTION,{name:storyChapter.rivalName}):(setup.mode==='guerra'?setup.rivalNation:(setup.opp==='local'?myNation:NATIONS[Math.floor(Math.random()*NATIONS.length)]));
+  const rivalNation=storyChapter?Object.assign({},STORY_RIVAL_FACTION,{name:storyChapter.rivalName}):(setup.mode==='guerra'||setup.dailyChallenge?setup.rivalNation:(setup.opp==='local'?myNation:NATIONS[Math.floor(Math.random()*NATIONS.length)]));
   const campMission=setup.mode==='tutorial'?TUTORIAL_MISSION:(setup.mode==='campana'?CAMPAIGN_MISSIONS[setup.campaignMission]:null);
-  const matchSeed=((Math.random()*0x7fffffff)>>>0)||1;
+  const matchSeed=(setup.dailyChallenge&&setup.matchSeed)?setup.matchSeed:(((Math.random()*0x7fffffff)>>>0)||1);
   G={mode:setup.mode,opp:setup.opp,turn:'A',round:1,matchSeed,units:[],map:buildMap(setup.map),deployed:[],lootBoxes:[],lootDropped:{},
      beacon:{A:0,B:0},dom:{A:0,B:0},stats:{A:{dmg:0,kills:0},B:{dmg:0,kills:0}},smoke:[],mines:[],drone:effSetupMode()==='escolta'?{isDrone:true,role:'Dron averiado',team:'A',x:escortStart().x,y:escortStart().y,dx:escortStart().x,dy:escortStart().y,hp:isNationWorld()?ESCORT_DRONE_HP_NATION:ESCORT_DRONE_HP,maxHp:isNationWorld()?ESCORT_DRONE_HP_NATION:ESCORT_DRONE_MAXHP,alive:true,invisible:false,weapon:null,facing:0,movesLeft:ESCORT_GUIDES_PER_ROUND,movedThisTurn:false,delivered:false}:null,difficulty:setup.opp==='ia'?setup.difficulty:'normal',isTutorial:setup.mode==='tutorial',campaignMission:setup.mode==='campana'?setup.campaignMission:(setup.mode==='tutorial'?0:null),campaignName:campMission?campMission.id:null,campaignTitle:campMission?campMission.title:null,campaignTurnLimit:campMission?campMission.turnLimit:null,campaignObjective:campMission?campMission.objective:null,storyChapter:storyChapter?storyChapter.id:null,storyObjective:storyChapter?storyChapter.mode:null,storyTitle:storyChapter?storyChapter.title:null,
      selected:null,actionMode:'move',over:false,aiBusy:false,lastMoveUndo:null,rivalNation,_wpCounts:{},_wpCreditedRound:0,_wpXpResults:[],
-     firstMatch:isNationWorld()&&setup.opp==='ia'&&['baliza','eliminacion','dominacion','escolta'].includes(setup.mode)&&firstMatchIsNew({nationId:myNation?myNation.id:null,state:firstMatchLoad(),veteran:firstMatchVeteranSignals()}),
-     names:{A:protagonistNation.name+(storyChapter?' · cadetes':' (J1)'),B:storyChapter?rivalNation.name+' (ejercicio)':(setup.mode==='guerra'?rivalNation.name+' (IA)':(setup.opp==='ia'?'Escuadra IA':'Jugador 2'))}};
+     dailyChallenge:setup.dailyChallenge||null,dailyLink:setup.dailyLink||null,dailyReplay:!!setup.dailyReplay,dailyMoves:[],
+     firstMatch:isNationWorld()&&!setup.dailyChallenge&&setup.opp==='ia'&&['baliza','eliminacion','dominacion','escolta'].includes(setup.mode)&&firstMatchIsNew({nationId:myNation?myNation.id:null,state:firstMatchLoad(),veteran:firstMatchVeteranSignals()}),
+     names:{A:protagonistNation.name+(storyChapter?' · cadetes':' (J1)'),B:storyChapter?rivalNation.name+' (ejercicio)':((setup.mode==='guerra'||setup.dailyChallenge)?rivalNation.name+' (IA)':(setup.opp==='ia'?'Escuadra IA':'Jugador 2'))}};
   const spawnSlots=planSpawns(squadA.length,squadB.length);
   G.spawnSlots=spawnSlots;
   document.body.dataset.state='playing';
@@ -138,7 +139,8 @@ export function startGame(squadA,squadB){
   G.units.filter(u=>u.team==='A'&&u.vetLevel>0).forEach(u=>log('★ '+u.role+' entra con veterania nivel '+u.vetLevel+': +'+(u.vetLevel*25)+' PV y +'+u.vetLevel+' ⚡ por las misiones que ya sobrevivió.'));
   if(G.mode==='guerra')log('⚑ '+myNation.name+' contra '+rivalNation.name+'. Que gane tu nación.');
   if(storyChapter)log('Historia de Nación · '+storyChapter.title+'. Objetivo: '+storyChapter.objective+' Dirección musical: '+storyChapter.music);
-  const liveGate={nationWorld:isNationWorld(),mode:setup.mode,isTutorial:!!setup.isTutorial};
+  const liveGate={nationWorld:isNationWorld(),mode:setup.mode,isTutorial:!!setup.isTutorial,dailyChallenge:!!setup.dailyChallenge};
+  if(setup.dailyChallenge)log('Desafío diario del '+setup.dailyChallenge.date+' (UTC): mismas condiciones para todo el mundo, sin parte de naciones vivas ni bonus de estrellas.');
   if(nationLiveAppliesToMatch(liveGate)){const liveTxt=nationLiveLogText(loadNationLiveState(),myNation,rivalNation);if(liveTxt)log(liveTxt);}
   log('Turno de '+G.names.A+'. Toca un soldado para seleccionarlo, toca una casilla iluminada para mover y a un enemigo para disparar.');
   selectUnit(G.units.find(u=>u.team==='A'));
@@ -150,7 +152,7 @@ export function startGame(squadA,squadB){
 }
 
 export function creditActiveNationTurn(){
-  if(!G||G.turn!=='A'||G._wpCreditedRound===G.round)return null;
+  if(!G||G.dailyReplay||G.turn!=='A'||G._wpCreditedRound===G.round)return null;
   G._wpCreditedRound=G.round;
   if(!G._wpCounts)G._wpCounts={};
   const credited=weaponCreditActiveTurn(G.units,{nationWorld:isNationWorld(),mode:G.mode,opp:G.opp,isTutorial:!!G.isTutorial,counts:G._wpCounts});
