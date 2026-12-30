@@ -289,11 +289,18 @@ export function checkWin(){
 }
 
 export function endGame(winner,reason){
+  /* Cerrar dos veces la misma partida no puede volver a contar victoria
+     de Guerra, monedas ni recompensas: la primera llamada manda. */
+  if(!G||G._ended)return;
+  G._ended=true;
   creditActiveNationTurn();
-  const packAward=(G._packAwarded||G.dailyReplay)?{awards:[]}:packAwardForMatch({winner:winner,mode:G.mode,opp:G.opp,nationWorld:isNationWorld(),isTutorial:!!G.isTutorial});
+  const packAward=(G._packAwarded||G.dailyReplay)?{awards:[]}:packAwardForMatch({winner:winner,mode:G.mode,opp:G.opp,nationWorld:isNationWorld(),isTutorial:!!G.isTutorial,dailyChallenge:!!G.dailyChallenge});
   G._packAwarded=true;
   const debriefMatch=isNationWorld()&&G.opp==='ia'&&['baliza','eliminacion','dominacion','escolta'].includes(G.mode);
-  if(isNationWorld()&&G.mode!=='campana'&&G.mode!=='tutorial'&&!G.dailyChallenge&&!G._firstRecorded){
+  /* Solo la partida normal contra la IA cuenta como primera partida
+     terminada: Guerra, historia y hotseat no desbloquean el diario ni
+     cierran la ruta guiada por la puerta de atrás. */
+  if(debriefMatch&&!G.dailyChallenge&&!G._firstRecorded){
     G._firstRecorded=true;
     try{const fmState=firstMatchRecordFinish({winner:winner,mode:G.mode,map:G.map?G.map.id:''});
       if(fmState&&fmState.finished===1)saveGamePersistRequest();}catch(e){}
@@ -309,6 +316,7 @@ export function endGame(winner,reason){
   if(G.mode==='guerra'){
     if(winner==='A'){lsSet(LS_WINS,+(lsGet(LS_WINS)||0)+1);
       extra='<div class="score-big">+1</div><p>Punto para <b>'+myNation.name+'</b>. Victorias de tu nación en este dispositivo: <b>'+(lsGet(LS_WINS)||0)+'</b>.</p>';renderNationChip();}
+    else if(winner==='draw')extra='<p>Empate en la Guerra de Naciones: ninguna nación se lleva el punto. Tu nación conserva sus <b>'+(lsGet(LS_WINS)||0)+'</b> victorias en este dispositivo.</p>';
     else extra='<p>'+G.rivalNation.name+' se lleva el punto esta vez. Tu nación conserva sus <b>'+(lsGet(LS_WINS)||0)+'</b> victorias en este dispositivo.</p>';
   }
   if(effMode(G)==='escolta'&&G.drone&&!debriefMatch){

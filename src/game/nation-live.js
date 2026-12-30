@@ -195,7 +195,13 @@ export function nationLiveBuildRealStates(readings,generatedAt){
       const today=reading&&reading.days.find(day=>day.date===date);
       const index=reading?reading.days.findIndex(day=>day.date===date):-1;
       const yesterday=index>0?reading.days[index-1]:null;
-      if(!today||!yesterday){valid=false;break;}
+      /* La comparación es contra el día anterior de calendario, no
+         contra la lectura anterior si la serie trae un hueco. */
+      const parts=date.split('-').map(Number);
+      const prevDate=new Date(Date.UTC(parts[0],parts[1]-1,parts[2]-1));
+      const pad=n=>String(n).padStart(2,'0');
+      const prevKey=prevDate.getUTCFullYear()+'-'+pad(prevDate.getUTCMonth()+1)+'-'+pad(prevDate.getUTCDate());
+      if(!today||!yesterday||yesterday.date!==prevKey){valid=false;break;}
       const delta=Math.round((today.temp-yesterday.temp)*10)/10;
       const score=nationLiveScoreFromDelta(delta);
       scores[place.nationId]=score;
@@ -248,6 +254,10 @@ export function nationLiveParseState(raw,dateStr,nations){
   if(data.metric==='simulada'&&data.simulated===true){
     for(const nation of list){
       const entry=data.nations[nation.id];
+      /* El respaldo es determinista: puntuación, cenicienta y efecto
+         tienen que ser exactamente los que la fecha genera. */
+      if(scores[nation.id]!==nationLiveScoreFor(data.date,nation.id))return null;
+      if(!!entry.cenicienta!==cenicientas.has(nation.id))return null;
       const expected=nationLiveEffectFromScore(scores[nation.id],data.trait,cenicientas.has(nation.id));
       if(Number(entry.effect)!==expected)return null;
     }

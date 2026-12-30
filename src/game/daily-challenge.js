@@ -227,7 +227,11 @@ export function dailyRecordFinish(result,state){
   };
   registry.days[r.date]=entry;
   const saved=dailyRegistrySave(registry);
-  return {ok:true,firstToday:firstToday,reward:firstToday,entry:saved.days[r.date],state:saved};
+  /* Si la poda de 90 días se llevó el registro recién escrito (fecha
+     antigua contra un registro lleno de fechas posteriores), no hay
+     recompensa que entregar por un día que no quedó guardado. */
+  const kept=!!saved.days[r.date];
+  return {ok:true,firstToday:firstToday,reward:firstToday&&kept,entry:saved.days[r.date]||null,state:saved};
 }
 
 const DC_MOVE_CODES={
@@ -285,6 +289,9 @@ export function dailyMovesDecode(text){
       x=parseInt(text[i+2],36);y=parseInt(text[i+3],36);
     }
     if(DC_TILE_ACTIONS.has(action)&&action!=='special'&&action!=='deploy'&&(x===null||y===null))return null;
+    /* Las acciones sin casilla nunca la llevan en una grabación legítima:
+       un enlace manipulado no puede colar coordenadas en un «end». */
+    if(!DC_TILE_ACTIONS.has(action)&&(x!==null||y!==null))return null;
     moves.push({a:action,u:u,x:x,y:y});
   }
   return moves;
@@ -303,7 +310,7 @@ export function dailyLinkEncode(challenge,result,moves){
   return payload+'.'+dcChecksum(payload);
 }
 
-export function dailyLinkDecode(raw){
+export function dailyLinkDecode(raw,now){
   let text=typeof raw==='string'?raw.trim():'';
   if(!text||text.length>6000)return {ok:false,reason:'formato'};
   const param=text.match(/[?&#]reto=([^&#\s]+)/);
@@ -316,6 +323,11 @@ export function dailyLinkDecode(raw){
   if(parts[6]!==dcChecksum(payload))return {ok:false,reason:'integridad'};
   const date=parts[0];
   if(!dailyDateKeyValid(date))return {ok:false,reason:'fecha'};
+  /* Un reto legítimo nunca es de un día UTC que aún no ha llegado: la
+     suma es pública, así que sin esta puerta cualquiera se fabricaba el
+     desafío de mañana y lo jugaba hoy. */
+  const today=dailyDateKeyUTC(now==null?new Date():now);
+  if(today&&date>today)return {ok:false,reason:'fecha'};
   if(!/^\d{1,5}$/.test(parts[1])||!/^\d{1,2}$/.test(parts[3]))return {ok:false,reason:'formato'};
   const winner=parts[2]==='v'?'A':parts[2]==='e'?'draw':parts[2]==='d'?'B':null;
   if(!winner)return {ok:false,reason:'formato'};

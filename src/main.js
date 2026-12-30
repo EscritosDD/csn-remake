@@ -78,6 +78,9 @@ async function deployMissionData(mission,mode,idx){
 }
 async function launchConfigured(){
   if(isNationWorld()&&(setup.mode==='campana'||setup.mode==='tutorial')||!isNationWorld()&&(setup.mode==='historia'||setup.mode==='guerra')){toast('Ese modo vive en el otro mundo: cambia de mundo para jugarlo.');return;}
+  /* El configurador de Guerra puede quedar abierto del domingo al lunes:
+     la puerta del fin de semana se vuelve a comprobar al lanzar. */
+  if(setup.mode==='guerra'&&(!myNation||!isWeekend())){toast('Guerra de Naciones solo se juega sábado y domingo, con tu nación elegida.');return;}
   await preloadNativeGrids();
   const mission=activeOriginalMission();
   const squadA=readSquad('A'),squadB=readSquad('B');

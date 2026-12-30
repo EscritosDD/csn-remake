@@ -89,6 +89,10 @@ export function weaponLegacyTierForLevel(level){
 }
 export function weaponStarBonusApplies(gate){
   if(!gate||gate.team!=='A'||!gate.nationWorld)return false;
+  /* En hotseat los dos bandos son humanos y la colección es de uno solo:
+     el bonus se normaliza a cero en ambos, como en Guerra y en el diario,
+     para que J1 no entre con hasta +4 % que J2 no puede tener. */
+  if(gate.opp==='local')return false;
   if(gate.mode==='guerra'||gate.mode==='campana'||gate.mode==='tutorial'||gate.isTutorial||gate.dailyChallenge)return false;
   return isCsnWeapon(gate.weapon);
 }
@@ -106,6 +110,22 @@ function wpEntry(raw){
   if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
   return {xp:Math.max(0,Math.floor(Number(raw.xp))||0),tier:clampWeaponTier(raw.tier),owned:raw.owned===true};
 }
+/* La TAC-50 guarda su progreso bajo la clave histórica CSN-SR-07; un
+   guardado que la traiga por su id propio se pliega sobre esa clave
+   conservando lo mejor de cada entrada, en vez de quedar huérfano. */
+function wpFoldKey(key){
+  const own=ARMAS_PROPIAS_BY_ID[key];
+  return own?own.progressKey:key;
+}
+function wpMergeEntry(state,key,entry){
+  const prev=state.weapons[key];
+  if(!prev){state.weapons[key]=entry;return;}
+  state.weapons[key]={
+    xp:Math.max(prev.xp,entry.xp),
+    tier:Math.max(prev.tier,entry.tier),
+    owned:prev.owned||entry.owned
+  };
+}
 export function weaponProgressMigrateLegacy(legacy){
   const state=weaponProgressEmpty();
   if(!legacy||typeof legacy!=='object'||Array.isArray(legacy))return state;
@@ -114,7 +134,8 @@ export function weaponProgressMigrateLegacy(legacy){
     const level=Number(legacy[key]);
     if(!Number.isFinite(level))continue;
     const clamped=clampWeaponLevel(level);
-    state.weapons[key]={xp:weaponXpForLevel(clamped),tier:weaponLegacyTierForLevel(clamped),owned:clamped>1};
+    wpMergeEntry(state,wpFoldKey(key),
+      {xp:weaponXpForLevel(clamped),tier:weaponLegacyTierForLevel(clamped),owned:clamped>1});
   }
   return state;
 }
@@ -154,7 +175,7 @@ export function weaponProgressParse(raw){
   for(const key of Object.keys(weapons)){
     if(!wpKeyConservable(key))continue;
     const entry=wpEntry(weapons[key]);
-    if(entry)state.weapons[key]=entry;
+    if(entry)wpMergeEntry(state,wpFoldKey(key),entry);
   }
   const packs=data.packs&&typeof data.packs==='object'?data.packs:{};
   for(const type of Object.keys(PACK_TYPES)){
@@ -168,29 +189,45 @@ export function weaponProgressParse(raw){
   state.meta.earned=Math.max(0,Math.floor(Number(meta.earned))||0);
   const pending=data.pending;
   if(pending&&typeof pending==='object'&&PACK_TYPES[pending.type]&&Array.isArray(pending.options)){
-    const options=[...new Set(pending.options.filter(id=>ARMAS_PROPIAS_BY_ID[id]))].slice(0,3);
+    /* Las opciones legítimas son armas del mismo rol que la máxima, sin
+       ser ella misma y sin estar ya al máximo; un guardado manipulado no
+       puede convertir la elección en otra cosa. */
+    const from=ARMAS_PROPIAS_BY_ID[pending.from]?pending.from:null;
+    const options=[...new Set(pending.options.filter(id=>{
+      const weapon=ARMAS_PROPIAS_BY_ID[id];
+      if(!weapon||id===from)return false;
+      if(from&&weapon.role!==ARMAS_PROPIAS_BY_ID[from].role)return false;
+      const entry=state.weapons[weapon.progressKey];
+      return !(entry&&entry.owned&&entry.tier>=WEAPON_TIER_MAX);
+    }))].slice(0,3);
     if(options.length)state.pending={
       type:pending.type,
       /* Tras una elección pendiente queda como mucho el resto del
          paquete: 0 en academia y 1 en Guerra. */
       remaining:Math.min(PACK_TYPES[pending.type].draws-1,Math.max(0,Math.floor(Number(pending.remaining))||0)),
-      from:ARMAS_PROPIAS_BY_ID[pending.from]?pending.from:null,
+      from:from,
       options:options,
-      results:wpPendingResults(pending.results)
+      results:wpPendingResults(pending.results).slice(0,1)
     };
   }
   return state;
 }
 export function weaponProgressLoad(){
   const current=lsGet(WEAPON_PROGRESS_KEY);
-  if(current!==null&&current!==undefined)return weaponProgressParse(current);
+  if(current!==null&&current!==undefined){
+    let readable=true;
+    try{JSON.parse(current);}catch(e){readable=false;}
+    if(readable)return weaponProgressParse(current);
+    /* Clave actual corrupta: antes de dar la colección por vacía se
+       intenta la migración desde la clave antigua, si aún existe. */
+  }
   const legacy=lsGet(WEAPON_PROGRESS_LEGACY_KEY);
   if(legacy!==null&&legacy!==undefined){
     const migrated=weaponProgressParse(legacy);
     lsSet(WEAPON_PROGRESS_KEY,JSON.stringify(migrated));
     return migrated;
   }
-  return weaponProgressEmpty();
+  return current!==null&&current!==undefined?weaponProgressParse(current):weaponProgressEmpty();
 }
 export function weaponProgressSave(state){
   const clean=weaponProgressParse(state);
@@ -301,7 +338,10 @@ export function weaponCollectionSummary(state){
   const roles=WP_ROLES.map(role=>{
     const weapons=ARMAS_PROPIAS.filter(w=>w.role===role);
     const owned=weapons.filter(w=>(data.weapons[w.progressKey]||{}).owned).length;
-    const maxed=weapons.filter(w=>(data.weapons[w.progressKey]||{}).tier>=WEAPON_TIER_MAX).length;
+    const maxed=weapons.filter(w=>{
+      const entry=data.weapons[w.progressKey]||{};
+      return entry.owned===true&&entry.tier>=WEAPON_TIER_MAX;
+    }).length;
     return {role:role,owned:owned,total:weapons.length,maxed:maxed};
   });
   return {
@@ -339,8 +379,12 @@ export function packGrant(type,source,state){
 export function packAwardForMatch(result,state){
   const data=wpState(state);
   const gate=result||{};
+  /* Historia y desafío diario tienen su recompensa propia anunciada
+     (paquete por capítulo y paquete del día): no suman además el
+     genérico de victoria ni el de racha, y el reto diferido y la
+     repetición tampoco, porque viajan con dailyChallenge puesto. */
   const eligible=!!gate.nationWorld&&gate.opp==='ia'&&gate.mode!=='campana'&&
-    gate.mode!=='historia'&&gate.mode!=='tutorial'&&!gate.isTutorial;
+    gate.mode!=='historia'&&gate.mode!=='tutorial'&&!gate.isTutorial&&!gate.dailyChallenge;
   if(!eligible)return {eligible:false,awards:[],streak:data.meta.streak,packs:packCounts(data),state:data};
   const day=typeof gate.day==='string'?gate.day:packDayKey(gate.now);
   const awards=[];

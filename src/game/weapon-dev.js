@@ -1,4 +1,5 @@
 import { lsGet, lsRemove, lsSet } from '../core/storage.js';
+import { saveGameFlush } from '../core/save-game.js';
 import {
   WEAPON_LEVEL_MAX, WEAPON_LEVEL_MIN, WEAPON_TIER_MAX, WEAPON_TIER_MIN,
   clampWeaponLevel, clampWeaponTier, weaponLevelTitle, weaponMetalForTier,
@@ -90,6 +91,7 @@ export function weaponDevApply(weaponId,preview,state){
     owned:true
   };
   const saved=weaponProgressSave(data);
+  try{saveGameFlush();}catch(e){}
   return {ok:true,backup:backup,info:weaponProgressInfo(weaponId,saved),state:saved};
 }
 
@@ -102,5 +104,6 @@ export function weaponDevRevert(weaponId,state){
   else delete data.weapons[key];
   const saved=weaponProgressSave(data);
   lsRemove(WEAPON_DEV_BACKUP_KEY);
+  try{saveGameFlush();}catch(e){}
   return {ok:true,info:weaponProgressInfo(weaponId,saved),state:saved};
 }

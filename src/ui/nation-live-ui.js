@@ -89,7 +89,7 @@ export function nationLivePanelMarkup(state,options){
   const source='<p class="nation-live-source">Fuente: <a href="'+NATION_LIVE_SOURCE_URL+'" target="_blank" rel="noopener">'+
     NATION_LIVE_SOURCE+'</a></p>';
   return '<div class="nation-live-inner">'+
-    '<header class="nation-live-head has-help">'+helpTipMarkup('naciones vivas',nlStatusText(state,today).replace(/<[^>]+>/g,'')+' El rasgo de este parte es la '+traitLabel+'. Cada grado de subida o bajada de la temperatura media de la capital vale 20 puntos; entre −1,25 °C y +1,25 °C no hay efecto. Los techos son pequeños: moral ±'+NATION_LIVE_MAX_EFFECT.moral+' PV, puntería ±'+NATION_LIVE_MAX_EFFECT.punteria+' y daño ±'+NATION_LIVE_MAX_EFFECT.dano+' %. Las tres naciones con peor variación son las cenicientas: su castigo se reduce a la mitad y, en días de puntería, suman +2. El efecto se aplica igual a tu escuadra y a la rival en los modos de Nación, y se normaliza a cero en Guerra de Naciones, campaña, tutorial e historia. La métrica es solo el tiempo de la capital: nunca castiga una desgracia, una guerra o un desastre. Fuente: temperatura media diaria a 2 metros en la capital de cada nación; el parte se renueva solo al abrir el juego cada día y, si la fuente falla, se usa el último parte real válido y, en última instancia, el respaldo determinista, siempre etiquetado como tal.')+'<div>'+
+    '<header class="nation-live-head has-help">'+helpTipMarkup('naciones vivas',nlStatusText(state,today).replace(/<[^>]+>/g,'')+' El rasgo de este parte es la '+traitLabel+'. Cada grado de subida o bajada de la temperatura media de la capital vale 20 puntos; entre −1,25 °C y +1,25 °C no hay efecto. Los techos son pequeños: moral ±'+NATION_LIVE_MAX_EFFECT.moral+' PV, puntería ±'+NATION_LIVE_MAX_EFFECT.punteria+' y daño ±'+NATION_LIVE_MAX_EFFECT.dano+' %. Las tres naciones con peor variación son las cenicientas: su castigo se reduce a la mitad y, en días de puntería, suman +2. El efecto se aplica igual a tu escuadra y a la rival en los modos de Nación, y se normaliza a cero en Guerra de Naciones, campaña, tutorial, historia y desafío diario. La métrica es solo el tiempo de la capital: nunca castiga una desgracia, una guerra o un desastre. Fuente: temperatura media diaria a 2 metros en la capital de cada nación; el parte se renueva solo al abrir el juego cada día y, si la fuente falla, se usa el último parte real válido y, en última instancia, el respaldo determinista, siempre etiquetado como tal.')+'<div>'+
     '<p class="nation-live-kicker">Ejercicio Nación · Parte diario de la academia</p>'+
     '<h2>Naciones vivas</h2>'+
     '<p class="nation-live-status">'+nlStatusShort(state,today)+'</p>'+
@@ -142,9 +142,22 @@ export function renderNationLivePanel(){
   if(back)back.onclick=()=>hideNationLiveView();
 }
 
+let nationLiveRefreshing=false;
 export function showNationLivePanel(){
   renderNationLivePanel();
   showNationLiveView();
+  /* Si la app cruzó la medianoche abierta, el parte en pantalla puede ser
+     el de ayer sin que nadie haya reintentado la fuente: al abrir el
+     panel se refresca una vez y se repinta con lo que haya. */
+  const state=loadNationLiveState();
+  if(!nationLiveRefreshing&&(state.simulated!==false||state.date!==nationLiveTodayStr())){
+    nationLiveRefreshing=true;
+    refreshNationLiveState().then(()=>{
+      nationLiveRefreshing=false;
+      renderNationLivePanel();
+      if(nationLiveCtx&&nationLiveCtx.onState)nationLiveCtx.onState();
+    }).catch(()=>{nationLiveRefreshing=false;});
+  }
 }
 
 export function wireNationLiveUI(ctx){

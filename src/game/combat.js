@@ -89,7 +89,7 @@ export function makeUnit(team,def,i,nation,skin,slots){
   if(team==='A'&&setup.mode==='campana'){const c=loadCampaign();vetLevel=(c.vet&&c.vet[i])||0;if(vetLevel>0){maxHp+=vetLevel*25;hp=maxHp;maxEnergy+=vetLevel;energy=maxEnergy;}}
   /* Dificultad de la IA: solo la escuadra rival cuando juega la máquina */
   if(team==='B'&&setup.opp==='ia'){if(setup.difficulty==='veterano'){maxEnergy+=1;energy=maxEnergy;}else if(setup.difficulty==='elite'){maxEnergy+=2;energy=maxEnergy;maxHp+=25;hp=maxHp;}}
-  const weaponStarDmg=weaponStarBonusForUnit({team:team,nationWorld:isNationWorld(),mode:setup.mode,isTutorial:!!setup.isTutorial,dailyChallenge:!!setup.dailyChallenge,weapon:def.weapon});
+  const weaponStarDmg=weaponStarBonusForUnit({team:team,nationWorld:isNationWorld(),mode:setup.mode,opp:setup.opp,isTutorial:!!setup.isTutorial,dailyChallenge:!!setup.dailyChallenge,weapon:def.weapon});
   const ownWeapon=isNationWeaponId(def.weapon);
   const ownInfo=ownWeapon&&(team==='A'||setup.opp==='local')?weaponProgressInfo(def.weapon):null;
   const weaponTier=ownWeapon?(ownInfo?ownInfo.tierIndex:0):null;

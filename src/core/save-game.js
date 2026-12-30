@@ -1,4 +1,6 @@
 import { lsGet, lsSet, lsRemove, lsOnWrite } from './storage.js';
+import { ARMAS_PROPIAS } from '../data/armas-propias.js';
+import { storyChaptersByEra } from '../data/story.js';
 
 export const SAVE_GAME_APP='csn-chess-soldier-nation';
 export const SAVE_GAME_KIND='guardado';
@@ -205,6 +207,11 @@ export function saveGameBoot(store,now){
     for(const key of SAVE_GAME_KEYS){
       const saved=read.newest.envelope.data[key];
       if(typeof saved!=='string')continue;
+      /* La copia de desarrollo se borra a propósito al revertir: si el
+         cierre pilló la sincronización a medias, resucitarla dejaría un
+         «revertir» fantasma sobre un registro ya revertido. Su ausencia
+         se respeta; sigue viajando en el sobre y en la exportación. */
+      if(key==='csn_weapon_dev_backup_v1'&&typeof loose[key]!=='string')continue;
       if(typeof loose[key]!=='string'){
         s.set(key,saved);restored.push(key);
       }else if(SAVE_GAME_JSON_KEYS.has(key)){
@@ -227,19 +234,34 @@ export function saveGameApply(store,envelope,now){
   if(!envelope||typeof envelope!=='object')return {ok:false,reason:'formato'};
   const bad=saveGameDataCheck(envelope.data);
   if(bad)return {ok:false,reason:bad};
+  const before=saveGameCollect(s);
   for(const key of SAVE_GAME_KEYS){
     if(typeof envelope.data[key]==='string')s.set(key,envelope.data[key]);
     else s.remove(key);
   }
   const written=saveGameWriteEnvelope(s,envelope.data,now);
-  if(!written.ok)return {ok:false,reason:written.reason};
+  if(!written.ok){
+    /* Si el sobre no se pudo sellar, la importación no queda aplicada a
+       medias: se devuelve el almacén suelto a como estaba. */
+    for(const key of SAVE_GAME_KEYS){
+      if(typeof before[key]==='string')s.set(key,before[key]);
+      else s.remove(key);
+    }
+    return {ok:false,reason:written.reason};
+  }
   return {ok:true,envelope:written.envelope};
 }
 
 export function saveGameExport(store,now){
   const s=saveGameStore(store);
   const synced=saveGameSync(s,now);
-  const env=synced.envelope||saveGameSeal(saveGameCollect(s),1,now);
+  /* La exportación es la foto del progreso suelto actual, no la última
+     ranura que cupo: si la sincronización interna falló, el fichero no
+     puede salir con datos viejos disfrazados de actuales. */
+  const loose=saveGameCollect(s);
+  const env=synced.ok&&synced.envelope&&saveGameSameData(synced.envelope.data,loose)
+    ?synced.envelope
+    :saveGameSeal(loose,(synced.envelope?synced.envelope.seq:0)+1,now);
   const day=env.savedAt.slice(0,10);
   const nation=typeof env.data['radsoldiers_nation']==='string'&&/^[a-z0-9-]+$/i.test(env.data['radsoldiers_nation'])
     ?'-'+env.data['radsoldiers_nation'].toLowerCase():'';
@@ -257,17 +279,26 @@ function saveGameCount(value){
   return Number.isFinite(n)&&n>0?n:0;
 }
 
+const SAVE_GAME_WEAPON_KEYS=new Set(ARMAS_PROPIAS.map(weapon=>weapon.progressKey));
+const SAVE_GAME_STORY_IDS=new Set(storyChaptersByEra('gran-guerra').map(chapter=>chapter.id));
+
 export function saveGameSummary(data){
   const clean=data&&typeof data==='object'?data:{};
   const progress=saveGameJsonField(clean,'csn_weapon_progress_v2');
   let weaponsOwned=0,weaponsTouched=0,tiers=0,packs=0;
   if(progress&&progress.weapons&&typeof progress.weapons==='object'){
+    /* Solo cuentan las armas conocidas por su clave de progreso: la
+       vista previa de importación no puede prometer armas inventadas
+       que la colección luego no enseña. */
     for(const key of Object.keys(progress.weapons)){
+      if(!SAVE_GAME_WEAPON_KEYS.has(key))continue;
       const entry=progress.weapons[key];
       if(!entry||typeof entry!=='object')continue;
       weaponsTouched++;
-      if(entry.owned===true)weaponsOwned++;
-      tiers+=Math.min(15,saveGameCount(entry.tier));
+      if(entry.owned===true){
+        weaponsOwned++;
+        tiers+=Math.min(15,saveGameCount(entry.tier));
+      }
     }
   }
   if(progress&&progress.packs&&typeof progress.packs==='object'){
@@ -275,7 +306,7 @@ export function saveGameSummary(data){
   }
   const story=saveGameJsonField(clean,'csn_nation_story_v1');
   const storyCompleted=story&&story.completed&&typeof story.completed==='object'
-    ?Object.keys(story.completed).filter(id=>story.completed[id]===true).length:0;
+    ?Object.keys(story.completed).filter(id=>SAVE_GAME_STORY_IDS.has(id)&&story.completed[id]===true).length:0;
   const campaign=saveGameJsonField(clean,'radsoldiers_campaign_v1');
   const firstMatch=saveGameJsonField(clean,'csn_first_match_v1');
   return {
