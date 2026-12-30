@@ -9,6 +9,7 @@ import { driveRealSoldier } from './retarget.js';
 import { posePatternStatic } from './pattern-motion.js';
 import { fitSpriteGun } from './gun-pose.js';
 import { isNationWorld } from '../data/worlds.js';
+import { disposeObject3D } from './asset-cache.js';
 
 export const REAL_SPRITES={renderer:null,scene:null,camera:null,failed:false,cache:{}};
 
@@ -107,7 +108,7 @@ export function renderRealSprite(un,opts){
     /* Fuera el disco de bando, el anillo de energía y el anillo de
        selección: en la vista clásica los dibuja el propio tablero bajo
        los pies del sprite, igual que hacía con los de Argon. */
-    const hideDisc=()=>{grp.traverse(o=>{if(o.userData&&o.userData.isRoleTeamLabel)o.visible=false;});const ud=grp.userData;if(ud.baseMesh)ud.baseMesh.visible=false;if(ud.contactSh)ud.contactSh.visible=false;if(ud.baseChev)ud.baseChev.visible=false;if(ud.segs)ud.segs.forEach(s=>{s.visible=false;});if(ud.selRing)ud.selRing.visible=false;};
+    const hideDisc=()=>{grp.traverse(o=>{if(o.userData&&o.userData.isRoleTeamLabel)o.visible=false;});const ud=grp.userData;if(ud.baseMesh)ud.baseMesh.visible=false;if(ud.contactSh)ud.contactSh.visible=false;if(ud.baseChev)ud.baseChev.visible=false;if(ud.segs)ud.segs.visible=false;if(ud.selRing)ud.selRing.visible=false;};
     hideDisc();
     /* Postura de la foto: el fotograma de apunte del clip de su arma,
        con el arma encajada en las manos de esa postura. Si los clips
@@ -155,6 +156,7 @@ export function renderRealSprite(un,opts){
     REAL_SPRITES.renderer.render(REAL_SPRITES.scene,REAL_SPRITES.camera);
     const url=REAL_SPRITES.renderer.domElement.toDataURL('image/png');
     REAL_SPRITES.scene.remove(grp);
+    disposeObject3D(grp);
     cam.position.copy(oldPos);cam.lookAt(0.1,0.52,0);
     const img=new Image();
     img.onload=()=>{if(G)draw();};

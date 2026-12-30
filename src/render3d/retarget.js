@@ -1,5 +1,6 @@
 import { HAS_THREE } from './env.js';
 import { clipPulse, _hitWhite } from './clips.js';
+import { updateEnergySegs3 } from './scene.js';
 
 export const _rq=HAS_THREE?new THREE.Quaternion():null,_rq2=HAS_THREE?new THREE.Quaternion():null,_sv=HAS_THREE?new THREE.Vector3():null;
 
@@ -114,8 +115,8 @@ export function driveRealSoldier(un,mesh,t,moving){
   if(un.alive){
     const ratio=un.maxHp?un.hp/un.maxHp:1;
     const col=ratio>0.5?'#69d66f':ratio>0.25?'#f2b234':'#ff6b5e';
-    ud.segs.forEach((s,i)=>{s.visible=i<un.energy;s.material.color.set(col);});
+    updateEnergySegs3(ud.segs,un.energy,col,true);
     ud.selRing.visible=(G.selected===un);
     if(ud.selRing.visible&&!REDUCED_MOTION)ud.selRing.rotation.z=t/900;
-  } else {ud.segs.forEach(s=>{s.visible=false;});ud.selRing.visible=false;}
+  } else {updateEnergySegs3(ud.segs,0,null,false);ud.selRing.visible=false;}
 }

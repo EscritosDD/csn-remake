@@ -125,6 +125,7 @@ export function loadPatternModel(name){
     const data=header.rig?Object.assign({},header.rig,{
       skinIndex:null,skinWeight:null
     }):null;
+    [geo,tex,normalTex,ormTex].forEach(item=>{if(item)item.userData.sharedAsset=true;});
     const model={name,kind:header.kind,geo,data,tex,normalTex,ormTex,header,
       tris:header.tris,verts:header.verts,calibration:header.calibration||null,
       pattern:true};
@@ -136,9 +137,13 @@ export function loadPatternModel(name){
 
 export function makePatternGunHolder(model){
   if(!model||model.kind!=='weapon')return null;
-  const material=patternMaterial(model,THREE.FrontSide);
-  const mesh=new THREE.Mesh(model.geo,material);
-  mesh.castShadow=true;
+  /* Material del arma compartido entre los 8-10 patrones: no se muta
+     por soldado (el fogonazo va en su propio material). Sin sombra
+     propia: el cañón fino aportaba 10.000 triángulos al pase de
+     sombras por soldado y la sombra del cuerpo ya sitúa al soldado. */
+  if(!model._gunMaterial){model._gunMaterial=patternMaterial(model,THREE.FrontSide);model._gunMaterial.userData.sharedAsset=true;}
+  const mesh=new THREE.Mesh(model.geo,model._gunMaterial);
+  mesh.castShadow=false;
   const holder=new THREE.Group();
   holder.add(mesh);
   const cal=model.calibration||{scale:0.72};

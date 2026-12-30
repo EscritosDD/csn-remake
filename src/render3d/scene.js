@@ -42,24 +42,77 @@ export function toonGrad3(){
       gx.fillStyle='#ffffff';gx.fillRect(6,0,2,1);
       _toonGrad=new THREE.CanvasTexture(gc);
       _toonGrad.minFilter=THREE.NearestFilter;_toonGrad.magFilter=THREE.NearestFilter;
+      _toonGrad.userData.sharedAsset=true;
     }catch(e){}
   }
   return _toonGrad;
 }
 
+/* Cachés compartidas (ciclo 6): antes cada caja creaba geometría y
+   material nuevos y disposeObject3D no liberaba nada, así que cada
+   reconstrucción del mundo dejaba geometrías y materiales huérfanos en
+   GPU. Lo cacheado se marca sharedAsset y no se libera; el resto sí.
+   Ojo: un material de mat3/texMat3 ya no se puede mutar por instancia
+   (color, opacidad), porque lo comparten todas las cajas de ese color. */
+const _mat3Cache=new Map(),_boxGeoCache=new Map(),_texMatCache=new Map();
+export function sharedAsset3(obj){if(obj)obj.userData.sharedAsset=true;return obj;}
+
 export function mat3(color,rough,flat){
+  const key=String(color)+'|'+(rough==null?0.85:rough)+'|'+(flat===false?0:1);
+  if(_mat3Cache.has(key))return _mat3Cache.get(key);
   const g=toonGrad3();
+  let m;
   if(g&&THREE.MeshToonMaterial){
-    const m=new THREE.MeshToonMaterial({color:color,gradientMap:g});
+    m=new THREE.MeshToonMaterial({color:color,gradientMap:g});
     if(flat!==false)m.flatShading=true;
-    return m;
+  }else{
+    m=new THREE.MeshStandardMaterial({color:color,roughness:rough==null?0.85:rough,metalness:0.04,flatShading:flat!==false});
   }
-  return new THREE.MeshStandardMaterial({color:color,roughness:rough==null?0.85:rough,metalness:0.04,flatShading:flat!==false});
+  _mat3Cache.set(key,sharedAsset3(m));
+  return m;
+}
+
+export function boxGeo3(w,h,d){
+  const key=w+'x'+h+'x'+d;
+  if(!_boxGeoCache.has(key))_boxGeoCache.set(key,sharedAsset3(new THREE.BoxGeometry(w,h,d)));
+  return _boxGeoCache.get(key);
 }
 
 export function box3(w,h,d,color,x,y,z,rough){
-  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat3(color,rough));
+  const m=new THREE.Mesh(boxGeo3(w,h,d),mat3(color,rough));
   m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;return m;
+}
+
+/* Anillo de energía instanciado: un solo draw call por soldado en vez de
+   12-18 cajas (una por punto de energía), que además proyectaban sombra
+   una a una. El color por estado de vida sale de tres materiales
+   compartidos; el recuento visible es InstancedMesh.count. */
+let _segGeo=null;const _segMats={};
+export function makeEnergySegs3(maxEnergy){
+  if(!_segGeo)_segGeo=sharedAsset3(new THREE.BoxGeometry(0.075,0.028,0.045));
+  if(!_segMats['#69d66f'])_segMats['#69d66f']=sharedAsset3(mat3('#69d66f',0.5));
+  const n=Math.max(1,maxEnergy||1);
+  const mesh=new THREE.InstancedMesh(_segGeo,_segMats['#69d66f'],n);
+  const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),one=new THREE.Vector3(1,1,1);
+  for(let i=0;i<n;i++){
+    const a=-Math.PI/2+i*(Math.PI*2/n);
+    e.set(0,-a,0);q.setFromEuler(e);v.set(Math.cos(a)*0.42,0.035,Math.sin(a)*0.42);
+    m4.compose(v,q,one);mesh.setMatrixAt(i,m4);
+  }
+  mesh.instanceMatrix.needsUpdate=true;
+  mesh.castShadow=false;mesh.receiveShadow=false;
+  mesh.userData.isEnergySegs=true;mesh.userData.maxEnergy=n;
+  return mesh;
+}
+export function updateEnergySegs3(segs,energy,color,alive){
+  if(!segs)return;
+  if(Array.isArray(segs)){segs.forEach((s,i)=>{s.visible=!!alive&&i<energy;if(alive)s.material.color.set(color);});return;}
+  segs.visible=!!alive&&energy>0;
+  segs.count=Math.max(0,Math.min(segs.userData.maxEnergy||0,Math.floor(energy)||0));
+  if(alive&&color){
+    if(!_segMats[color])_segMats[color]=sharedAsset3(mat3(color,0.5));
+    if(segs.material!==_segMats[color])segs.material=_segMats[color];
+  }
 }
 
 export const TEX3={};
@@ -78,7 +131,7 @@ export function procTex3(kind,arg){
       rg2.addColorStop(0.65,'rgba(8,10,8,0.26)');
       rg2.addColorStop(1,'rgba(8,10,8,0)');
       g.fillStyle=rg2;g.fillRect(0,0,S,S);
-      const t=new THREE.CanvasTexture(cv);TEX3[key]=t;return t;
+      const t=new THREE.CanvasTexture(cv);t.userData.sharedAsset=true;TEX3[key]=t;return t;
     }
     if(kind==='wall'){
       g.fillStyle='#868c92';g.fillRect(0,0,S,S);
@@ -140,21 +193,30 @@ export function procTex3(kind,arg){
     tex.colorSpace=THREE.SRGBColorSpace;
     tex.anisotropy=4;
     if(kind==='apron'){tex.wrapS=THREE.RepeatWrapping;tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(5,5);}
-    TEX3[key]=tex;return tex;
+    tex.userData.sharedAsset=true;TEX3[key]=tex;return tex;
   }catch(e){return null;}
 }
 
 export function texMat3(kind,arg,rough){
+  const key=kind+':'+(arg||'')+':'+(rough==null?0.85:rough);
+  if(_texMatCache.has(key))return _texMatCache.get(key);
   const t=procTex3(kind,arg),g=toonGrad3();
-  if(t&&g&&THREE.MeshToonMaterial)return new THREE.MeshToonMaterial({color:0xffffff,map:t,gradientMap:g});
-  if(t)return new THREE.MeshStandardMaterial({color:0xffffff,map:t,roughness:rough==null?0.85:rough,metalness:0.04});
-  return mat3(arg||'#888888',rough);
+  let m;
+  if(t&&g&&THREE.MeshToonMaterial)m=new THREE.MeshToonMaterial({color:0xffffff,map:t,gradientMap:g});
+  else if(t)m=new THREE.MeshStandardMaterial({color:0xffffff,map:t,roughness:rough==null?0.85:rough,metalness:0.04});
+  else m=mat3(arg||'#888888',rough);
+  _texMatCache.set(key,sharedAsset3(m));
+  return m;
 }
 
+const _contactGeoCache=new Map();let _contactMat=null;
 export function makeContactShadow3(radius,y){
   const t=procTex3('shadow');
   if(!t)return null;
-  const m=new THREE.Mesh(new THREE.CircleGeometry(radius||0.44,18),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,opacity:0.86}));
+  const r=radius||0.44;
+  if(!_contactGeoCache.has(r))_contactGeoCache.set(r,sharedAsset3(new THREE.CircleGeometry(r,18)));
+  if(!_contactMat)_contactMat=sharedAsset3(new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,opacity:0.86}));
+  const m=new THREE.Mesh(_contactGeoCache.get(r),_contactMat);
   m.rotation.x=-Math.PI/2;m.position.y=y==null?0.008:y;m.renderOrder=1;
   return m;
 }
@@ -207,7 +269,7 @@ export function camoTexture(){
       for(let k=0;k<7;k++){const a=k/7*Math.PI*2;const rr=r*(0.6+rnd()*0.7);const px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;k?cx.lineTo(px,py):cx.moveTo(px,py);}
       cx.closePath();cx.fill();
     }
-    CAMO_TEX=new THREE.CanvasTexture(cv);CAMO_TEX.colorSpace=THREE.SRGBColorSpace;CAMO_TEX.wrapS=CAMO_TEX.wrapT=THREE.RepeatWrapping;
+    CAMO_TEX=new THREE.CanvasTexture(cv);CAMO_TEX.colorSpace=THREE.SRGBColorSpace;CAMO_TEX.wrapS=CAMO_TEX.wrapT=THREE.RepeatWrapping;CAMO_TEX.userData.sharedAsset=true;
     return CAMO_TEX;
   }catch(e){return null;}
 }
@@ -221,7 +283,7 @@ export function emblemTexture(nation){
     cx.clearRect(0,0,64,64);
     cx.fillStyle='#f7df9a';cx.font='bold 46px serif';cx.textAlign='center';cx.textBaseline='middle';
     cx.fillText(nation.emblem||'★',32,35);
-    const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
+    const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.userData.sharedAsset=true;
     EMBLEM_TEX[nation.id]=t;return t;
   }catch(e){return null;}
 }

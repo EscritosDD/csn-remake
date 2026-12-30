@@ -21,7 +21,7 @@ function previewWeaponBits(weapon,opts){
 export function mapPreviewURL(mapId,defs,geo){
   const def=defs&&defs[mapId]||null;
   const entry=geo&&(geo[def&&def.theme]||geo[mapId])||null;
-  return entry&&entry.top?entry.top:'assets/ui/modo_eliminacion.png';
+  return entry&&entry.top?entry.top:'assets/ui/modo_eliminacion.webp';
 }
 
 function previewEsc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
@@ -43,7 +43,7 @@ export function squadCardMarkup(opts){
   const cover=bits.cover;
   return '<div class="squad-card" data-slot="'+previewEsc(opts.i)+'" data-team="'+previewEsc(opts.team)+'">'+
     '<div class="sq-card-head"><span class="slot-num">'+(opts.i+1)+'</span>'+
-    '<img class="sq-ico" src="'+previewEsc(portrait||(nation?'assets/ui/logo_csn.png':'assets/ui/retrato_capitan.png'))+'" alt=""/>'+
+    '<img class="sq-ico" src="'+previewEsc(portrait||(nation?'assets/ui/logo_csn.webp':'assets/ui/retrato_capitan.png'))+'" alt=""/>'+
     '<div class="sq-id"><b class="sq-role">'+previewEsc(role)+'</b><span class="sq-char">'+previewEsc(opts.fixedDef&&opts.fixedDef.charName||(opts.char&&opts.char.name)||'')+'</span>'+
     '<small class="sq-body">'+previewEsc(body.name||'')+' · '+hp+' PV · '+energy+' ⚡ · mover '+moveCost+' ⚡</small></div></div>'+
     '<div class="sq-weapon"><img class="sq-weapon-cover'+(bits.art?' sq-weapon-art':'')+'" src="'+previewEsc(cover||'')+'" alt=""'+(cover?'':' hidden')+'/>'+
@@ -106,7 +106,7 @@ export function updateSquadCard(row,opts){
   set('.sq-en',energy);
   set('.sq-mv',(body.moveCost||2)+' ⚡');
   const portrait=row.querySelector('.sq-ico');
-  if(portrait)portrait.src=(opts.portraitURL?opts.portraitURL(role,char||opts.fixedDef,opts.skin):'')||(isNationWorld()?'assets/ui/logo_csn.png':'assets/ui/retrato_capitan.png');
+  if(portrait)portrait.src=(opts.portraitURL?opts.portraitURL(role,char||opts.fixedDef,opts.skin):'')||(isNationWorld()?'assets/ui/logo_csn.webp':'assets/ui/retrato_capitan.png');
   const cover=row.querySelector('.sq-weapon-cover');
   if(cover){cover.src=bits.cover||'';cover.hidden=!bits.cover;cover.classList.toggle('sq-weapon-art',!!bits.art);}
   const hpBar=row.querySelector('.sq-bar-hp b'),enBar=row.querySelector('.sq-bar-en b'),mvBar=row.querySelector('.sq-bar-mv b');

@@ -464,14 +464,14 @@ export const CAMPAIGN_DATA_MISSIONS=[
 ];
 
 export const CAMPAIGN_DATA_CHAPTERS=[
-  {name:"Capítulo 1 · Basepack",icon:"assets/ui/modo_eliminacion.png",from:0,to:22},
-  {name:"Capítulo 2 · DLC de Londres",icon:"assets/ui/modo_dominacion.png",from:23,to:37},
-  {name:"Capítulo 3 · Londres en llamas",icon:"assets/ui/modo_eliminacion.png",from:38,to:46},
-  {name:"Capítulo 4 · Operación 2",icon:"assets/ui/modo_baliza.png",from:47,to:55},
-  {name:"Capítulo 5 · Río",icon:"assets/ui/modo_dominacion.png",from:56,to:73},
-  {name:"Capítulo 6 · Río · Refuerzos",icon:"assets/ui/modo_eliminacion.png",from:74,to:82},
-  {name:"Capítulo 7 · Río · DLC",icon:"assets/ui/modo_baliza.png",from:83,to:91},
-  {name:"Capítulo 8 · Pruebas individuales",icon:"assets/ui/modo_eliminacion.png",from:92,to:108}
+  {name:"Capítulo 1 · Basepack",icon:"assets/ui/modo_eliminacion.webp",from:0,to:22},
+  {name:"Capítulo 2 · DLC de Londres",icon:"assets/ui/modo_dominacion.webp",from:23,to:37},
+  {name:"Capítulo 3 · Londres en llamas",icon:"assets/ui/modo_eliminacion.webp",from:38,to:46},
+  {name:"Capítulo 4 · Operación 2",icon:"assets/ui/modo_baliza.webp",from:47,to:55},
+  {name:"Capítulo 5 · Río",icon:"assets/ui/modo_dominacion.webp",from:56,to:73},
+  {name:"Capítulo 6 · Río · Refuerzos",icon:"assets/ui/modo_eliminacion.webp",from:74,to:82},
+  {name:"Capítulo 7 · Río · DLC",icon:"assets/ui/modo_baliza.webp",from:83,to:91},
+  {name:"Capítulo 8 · Pruebas individuales",icon:"assets/ui/modo_eliminacion.webp",from:92,to:108}
 ];
 
 export const RADIO_DATA_LINES={

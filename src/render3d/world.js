@@ -2,7 +2,7 @@ import { secondaryWeaponId } from '../data/nation-kit.js';
 import { hash2 } from '../render2d/tiles.js';
 import { cheb, dist } from '../core-and-audio.js';
 import { WEAPONS, PISTOL } from '../data/weapons.js';
-import { T3, w2cx, w2cz, mat3, box3, TEX3, procTex3, texMat3, makeContactShadow3, skyTheme3, nationTintColor, emblemTexture } from './scene.js';
+import { T3, w2cx, w2cz, mat3, box3, boxGeo3, sharedAsset3, TEX3, procTex3, texMat3, makeContactShadow3, skyTheme3, nationTintColor, emblemTexture } from './scene.js';
 import { makeGunProp3 } from './gun.js';
 import { makeSoldier3 } from './fallback-soldier.js';
 import { REAL } from './assets-real.js';
@@ -23,6 +23,7 @@ function sam3dPropScene(file){
   if(rec)return rec.scene||null;
   SAM3D_PROPS[file]={scene:null,loading:true};
   loadGLB(file).then(glb=>{
+    glb.scene.traverse(o=>{if(o.geometry)o.geometry.userData.sharedAsset=true;const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m)m.userData.sharedAsset=true;});});
     SAM3D_PROPS[file]={scene:glb.scene,loading:false};
     if(G&&G.map&&G.map.id===SAM3D_PROP_MANIFEST.mapId)build3DWorld();
   }).catch(()=>{SAM3D_PROPS[file]={scene:null,loading:false,failed:true};});
@@ -176,8 +177,10 @@ export function build3DWorld(){
     }
   });
   /* zonas de despliegue */
-  const zoneDisc=(list,col)=>{list.forEach(s=>{
-    const p=new THREE.Mesh(new THREE.PlaneGeometry(0.94,0.94),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.13,depthWrite:false}));
+  const discGeo=sharedAsset3(new THREE.PlaneGeometry(0.94,0.94));
+  const discMats={};
+  const zoneDisc=(list,col)=>{if(!discMats[col])discMats[col]=sharedAsset3(new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.13,depthWrite:false}));list.forEach(s=>{
+    const p=new THREE.Mesh(discGeo,discMats[col]);
     p.rotation.x=-Math.PI/2;p.position.set(w2cx(s.x),tileWorldY(s.x,s.y)+0.06,w2cz(s.y));world.add(p);});};
   zoneDisc((G&&G.spawnSlots&&G.spawnSlots.A)||spawnsFor('A'),TEAM_A_HEX);zoneDisc((G&&G.spawnSlots&&G.spawnSlots.B)||spawnsFor('B'),TEAM_B_HEX);
   /* baliza: zona ámbar que pulsa, solo en los modos que la usan */
@@ -189,8 +192,9 @@ export function build3DWorld(){
   if(drawBeacon3){
     const beacon=new THREE.Mesh(new THREE.PlaneGeometry(1.94,1.94),new THREE.MeshBasicMaterial({color:0xf2b234,transparent:true,opacity:0.16,depthWrite:false}));
     beacon.rotation.x=-Math.PI/2;beacon.position.set(w2cx(bx),beaconY,w2cz(by));world.add(beacon);T3.beacon=beacon;
+    const beaconBarMat=sharedAsset3(new THREE.MeshBasicMaterial({color:0xf2b234}));
     [[0,-1.0,2.06,0.07],[0,1.0,2.06,0.07],[-1.0,0,0.07,2.06],[1.0,0,0.07,2.06]].forEach(e=>{
-      const bar=new THREE.Mesh(new THREE.BoxGeometry(e[2],0.035,e[3]),new THREE.MeshBasicMaterial({color:0xf2b234}));
+      const bar=new THREE.Mesh(boxGeo3(e[2],0.035,e[3]),beaconBarMat);
       bar.position.set(w2cx(bx)+e[0],beaconY,w2cz(by)+e[1]);world.add(bar);T3.beaconBars.push(bar);
     });
   }
@@ -219,6 +223,7 @@ export function build3DWorld(){
   const shelfGeo=new THREE.BoxGeometry(0.8,0.56,0.8);
   const barrelGeo=new THREE.CylinderGeometry(0.26,0.26,0.62,18),barrelMat=texMat3('barrel',null,0.55);
   const medGeo=new THREE.BoxGeometry(0.55,0.22,0.4),medMat=texMat3('medkit',null,0.6);
+  const barrelRingGeo=new THREE.TorusGeometry(0.265,0.016,8,24),barrelLidGeo=new THREE.CylinderGeometry(0.24,0.24,0.02,16);
   const sam3dMap=G.map.id===SAM3D_PROP_MANIFEST.mapId;
   G.map.obstacles.forEach(o=>{
     let m=new THREE.Group();m.position.y=tileWorldY(o.x,o.y);
@@ -251,10 +256,11 @@ export function build3DWorld(){
     } else {
     const cyl=new THREE.Mesh(barrelGeo,barrelMat);
     cyl.position.y=0.35;cyl.castShadow=true;cyl.receiveShadow=true;grp.add(cyl);
-    const ring1=new THREE.Mesh(new THREE.TorusGeometry(0.265,0.016,8,24),mat3('#7c1d18',0.5));
+    const ring1=new THREE.Mesh(barrelRingGeo,mat3('#7c1d18',0.5));
     ring1.rotation.x=Math.PI/2;ring1.position.y=0.22;grp.add(ring1);
-    const ring2=ring1.clone();ring2.position.y=0.5;grp.add(ring2);
-    const lid=new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.24,0.02,16),mat3('#e87266',0.45));
+    const ring2=new THREE.Mesh(barrelRingGeo,mat3('#7c1d18',0.5));
+    ring2.rotation.x=Math.PI/2;ring2.position.y=0.5;grp.add(ring2);
+    const lid=new THREE.Mesh(barrelLidGeo,mat3('#e87266',0.45));
     lid.position.y=0.66;grp.add(lid);
     }
     world.add(grp);T3.barrelMeshes.push({b:b,mesh:grp});
@@ -341,10 +347,10 @@ export function rebuildHighlights3(){
   while(T3.hlGroup.children.length){const child=T3.hlGroup.children[0];T3.hlGroup.remove(child);disposeObject3D(child);}
   const u=G.selected;
   if(!u||!u.alive||u.team!==G.turn||G.aiBusy||G.over)return;
-  if(!T3.hlTileGeo)T3.hlTileGeo=new THREE.PlaneGeometry(0.88,0.88);
-  if(!T3.hlRingGeo)T3.hlRingGeo=new THREE.RingGeometry(0.33,0.45,24);
+  if(!T3.hlTileGeo)T3.hlTileGeo=sharedAsset3(new THREE.PlaneGeometry(0.88,0.88));
+  if(!T3.hlRingGeo)T3.hlRingGeo=sharedAsset3(new THREE.RingGeometry(0.33,0.45,24));
   if(!T3.hlMatCache)T3.hlMatCache={};
-  const getMat=(key,col,op,mask)=>{const k=key+':'+col+':'+op+(mask?':'+mask:'');if(!T3.hlMatCache[k]){const mm={color:col,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide};if(mask&&T3.tileMasks&&T3.tileMasks[mask])mm.alphaMap=T3.tileMasks[mask];T3.hlMatCache[k]=new THREE.MeshBasicMaterial(mm);}return T3.hlMatCache[k];};
+  const getMat=(key,col,op,mask)=>{const k=key+':'+col+':'+op+(mask?':'+mask:'');if(!T3.hlMatCache[k]){const mm={color:col,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide};if(mask&&T3.tileMasks&&T3.tileMasks[mask])mm.alphaMap=T3.tileMasks[mask];T3.hlMatCache[k]=sharedAsset3(new THREE.MeshBasicMaterial(mm));}return T3.hlMatCache[k];};
   const addTile=(x,y,key,col,op,mask)=>{
     const p=new THREE.Mesh(T3.hlTileGeo,getMat('t:'+key+(mask?':'+mask:''),col,op,mask));
     p.rotation.x=-Math.PI/2;p.position.set(w2cx(x),tileWorldY(x,y)+0.06,w2cz(y));T3.hlGroup.add(p);

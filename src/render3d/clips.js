@@ -4,6 +4,7 @@ import { shortestArc } from '../core-and-audio.js';
 import { isNationWorld } from '../data/worlds.js';
 import { auNationHit } from '../audio/sound.js';
 import { weaponSignatureForWeapon } from '../data/weapon-identity.js';
+import { updateEnergySegs3 } from './scene.js';
 
 export const CLIPLIB={ready:false,pack:null};
 
@@ -322,7 +323,8 @@ export function driveClipSoldier(un,mesh,t,moving){
   rootBonePositionForClip(rootBase,pelvOff,ud.curDelta,_cv.copy(pelvOff).applyQuaternion(ud.bones[0].quaternion),_cv2);
   ud.bones[0].position.copy(_cv2);
   if(ud.gun&&ud.gun.userData&&ud.gun.userData.flash){const f=Math.min(0.95,(ud._flashPulse||0)*0.95);
-    ud.gun.userData.flash.traverse(o=>{if(o.isMesh&&o.material)o.material.opacity=f;else if(o.isPointLight)o.intensity=f*1.5;});
+    ud.gun.userData.flash.visible=f>0.01;
+    if(f>0.01)ud.gun.userData.flash.traverse(o=>{if(o.isMesh&&o.material)o.material.opacity=f;else if(o.isPointLight)o.intensity=f*1.5;});
   }
   if(ud.hitColor&&_hitWhite&&ud.mesh3.material.color){
     ud.mesh3.material.color.copy(ud.hitColor).lerp(_hitWhite,Math.min(0.55,(ud._hitPulse||0)*0.55));
@@ -332,8 +334,8 @@ export function driveClipSoldier(un,mesh,t,moving){
   if(un.alive){
     const ratio=un.maxHp?un.hp/un.maxHp:1;
     const col=ratio>0.5?'#69d66f':ratio>0.25?'#f2b234':'#ff6b5e';
-    ud.segs.forEach((s,i)=>{s.visible=i<un.energy;s.material.color.set(col);});
+    updateEnergySegs3(ud.segs,un.energy,col,true);
     ud.selRing.visible=(G.selected===un);
     if(ud.selRing.visible&&!REDUCED_MOTION)ud.selRing.rotation.z=t/900;
-  } else {ud.segs.forEach(s=>{s.visible=false;});ud.selRing.visible=false;}
+  } else {updateEnergySegs3(ud.segs,0,null,false);ud.selRing.visible=false;}
 }

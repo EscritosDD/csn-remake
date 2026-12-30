@@ -1,6 +1,6 @@
 import { shadeHex } from '../render2d/sprites.js';
 import { roleLook } from '../data/roles.js';
-import { mat3, box3, makeContactShadow3, soldierColors3 } from './scene.js';
+import { mat3, box3, makeContactShadow3, makeEnergySegs3, soldierColors3 } from './scene.js';
 import { TEAM_A_HEX, TEAM_B_HEX, SELECT_LIME_HEX } from './env.js';
 import { makeGunProp3 } from './gun.js';
 import { isNationWorld } from '../data/worlds.js';
@@ -18,12 +18,7 @@ export function makeSoldier3(un){
   base.position.y=0.02;base.receiveShadow=true;g.add(base);
   const chev=new THREE.Mesh(new THREE.ConeGeometry(0.085,0.14,3),new THREE.MeshBasicMaterial({color:un.team==='A'?TEAM_A_HEX:TEAM_B_HEX}));
   chev.rotation.z=-Math.PI/2;chev.scale.set(0.28,1,1);chev.position.set(0.37,0.036,0);g.add(chev);
-  const segs=[];
-  for(let i=0;i<un.maxEnergy;i++){
-    const a=-Math.PI/2+i*(Math.PI*2/un.maxEnergy);
-    const s=box3(0.075,0.028,0.045,'#69d66f',Math.cos(a)*0.42,0.035,Math.sin(a)*0.42,0.5);
-    s.rotation.y=-a;g.add(s);segs.push(s);
-  }
+  const segs=makeEnergySegs3(un.maxEnergy);g.add(segs);
   const selRing=new THREE.Mesh(new THREE.TorusGeometry(0.5,0.016,8,40),new THREE.MeshBasicMaterial({color:SELECT_LIME_HEX}));
   selRing.rotation.x=Math.PI/2;selRing.position.y=0.03;selRing.visible=false;g.add(selRing);
   /* cuerpo articulado: caderas, hombros, cuello y arma con pivote propio.

@@ -47,7 +47,7 @@ export function campaignObjectiveLabel(objective){
 
 export function campaignMissionCardMarkup(mission,index,state,stars,thumb){
   const m=mission||{},locked=state==='locked';
-  const src=tallyEsc(thumb||'assets/ui/modo_eliminacion.png');
+  const src=tallyEsc(thumb||'assets/ui/modo_eliminacion.webp');
   return '<button class="campaign-mission '+tallyEsc(state||'locked')+'" type="button" data-campaign-index="'+index+'"'+(locked?' disabled':'')+'>'+
     '<span class="mission-thumb"><img src="'+src+'" alt=""/></span>'+
     '<span class="mission-num">'+(state==='done'?'✓':(index+1))+'</span>'+

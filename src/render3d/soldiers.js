@@ -1,6 +1,6 @@
 import { shadeHex } from '../render2d/sprites.js';
 import { ROLES, gameplayModelPresentation } from '../data/roles.js';
-import { mat3, box3, makeContactShadow3, nationTintColor, camoTexture, emblemTexture, soldierColors3, toonGrad3 } from './scene.js';
+import { mat3, box3, makeContactShadow3, makeEnergySegs3, sharedAsset3, nationTintColor, camoTexture, emblemTexture, soldierColors3, toonGrad3 } from './scene.js';
 import { TEAM_A_HEX, TEAM_B_HEX, TEAM_B, SELECT_LIME_HEX } from './env.js';
 import { makeGunAnchor, attachRealGun } from './assets-weapons.js';
 import { attachNationGunTint } from './nation-gun.js';
@@ -12,27 +12,39 @@ import { isNationWorld } from '../data/worlds.js';
 import { makeRoleTeamLabel } from './role-label.js';
 import { makeSoldier3 } from './fallback-soldier.js';
 
+/* Piezas auxiliares compartidas entre los 8-10 soldados (ciclo 6):
+   anillo de rol, disco, flecha y anillo de selección usan la misma
+   geometría y material por color. El arco de vida no se comparte
+   porque su drawRange es por soldado. */
+const _auxGeo={},_auxMat={};
+function auxGeo(key,make){if(!_auxGeo[key])_auxGeo[key]=sharedAsset3(make());return _auxGeo[key];}
+function auxMat(key,make){if(!_auxMat[key])_auxMat[key]=sharedAsset3(make());return _auxMat[key];}
+function soldierBase3(un,c){
+  const hpArc=new THREE.Mesh(new THREE.RingGeometry(0.44,0.54,64,1,0,Math.PI*2),
+    auxMat('hp:'+un.team,()=>new THREE.MeshBasicMaterial({color:un.team==='A'?TEAM_A_HEX:TEAM_B_HEX,transparent:true,opacity:0.92,side:THREE.DoubleSide,depthWrite:false})));
+  hpArc.rotation.x=-Math.PI/2;hpArc.position.y=0.05;
+  const roleRing=new THREE.Mesh(auxGeo('roleRing',()=>new THREE.RingGeometry(0.36,0.405,48,1,0,Math.PI*2)),
+    auxMat('role:'+c.role,()=>new THREE.MeshBasicMaterial({color:new THREE.Color(c.role),transparent:true,opacity:0.85,side:THREE.DoubleSide,depthWrite:false})));
+  roleRing.rotation.x=-Math.PI/2;roleRing.position.y=0.055;
+  const base=new THREE.Mesh(auxGeo('base',()=>new THREE.CylinderGeometry(0.31,0.34,0.035,24)),mat3(c.team,0.6));
+  base.position.y=0.02;base.receiveShadow=true;
+  const chev=new THREE.Mesh(auxGeo('chev',()=>new THREE.ConeGeometry(0.085,0.14,3)),
+    auxMat('chev:'+un.team,()=>new THREE.MeshBasicMaterial({color:un.team==='A'?TEAM_A_HEX:TEAM_B_HEX})));
+  chev.rotation.z=-Math.PI/2;chev.scale.set(0.28,1,1);chev.position.set(0.37,0.036,0);
+  const selRing=new THREE.Mesh(auxGeo('selRing',()=>new THREE.TorusGeometry(0.5,0.016,8,40)),
+    auxMat('selRing',()=>new THREE.MeshBasicMaterial({color:SELECT_LIME_HEX})));
+  selRing.rotation.x=Math.PI/2;selRing.position.y=0.03;selRing.visible=false;
+  return {hpArc,roleRing,base,chev,segs:makeEnergySegs3(un.maxEnergy),selRing};
+}
+
 export function makeGlbSoldier3(un){
   const actor=un.glbActor;
   if(!actor||!actor.root)return null;
   const c=soldierColors3(un),g=new THREE.Group();
   g.scale.setScalar(1.15);
-  const hpArc=new THREE.Mesh(new THREE.RingGeometry(0.44,0.54,64,1,0,Math.PI*2),new THREE.MeshBasicMaterial({color:un.team==='A'?TEAM_A_HEX:TEAM_B_HEX,transparent:true,opacity:0.92,side:THREE.DoubleSide,depthWrite:false}));
-  hpArc.rotation.x=-Math.PI/2;hpArc.position.y=0.05;g.add(hpArc);
-  const roleRing=new THREE.Mesh(new THREE.RingGeometry(0.36,0.405,48,1,0,Math.PI*2),new THREE.MeshBasicMaterial({color:new THREE.Color(c.role),transparent:true,opacity:0.85,side:THREE.DoubleSide,depthWrite:false}));
-  roleRing.rotation.x=-Math.PI/2;roleRing.position.y=0.055;g.add(roleRing);
+  const {hpArc,roleRing,base,chev,segs,selRing}=soldierBase3(un,c);
+  g.add(hpArc,roleRing,base,chev,segs,selRing);
   const shadow=makeContactShadow3(0.42,0.008);if(shadow)g.add(shadow);
-  g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.31,0.34,0.035,24),mat3(c.team,0.6)));
-  const chev=new THREE.Mesh(new THREE.ConeGeometry(0.085,0.14,3),new THREE.MeshBasicMaterial({color:un.team==='A'?TEAM_A_HEX:TEAM_B_HEX}));
-  chev.rotation.z=-Math.PI/2;chev.scale.set(0.28,1,1);chev.position.set(0.37,0.036,0);g.add(chev);
-  const segs=[];
-  for(let i=0;i<un.maxEnergy;i++){
-    const a=-Math.PI/2+i*(Math.PI*2/un.maxEnergy);
-    const s=box3(0.075,0.028,0.045,'#69d66f',Math.cos(a)*0.42,0.035,Math.sin(a)*0.42,0.5);
-    s.rotation.y=-a;g.add(s);segs.push(s);
-  }
-  const selRing=new THREE.Mesh(new THREE.TorusGeometry(0.5,0.016,8,40),new THREE.MeshBasicMaterial({color:SELECT_LIME_HEX}));
-  selRing.rotation.x=Math.PI/2;selRing.position.y=0.03;selRing.visible=false;g.add(selRing);
   const spin=new THREE.Group();spin.rotation.y=Math.PI/2;g.add(spin);spin.add(actor.root);
   if(isNationWorld()){const lbl=makeRoleTeamLabel(un);if(lbl)g.add(lbl);}
   g.userData.hpArc=hpArc;g.userData.segs=segs;g.userData.selRing=selRing;g.userData.baseChev=chev;
@@ -49,24 +61,11 @@ export function makeRealSoldier3(un){
   g.scale.setScalar(1.15); /* soldados un poco mas grandes que una casilla, como el original */
   /* Arco de vida en el suelo (verde el jugador, azul el rival): media luna
      por PV con drawRange sobre un anillo de 64 segmentos. */
-  const hpArc=new THREE.Mesh(new THREE.RingGeometry(0.44,0.54,64,1,0,Math.PI*2),new THREE.MeshBasicMaterial({color:un.team==='A'?TEAM_A_HEX:TEAM_B_HEX,transparent:true,opacity:0.92,side:THREE.DoubleSide,depthWrite:false}));
-  hpArc.rotation.x=-Math.PI/2;hpArc.position.y=0.05;g.add(hpArc);g.userData.hpArc=hpArc;
-  /* Anillo fino del color del rol: distingue a cada especialista de un vistazo. */
-  const roleRing=new THREE.Mesh(new THREE.RingGeometry(0.36,0.405,48,1,0,Math.PI*2),new THREE.MeshBasicMaterial({color:new THREE.Color(c.role),transparent:true,opacity:0.85,side:THREE.DoubleSide,depthWrite:false}));
-  roleRing.rotation.x=-Math.PI/2;roleRing.position.y=0.055;g.add(roleRing);
+  /* Arco de vida, anillo de rol, disco, flecha, energía instanciada y
+     anillo de selección compartidos (ver soldierBase3). */
+  const {hpArc,roleRing,base,chev,segs,selRing}=soldierBase3(un,c);
+  g.add(hpArc,roleRing,base,chev,segs,selRing);g.userData.hpArc=hpArc;
   const contactSh=makeContactShadow3(0.42,0.008);if(contactSh)g.add(contactSh);
-  const base=new THREE.Mesh(new THREE.CylinderGeometry(0.31,0.34,0.035,24),mat3(c.team,0.6));
-  base.position.y=0.02;base.receiveShadow=true;g.add(base);
-  const chev=new THREE.Mesh(new THREE.ConeGeometry(0.085,0.14,3),new THREE.MeshBasicMaterial({color:un.team==='A'?TEAM_A_HEX:TEAM_B_HEX}));
-  chev.rotation.z=-Math.PI/2;chev.scale.set(0.28,1,1);chev.position.set(0.37,0.036,0);g.add(chev);
-  const segs=[];
-  for(let i=0;i<un.maxEnergy;i++){
-    const a=-Math.PI/2+i*(Math.PI*2/un.maxEnergy);
-    const s=box3(0.075,0.028,0.045,'#69d66f',Math.cos(a)*0.42,0.035,Math.sin(a)*0.42,0.5);
-    s.rotation.y=-a;g.add(s);segs.push(s);
-  }
-  const selRing=new THREE.Mesh(new THREE.TorusGeometry(0.5,0.016,8,40),new THREE.MeshBasicMaterial({color:SELECT_LIME_HEX}));
-  selRing.rotation.x=Math.PI/2;selRing.position.y=0.03;selRing.visible=false;g.add(selRing);
   /* la malla real, colgando del giro de ejes: el espacio del IPA es Z
      arriba; el grupo spin+tilt lo deja Y arriba y mirando a +X, y el
      esqueleto va dentro, así que huesos y malla comparten el giro. */
@@ -106,7 +105,9 @@ export function makeRealSoldier3(un){
      para el look cel del original, con la textura real del IPA. Si algo
      fallara, se queda el material estándar de siempre. */
   const gradTex=toonGrad3();
-  const materialSide=presentation.twoSided?THREE.DoubleSide:THREE.FrontSide;
+  /* El patrón es malla cerrada y en el visor ya va a una cara: en
+     partida la doble cara solo costaba fragmento y sombra. */
+  const materialSide=pattern?THREE.FrontSide:(presentation.twoSided?THREE.DoubleSide:THREE.FrontSide);
   const mat=pattern?patternMaterial(pattern,materialSide)
     :presentation.preserveTexture
     ?new THREE.MeshStandardMaterial({map:roleTex,roughness:0.82,metalness:0.02,side:materialSide})
@@ -141,6 +142,16 @@ export function makeRealSoldier3(un){
   if(mesh.isSkinnedMesh)mesh.bind(skeleton,new THREE.Matrix4());
   tilt.add(mesh);
   const gun=makeGunAnchor(un);gun.position.set(0.14,0.62,-0.02);g.add(gun);
+  if(nation&&gun.userData.flash){
+    /* Fogonazo oculto hasta disparar (antes tres planos transparentes
+       por soldado se dibujaban siempre) y sin luz puntual por soldado:
+       diez PointLight de intensidad cero entraban en el shader de
+       todos los materiales. El Archivo conserva su fogonazo entero. */
+    gun.userData.flash.visible=false;
+    const flashLight=gun.userData.flashLight;
+    if(flashLight&&flashLight.parent)flashLight.parent.remove(flashLight);
+    gun.userData.flashLight=null;
+  }
   if(nation||un.weapon===PATTERN_WEAPON_ID)attachPatternGun(un,gun,'partida');else{attachRealGun(un,gun);attachNationGunTint(un,gun);}
   if(nation){const lbl=makeRoleTeamLabel(un);if(lbl)g.add(lbl);}
   /* Mochila de rol, construida en código a la espalda (el frente del grupo

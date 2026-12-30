@@ -1,5 +1,14 @@
+/* Liberación real (ciclo 6): antes solo se liberaba lo marcado glbOwned
+   y cada reconstrucción del mundo dejaba en GPU las geometrías,
+   materiales y texturas de la anterior (rótulos de rol, suelo, anillos).
+   Ahora se libera todo lo no compartido. Lo compartido lleva
+   userData.sharedAsset (cachés de scene.js, patrón, rótulos, suelo
+   procedural) y el arma del Archivo cuelga de un subárbol isRealGun
+   cuyo original vive en la caché bloqueada de assets-weapons.js: ese
+   subárbol no se toca. Liberar de más solo costaría re-subir a GPU,
+   porque Three conserva los datos en CPU; liberar de menos filtra. */
 export function disposeObject3D(root){
-  const geometries=new Set(),materials=new Set(),textures=new Set();
+  const geometries=new Set(),materials=new Set(),textures=new Set(),skeletons=new Set();
   const collectTexture=value=>{if(value&&value.isTexture)textures.add(value);};
   const collectMaterial=material=>{
     if(!material||materials.has(material))return;
@@ -11,16 +20,30 @@ export function disposeObject3D(root){
     }
     if(material.uniforms)for(const key in material.uniforms)collectTexture(material.uniforms[key]&&material.uniforms[key].value);
   };
-  root&&root.traverse&&root.traverse(object=>{
+  const walk=object=>{
+    if(!object)return;
+    if(object.userData&&object.userData.isRealGun&&!object.userData.pattern)return;
     if(object.geometry)geometries.add(object.geometry);
+    if(object.isSkinnedMesh&&object.skeleton)skeletons.add(object.skeleton);
     const material=object.material;
     if(Array.isArray(material))material.forEach(collectMaterial);
     else collectMaterial(material);
-  });
-  textures.forEach(texture=>{if(texture.userData&&texture.userData.glbOwned&&!texture.userData.sharedAsset&&typeof texture.dispose==='function')texture.dispose();});
-  materials.forEach(material=>{if(material.userData&&material.userData.glbOwned&&typeof material.dispose==='function')material.dispose();});
-  geometries.forEach(geometry=>{if(geometry.userData&&geometry.userData.glbOwned&&typeof geometry.dispose==='function')geometry.dispose();});
-  return {geometries:geometries.size,materials:materials.size,textures:textures.size};
+    (object.children||[]).forEach(walk);
+  };
+  walk(root);
+  let disposed=0;
+  const release=(set,keepShared)=>{
+    set.forEach(item=>{
+      if(keepShared&&item.userData&&item.userData.sharedAsset)return;
+      if(item.userData&&item.userData.glbOwned===false)return;
+      if(typeof item.dispose==='function'){item.dispose();disposed++;}
+    });
+  };
+  release(textures,true);
+  release(materials,true);
+  release(geometries,true);
+  skeletons.forEach(skeleton=>{if(typeof skeleton.dispose==='function')skeleton.dispose();});
+  return {geometries:geometries.size,materials:materials.size,textures:textures.size,disposed:disposed};
 }
 
 export class AssetCache{

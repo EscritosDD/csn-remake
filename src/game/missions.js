@@ -439,7 +439,7 @@ export function endGame(winner,reason){
       +(packAward.awards.length?'<button class="btn big" id="resOpenPack" type="button">Abrir paquete ganado</button>':'')
       +'<button class="btn big" id="resExplore" type="button">Seguir explorando</button>'
     : campaignButtons+'<button class="btn primary big" id="resMenu" type="button">Volver al menú</button>'+(G.mode==='campana'||G.mode==='tutorial'||G.mode==='historia'?'':'<button class="btn big" id="resRematch" type="button">Revancha</button>');
-  showModal(resultMarkup({winner:winner,round:G.round,modeLabel:modeLabel,art:'assets/ui/'+modeArt+'.png',title:title,reason:reason,extra:extra,survivors:debrief?'':survivors,table:debrief?'':resTable,squadLine:debrief?'':squadLine,buttons:endButtons}));
+  showModal(resultMarkup({winner:winner,round:G.round,modeLabel:modeLabel,art:'assets/ui/'+modeArt+'.webp',title:title,reason:reason,extra:extra,survivors:debrief?'':survivors,table:debrief?'':resTable,squadLine:debrief?'':squadLine,buttons:endButtons}));
   const wire=(id,fn)=>{const b=document.getElementById(id);if(b)b.onclick=fn;};
   const idx=G.mode==='campana'?G.campaignMission:0;
   wire('resNext',()=>{closeModal();deployMission(idx+1);});

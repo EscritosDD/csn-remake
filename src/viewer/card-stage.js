@@ -122,6 +122,10 @@ function applyThumb(box,url){
 }
 
 function thumbKey(spec){
+  /* Los 7 roles de Nación comparten cuerpo patrón y Barrett en testeo:
+     una sola miniatura para las siete tarjetas, no siete renders del
+     LOD alto (90.000 triángulos y 5 pasadas con readPixels cada uno). */
+  if(spec.pattern&&spec.kind==='roles')return 'pattern-role|'+(spec.weapon||'');
   return [spec.kind,spec.key,spec.skinIndex||0,spec.weapon||'',spec.file||''].join('|');
 }
 
@@ -145,7 +149,11 @@ export function computeAccurateBounds(model){
     const weights=skinned&&!native?object.geometry.attributes.skinWeight:null;
     if(skinned&&!native&&(!indices||!weights))return;
     if(skinned)inverse.copy(object.bindMatrixInverse);
-    for(let i=0;i<position.count;i++){
+    /* Muestreo para modelos grandes: el encuadre fino ya lo corrigen
+       las pasadas de bbox sobre píxeles; recorrer 42.453 vértices con
+       skinning por miniatura y por montaje era coste puro de CPU. */
+    const stride=Math.max(1,Math.ceil(position.count/6000));
+    for(let i=0;i<position.count;i+=stride){
       if(native){object.getVertexPosition(i,world);world.applyMatrix4(object.matrixWorld);}
       else if(skinned){
         base.fromBufferAttribute(position,i).applyMatrix4(object.bindMatrix);
@@ -323,9 +331,18 @@ function pump(){
         const model=await builder(task.spec);
         if(paused||!task.box.isConnected)continue;
         const url=model?renderThumbnail(task.spec,model):null;
-        if(url){thumbs.set(task.key,url);applyThumb(task.box,url);}
+        if(url){
+          thumbs.set(task.key,url);applyThumb(task.box,url);
+          /* La misma miniatura sirve a las demás tarjetas en espera
+             con la misma clave (los 7 roles patrón). */
+          for(const other of queue)if(other.key===task.key&&other.box&&other.box.isConnected)applyThumb(other.box,url);
+          for(let i=queue.length-1;i>=0;i--)if(queue[i].key===task.key)queue.splice(i,1);
+        }
         else retryThumb(task);
       }catch(error){retryThumb(task);}
+      /* Ceder el hilo entre miniaturas: cada una renderiza 5 pasadas
+         síncronas y encadenarlas congelaba el scroll en tablet. */
+      await new Promise(resolve=>setTimeout(resolve,0));
     }
     pumping=false;
     if(!paused&&queue.length)setTimeout(pump,Math.max(40,retryAt-Date.now()));
@@ -395,8 +412,13 @@ export function registerCardBox(box,spec){
   const img=box.querySelector('.card-3d-thumb');
   if(img&&!img.classList.contains('is-loading'))img.classList.add('is-loading');
   if(previous&&thumbKey(previous)!==thumbKey(spec))thumbs.delete(thumbKey(previous));
-  queueThumb(box,spec);
+  /* Carga diferida real (ciclo 6): antes se encolaba al registrar,
+     así que al arrancar se descargaba el LOD alto del patrón
+     (4,04 MB) y se renderizaban las tarjetas de Tropas aunque la
+     pantalla estuviera oculta. Ahora manda el IntersectionObserver;
+     sin él (navegador viejo) se encola como antes. */
   if(observer)observer.observe(box);
+  else queueThumb(box,spec);
 }
 
 export function mountStageInto(box,spec){

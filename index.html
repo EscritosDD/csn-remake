@@ -19,7 +19,7 @@
 </head>
 <body>
 <div class="topbar"><div class="topbar-in">
-  <div class="brand"><img class="brand-logo" src="assets/ui/logo_csn.png" alt="CSN — Chess Soldier Nation"/><div><b>CSN · CHESS SOLDIER NATION</b><small id="brandSub">Táctica por turnos en cuadrícula · 6 mapas propios · 105 armas propias</small></div></div>
+  <div class="brand"><img class="brand-logo" src="assets/ui/logo_csn.webp" alt="CSN — Chess Soldier Nation"/><div><b>CSN · CHESS SOLDIER NATION</b><small id="brandSub">Táctica por turnos en cuadrícula · 6 mapas propios · 105 armas propias</small></div></div>
   <div class="step-chip" id="stepHint" aria-live="polite" data-step="world"><span class="step-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="step-count" id="stepCount">1/5</span><b id="stepLabel">Mundo</b><span class="step-detail" id="stepDetail"></span></div>
   <div class="nation-chip" id="nationChip" style="display:none"></div>
   <nav class="tabs" id="mainTabs" style="display:none">
@@ -93,7 +93,7 @@
           <div class="arcade-hero-chips"><span>13 tableros</span><span>109 misiones</span><span>40 clips IPA</span></div>
         </div>
         <article class="arcade-campaign-card" id="heroCampaignCard" data-world-original-only>
-          <img src="assets/maps/skirmish03_top.jpg" alt="Skirmish_03 · Londres"/>
+          <img loading="lazy" decoding="async" src="assets/maps/skirmish03_top.jpg" alt="Skirmish_03 · Londres"/>
           <div class="arcade-campaign-body">
             <span class="tag amber">Archivo original · Operación Londres</span>
             <h2>Operación Londres</h2>
@@ -207,7 +207,7 @@
         </div>
         <div class="radio-strip"><div id="campaignRadio" style="flex:1"></div><button class="btn small" id="campaignRadioNext" type="button">Siguiente línea</button></div>
         <article class="dave-card" id="daveCard">
-          <img src="assets/ui/orig/Class_Commander_alpha.png" alt="Hipster Dave"/>
+          <img loading="lazy" decoding="async" src="assets/ui/orig/Class_Commander_alpha.png" alt="Hipster Dave"/>
           <div><span class="tag amber">Fase 0 · Entrenamiento</span><h3>Hipster Dave</h3><p class="sub" id="campaignDaveLine"></p><button class="btn small" id="tutorialBtn" type="button">Instrucción de Dave</button></div>
         </article>
         <div class="campaign-list" id="campaignList"></div>
@@ -219,7 +219,7 @@
     <!-- SETUP -->
     <div id="setupArea" class="setupAreaCompact" style="display:none;margin-top:18px">
       <div class="panel">
-        <div class="setupHead"><img id="setupArt" src="assets/ui/modo_eliminacion.png" alt=""/><div><h2 id="setupTitle">Configurar partida</h2><p class="sub" id="setupSub"></p></div></div>
+        <div class="setupHead"><img id="setupArt" loading="lazy" decoding="async" src="assets/ui/modo_eliminacion.webp" alt=""/><div><h2 id="setupTitle">Configurar partida</h2><p class="sub" id="setupSub"></p></div></div>
         <div class="setup-map-preview" id="setupMapPreview"></div>
         <div><span class="help-tip-wrap help-tip-inline"><button type="button" class="help-tip" aria-label="Ayuda: configurador de partida" aria-expanded="false" aria-controls="helpConfigurador">?</button><span class="help-banner" id="helpConfigurador" role="tooltip" hidden>Paso 4 de 5. Revisa mapa, rival y escuadra. Cuando estés listo, pulsa «Desplegar y jugar».</span></span></div>
         <label class="f">1 · Mapa</label>
@@ -534,6 +534,6 @@
 
 <script type="module" src="./src/main.js"></script>
 <script type="module" src="./src/viewer/main.js"></script>
-<div id="bootScreen"><div class="bootArt"></div><div class="bootBox"><img src="assets/ui/logo_csn.png" alt="CSN"/><div class="bootBar"><i id="bootFill"></i></div><p class="sub" id="bootMsg" style="color:#cfd6c8">Cargando el tablero, los soldados y los mapas…</p></div></div>
+<div id="bootScreen"><div class="bootArt"></div><div class="bootBox"><img src="assets/ui/logo_csn.webp" alt="CSN"/><div class="bootBar"><i id="bootFill"></i></div><p class="sub" id="bootMsg" style="color:#cfd6c8">Cargando el tablero, los soldados y los mapas…</p></div></div>
 </body>
 </html>

@@ -2,7 +2,7 @@ import { NATIONS } from '../data/nations.js';
 import { ROLES } from '../data/roles.js';
 import { hash2, REDUCED_MOTION, FX } from '../render2d/index.js';
 import { isNationWorld } from '../data/worlds.js';
-import { isSoftwareGL3, isMobileGL3, skyTheme3, texMat3, mat3, box3, makeContactShadow3, makeSoldier3, makeRealSoldier3, REAL, CLIPLIB, driveClipSoldier, driveRealSoldier, drivePatternSoldier, fitLiveGun3 } from '../render3d/index.js';
+import { isSoftwareGL3, isMobileGL3, skyTheme3, texMat3, mat3, box3, makeContactShadow3, makeSoldier3, makeRealSoldier3, REAL, CLIPLIB, disposeObject3D, driveClipSoldier, driveRealSoldier, drivePatternSoldier, fitLiveGun3 } from '../render3d/index.js';
 
 export let DEMO=null;
 let demoNation=null;
@@ -116,6 +116,7 @@ export function rebuildDemo(){
   if(!DEMO)return;
   const wrap=document.getElementById('demoWrap');
   if(wrap&&DEMO.renderer&&DEMO.renderer.domElement&&DEMO.renderer.domElement.parentNode===wrap)wrap.removeChild(DEMO.renderer.domElement);
+  if(DEMO.stage)disposeObject3D(DEMO.stage);
   if(DEMO.renderer)DEMO.renderer.dispose();
   DEMO=null;buildDemo();
 }

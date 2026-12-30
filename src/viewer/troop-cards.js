@@ -36,7 +36,7 @@ function tcTroopCardHTML(entry,index){
   const profile=originalWeaponProfile(weaponFile);
   const skinIndex=Math.min(saved.skinIndex||0,Math.max(0,(entry.skins||[]).length-1));
   const skin=entry.skins&&entry.skins[skinIndex];
-  const spec={kind:'roles',key:entry.key,skinIndex,weapon,file:entry.file||'',label:entry.label,inspect:true};
+  const spec={kind:'roles',key:entry.key,skinIndex,weapon,file:entry.file||'',label:entry.label,inspect:true,pattern:!!entry.pattern};
   return '<article class="catalog-card troop-card has-help" data-origin="'+origin+'" data-role="'+tcEsc(entry.role||'')+'" data-troop-key="'+tcEsc(entry.key)+'">'+
     helpTipMarkup('tropa: '+entry.label,(entry.bio||'')+(entry.pattern?' Cuerpo patrón de Nación en LOD alto.':csn?' Cuerpo patrón Tripo compartido en testeo, con su Antimaterial Barrett M82-Air.':''))+
     '<header><span class="tag'+(csn?'':' amber')+'">'+origin+'</span><span class="catalog-count">'+String(index+1).padStart(2,'0')+'</span></header>'+

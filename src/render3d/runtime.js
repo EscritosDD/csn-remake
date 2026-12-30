@@ -1,4 +1,4 @@
-import { VIEW_MODE, T3, w2cx, w2cz, init3D, setViewMode, build3DWorld, rebuildDyn3, rebuildHighlights3, updateHover3D, tickFx3D, updateUnitHuds3D, driveClipSoldier, driveRealSoldier, drivePatternSoldier, fitLiveGun3, updateGlbActor, crossFadeTo, CLIPLIB, CLIP_EVENT_LOG, skState, arcadeFxStats, TEAM_A_HEX, TEAM_B_HEX } from './index.js';
+import { VIEW_MODE, T3, w2cx, w2cz, init3D, setViewMode, build3DWorld, rebuildDyn3, rebuildHighlights3, updateHover3D, tickFx3D, updateUnitHuds3D, driveClipSoldier, driveRealSoldier, drivePatternSoldier, fitLiveGun3, updateGlbActor, crossFadeTo, CLIPLIB, CLIP_EVENT_LOG, skState, arcadeFxStats, updateEnergySegs3, TEAM_A_HEX, TEAM_B_HEX } from './index.js';
 import { REDUCED_MOTION, FX } from '../render2d/index.js';
 import { domControl } from '../ui/index.js';
 import { tileWorldY } from '../game/index.js';
@@ -120,12 +120,12 @@ const {G,hoverTile,advanceUnitYaw,TURRET_POS}=ctx;
       mesh.traverse(o=>{if(o.material&&o.material.transparent)o.opacity=un.invisible?0.45:1;});
       const ratio=un.maxHp?un.hp/un.maxHp:1;
       const col=ratio>0.5?'#69d66f':ratio>0.25?'#f2b234':'#ff6b5e';
-      ud.segs.forEach((s,i)=>{s.visible=i<un.energy;s.material.color.set(col);});
+      updateEnergySegs3(ud.segs,un.energy,col,true);
       ud.selRing.visible=(G.selected===un);
       if(ud.selRing.visible&&!REDUCED_MOTION)ud.selRing.rotation.z=t/900;
     } else {
       ud.body.rotation.z=1.35;ud.body.position.y=-0.32;
-      ud.segs.forEach(s=>{s.visible=false;});
+      updateEnergySegs3(ud.segs,0,null,false);
       ud.selRing.visible=false;
     }
   });
@@ -133,7 +133,10 @@ const {G,hoverTile,advanceUnitYaw,TURRET_POS}=ctx;
   if(!T3.isSw||t-T3.lastRender>=34||T3.fxItems.length>0||FX.shake>0.4){
     T3.lastRender=t;
     T3.renderer.render(T3.scene,T3.camera);
+    /* El panel mide fotogramas presentados, no vueltas de rAF: en
+       WebGL por software el render va a ~28 fps y contar rAF
+       inflaba el FPS que Dani leería en su tablet. */
+    recordPerfFrame(t);
   }
-  recordPerfFrame(t);
   try{const _s=skState(G.map.theme);window.__csn3d={theme:G.map.theme,geo:!!(_s&&_s.ready),units:T3.units?T3.units.size:0,tris:T3.renderer.info.render.triangles,calls:T3.renderer.info.render.calls,sw:T3.isSw,frame:((window.__csn3d&&window.__csn3d.frame)||0)+1,ev:CLIP_EVENT_LOG.length,evLast:CLIP_EVENT_LOG[CLIP_EVENT_LOG.length-1]||null,exp:T3.renderer.toneMappingExposure,rim:!!T3.rim,arc:arcadeFxStats()};}catch(e){}
 }

@@ -81,6 +81,7 @@ async function loadBodyRecord(spec){
   if(scale!==1)geo.scale(scale,scale,scale);
   const data=valid&&scale!==1?scaleRigForGeometry(rig,scale,THREE).rig:(valid?rig:null);
   if(!data)return null;
+  geo.userData.sharedAsset=true;
   const rec={data,geo,tex:(spec.texture&&REAL.castTex[spec.texture])||null,charName:spec.charName};
   REAL.byBody[spec.key]=rec;
   return rec;
@@ -134,6 +135,7 @@ export function loadOriginalSoldierAssets(ctx={}){
   fetch('assets/soldier_scales.json').then(r=>r.json()).then(sc=>{ROLE_SCALES=sc||{};}).catch(err=>console.error('[loadOriginalSoldierAssets:escalas]',err));
   fetch('assets/soldier_clips.json').then(r=>{if(!r.ok)throw new Error('clips');return r.json();}).then(pack=>{CLIPLIB.pack=pack;CLIPLIB.ready=true;}).catch(err=>console.error('[loadOriginalSoldierAssets:clips]',err));
   const texLoad=(path)=>new Promise(res=>{new THREE.TextureLoader().load(path,t=>{
+    t.userData.sharedAsset=true;
     t.colorSpace=THREE.SRGBColorSpace;t.generateMipmaps=false;
     t.minFilter=THREE.LinearFilter;t.magFilter=THREE.LinearFilter;
     t.wrapS=THREE.ClampToEdgeWrapping;t.wrapT=THREE.ClampToEdgeWrapping;
@@ -144,7 +146,7 @@ export function loadOriginalSoldierAssets(ctx={}){
     fetch('assets/soldier/'+file+'_rig.json').then(r=>{if(!r.ok)throw new Error('rig');return r.json();}),
     texLoad('assets/soldier/'+file+'_tex.png')
   ]).then(([objTxt,data,tex])=>{
-    const geo=parseOBJ3(objTxt,data);
+    const geo=parseOBJ3(objTxt,data);geo.userData.sharedAsset=true;
     REAL.byRole[role]={data:data,geo:geo,tex:tex};
     return role;
   }).catch(()=>null);
@@ -153,7 +155,7 @@ export function loadOriginalSoldierAssets(ctx={}){
     fetch('assets/soldier_rig.json').then(r=>{if(!r.ok)throw new Error('rig');return r.json();}),
     texLoad('assets/soldier/outfits/base.png')
   ]).then(([objTxt,data,baseTex])=>{
-    REAL.data=data;REAL.geo=parseOBJ3(objTxt,data);REAL.tex=baseTex||null;REAL.ready=true;
+    REAL.data=data;REAL.geo=parseOBJ3(objTxt,data);REAL.geo.userData.sharedAsset=true;REAL.tex=baseTex||null;REAL.ready=true;
     return Promise.all(Object.entries(ROLE_MODEL_FILES).map(([role,file])=>loadRole(role,file)));
   }).then(list=>{
     return Promise.all(Object.entries(ROLE_OUTFIT_FILES).map(([role,file])=>

@@ -67,7 +67,7 @@ export function init3D(){
   /* Máscaras de casilla del original (floortile_*, 256×256, blancas sobre negro: el color lo pone el material, como alphaMap). */
   T3.tileMasks={};
   ['attack','placement','heal','aoe','returnfire','willattack'].forEach(function(mk){
-    new THREE.TextureLoader().load('assets/ui/orig/floortile_'+mk+'_alpha.png',function(tx){tx.colorSpace=THREE.SRGBColorSpace;T3.tileMasks[mk]=tx;if(T3){T3.hlMatCache={};T3.hlSig='__none__';}});
+    new THREE.TextureLoader().load('assets/ui/orig/floortile_'+mk+'_alpha.png',function(tx){tx.userData.sharedAsset=true;tx.colorSpace=THREE.SRGBColorSpace;T3.tileMasks[mk]=tx;if(T3){T3.hlMatCache={};T3.hlSig='__none__';}});
   });
   const tileFromPointer=function(e){
     const r=renderer.domElement.getBoundingClientRect();

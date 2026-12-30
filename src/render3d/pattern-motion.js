@@ -1,4 +1,5 @@
 import { clipPulse, fireWeaponFeedback, releasePendingVisualHit, _hitWhite } from './clips.js';
+import { updateEnergySegs3 } from './scene.js';
 
 /* Movimiento propio del patrón Tripo de Nación (frente 2, 30/12/2026).
    Orden de Dani: el cuerpo nuestro no se fuerza en el esqueleto, la pose
@@ -88,7 +89,7 @@ function legPose(side,swing,knee,abd){
   return {
     thigh:qMul(qAxis(AY,-side*abd),qAxis(AX,swing)),
     calf:qAxis(AX,knee),
-    foot:qAxis(AX,-(swing+knee)*0.72)
+    foot:qAxis(AX,-(swing+knee)*0.62)
   };
 }
 
@@ -100,17 +101,17 @@ export function patternPose(state,t,phase,seed){
   let root=[0,0,0],rootQ=[0,0,0,1];
   const breath=Math.sin(t*1.5+sd*1.7);
   let lean=0.07+0.018*breath,roll=0.012*Math.sin(t*0.9+sd),yaw=0,headPitch=0.03+0.02*Math.sin(t*1.1+sd);
-  let handR=[-0.115,-0.145,0.860],handL=[0.045,-0.285,0.855];
+  let handR=[-0.115,-0.145,0.860],handL=[-0.040,-0.285,0.915];
   let legL=legPose(1,0.02,0.05,0.035),legR=legPose(-1,-0.02,0.05,0.035);
   const bob=0.004*breath;
   handR[2]+=bob;handL[2]+=bob;
   if(state==='walk'){
     const s=Math.sin(ph*Math.PI*2),c=Math.cos(ph*Math.PI*2);
-    legL=legPose(1,-0.52*s,0.18+0.55*Math.max(0,Math.sin(ph*Math.PI*2-2.1)),0.03);
-    legR=legPose(-1,0.52*s,0.18+0.55*Math.max(0,Math.sin(ph*Math.PI*2+Math.PI-2.1)),0.03);
+    legL=legPose(1,-0.44*s,0.14+0.46*Math.max(0,Math.sin(ph*Math.PI*2-2.1)),0.03);
+    legR=legPose(-1,0.44*s,0.14+0.46*Math.max(0,Math.sin(ph*Math.PI*2+Math.PI-2.1)),0.03);
     lean=0.13;roll=0.045*c;yaw=0.05*s;
     root=[0.012*c,0,0.016*Math.abs(c)-0.004];
-    handR=[-0.12,-0.15,0.845+0.012*c];handL=[0.05,-0.28,0.84-0.012*c];
+    handR=[-0.12,-0.15,0.845+0.012*c];handL=[-0.04,-0.28,0.90-0.012*c];
   }else if(state==='turn'){
     const s=Math.sin(ph*Math.PI*2);
     legL=legPose(1,-0.28*s,0.30,0.05);legR=legPose(-1,0.28*s,0.30,0.05);
@@ -120,7 +121,7 @@ export function patternPose(state,t,phase,seed){
     const kick=t<0.32?0:Math.exp(-(t-0.32)*9);
     lean=0.07+0.05*e-0.10*kick;headPitch=0.03+0.04*e-0.05*kick;
     handR=[-0.115,-0.145+0.035*kick,0.860+0.012*e+0.018*kick];
-    handL=[0.045,-0.285+0.030*kick,0.855+0.012*e+0.022*kick];
+    handL=[-0.040,-0.285+0.030*kick,0.915+0.012*e+0.022*kick];
     legL=legPose(1,-0.10,0.14,0.055);legR=legPose(-1,0.08,0.12,0.055);
     root=[0,0.020*kick,-0.006*e];
   }else if(state==='hit'){
@@ -139,25 +140,29 @@ export function patternPose(state,t,phase,seed){
     legL=legPose(1,0.22*e,0.42*e,0.07*e);
     legR=legPose(-1,0.14*e,0.32*e,0.07*e);
   }else if(state==='throw'){
+    /* Lanza con la izquierda y la derecha no suelta la empuñadura:
+       antes el rifle seguía a la mano que lanzaba y se agitaba. */
     const p=clamp(t/0.9,0,1);
-    const back=[-0.30,0.06,1.04],rel=[-0.04,-0.36,0.99];
-    handR=p<0.45?lerp3(handR,back,smooth(p/0.45))
+    const back=[0.30,0.06,1.04],rel=[0.04,-0.36,0.99];
+    handL=p<0.45?lerp3(handL,back,smooth(p/0.45))
       :p<0.62?lerp3(back,rel,smooth((p-0.45)/0.17))
-      :lerp3(rel,[-0.115,-0.145,0.860],smooth((p-0.62)/0.38));
-    handL=lerp3(handL,[0.14,-0.16,0.76],Math.sin(Math.PI*p));
+      :lerp3(rel,[-0.040,-0.285,0.915],smooth((p-0.62)/0.38));
+    handR=[-0.13,-0.17,0.78];
     lean=0.07-0.10*Math.sin(Math.PI*clamp(p/0.62,0,1))+0.12*smooth(clamp((p-0.45)/0.3,0,1));
-    yaw=-0.18*Math.sin(Math.PI*p);
+    yaw=0.18*Math.sin(Math.PI*p);
   }else if(state==='deploy'||state==='interact'||state==='pickup'){
     const dur=state==='pickup'?0.8:0.85,p=clamp(t/dur,0,1),e=Math.sin(Math.PI*p);
-    handR=lerp3(handR,[-0.13,-0.30,0.52],e);
-    handL=lerp3(handL,[0.13,-0.30,0.52],e);
-    lean=0.07+0.34*e;headPitch=0.03+0.22*e;
+    /* Una mano trabaja y la otra baja el rifle sin soltarlo: con las
+       dos manos abajo el arma quedaba vertical entre las piernas. */
+    handR=lerp3(handR,[-0.14,-0.20,0.66],e);
+    handL=lerp3(handL,[0.10,-0.32,0.46],e);
+    lean=0.07+0.30*e;headPitch=0.03+0.22*e;
     legL=legPose(1,-0.12*e,0.24*e,0.05);legR=legPose(-1,0.10*e,0.22*e,0.05);
-    root=[0,0,-0.035*e];
+    root=[0,0,-0.004*e];
   }else if(state==='victory'){
     const bounce=Math.abs(Math.sin(t*3.2+sd));
     handL=[0.30,-0.04,1.10+0.03*bounce];
-    handR=[-0.16,-0.16,0.80];
+    handR=[-0.15,-0.19,0.72];
     lean=0.02;headPitch=-0.06;roll=0.05*Math.sin(t*3.2+sd);
     root=[0,0,0.035*bounce];
     legL=legPose(1,-0.08,0.12,0.05);legR=legPose(-1,0.08,0.12,0.05);
@@ -237,7 +242,12 @@ export function fitPatternGun(grp){
   const up=new THREE.Vector3(-Math.sin(pitch),Math.cos(pitch),0);
   let origin=rLocal.clone().addScaledVector(dir,-(grip.x||0)).addScaledVector(up,-(grip.y||0));
   origin.addScaledVector(dir,-0.05*kick);
-  if(lPalm){
+  /* La corrección por la mano de apoyo solo vale con las dos manos en
+     el arma. En lanzamiento, despliegue, victoria, impacto y muerte
+     esa mano está en otra cosa y arrastraba el rifle fuera de la
+     empuñadura (hasta 29 cm en muerte, medido en el ciclo 6). */
+  const gripState=!ud._patternState||['idle','walk','turn','fire'].includes(ud._patternState);
+  if(lPalm&&gripState){
     const lLocal=parent.worldToLocal(lPalm.clone());
     const support=(ud.gun.userData&&ud.gun.userData.support)||null;
     if(support){
@@ -248,6 +258,7 @@ export function fitPatternGun(grp){
       origin.addScaledVector(err,0.35);
     }
   }
+  if(ud._patternState==='death')origin.y=Math.min(origin.y,0.07);
   const zAxis=new THREE.Vector3().crossVectors(dir,up).normalize();
   const yAxis=new THREE.Vector3().crossVectors(zAxis,dir).normalize();
   const m=new THREE.Matrix4().makeBasis(dir,yAxis,zAxis);
@@ -305,7 +316,8 @@ export function drivePatternSoldier(un,mesh,t,moving){
   applyPose(ud,pose,k);
   if(ud.gun&&ud.gun.userData&&ud.gun.userData.flash){
     const f=Math.min(0.95,(ud._flashPulse||0)*0.95);
-    ud.gun.userData.flash.traverse(o=>{
+    ud.gun.userData.flash.visible=f>0.01;
+    if(f>0.01)ud.gun.userData.flash.traverse(o=>{
       if(o.isMesh&&o.material)o.material.opacity=f;
       else if(o.isPointLight)o.intensity=f*1.5;
     });
@@ -317,13 +329,13 @@ export function drivePatternSoldier(un,mesh,t,moving){
   if(un.alive){
     const ratio=un.maxHp?un.hp/un.maxHp:1;
     const col=ratio>0.5?'#69d66f':ratio>0.25?'#f2b234':'#ff6b5e';
-    if(ud.segs)ud.segs.forEach((s,i)=>{s.visible=i<un.energy;s.material.color.set(col);});
+    updateEnergySegs3(ud.segs,un.energy,col,true);
     if(ud.selRing){
       ud.selRing.visible=(typeof G!=='undefined'&&G&&G.selected===un);
       if(ud.selRing.visible&&!reduced)ud.selRing.rotation.z=t/900;
     }
   }else{
-    if(ud.segs)ud.segs.forEach(s=>{s.visible=false;});
+    updateEnergySegs3(ud.segs,0,null,false);
     if(ud.selRing)ud.selRing.visible=false;
   }
   fitPatternGun(mesh);

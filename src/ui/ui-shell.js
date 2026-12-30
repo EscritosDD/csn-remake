@@ -286,7 +286,7 @@ export function buildNationGrid(){
   NATIONS.forEach(n=>{
     const b=document.createElement('button');b.className='nation-card';b.dataset.id=n.id;b.dataset.dir=n.dir;
     n.colors.forEach((c,i)=>b.style.setProperty('--card-'+(i+1),c));
-    b.setAttribute('aria-pressed','false');b.title=n.name+(n.pers?' · '+n.pers.name+': '+n.pers.desc+' (solo visual)':'');b.setAttribute('aria-label',b.title);b.innerHTML='<img class="nation-art" src="assets/ui/nacion_'+NATION_ART[n.id]+'.png" alt=""/><span style="display:flex;gap:8px;align-items:center">'+flagArtHTML(n)+emblemHTML(n)+'</span><span>'+n.name+'</span><small style="color:var(--muted);font-weight:500;font-size:18px">'+n.emblemName+'</small>'+(n.pers?'<small style="color:var(--ink);font-weight:600;font-size:18px">'+n.pers.name+'</small>':'');
+    b.setAttribute('aria-pressed','false');b.title=n.name+(n.pers?' · '+n.pers.name+': '+n.pers.desc+' (solo visual)':'');b.setAttribute('aria-label',b.title);b.innerHTML='<img class="nation-art" loading="lazy" decoding="async" src="assets/ui/nacion_'+NATION_ART[n.id]+'.webp" alt=""/><span style="display:flex;gap:8px;align-items:center">'+flagArtHTML(n)+emblemHTML(n)+'</span><span>'+n.name+'</span><small style="color:var(--muted);font-weight:500;font-size:18px">'+n.emblemName+'</small>'+(n.pers?'<small style="color:var(--ink);font-weight:600;font-size:18px">'+n.pers.name+'</small>':'');
     b.onclick=()=>{pickedNation=n;setStep('nation',n.name+' seleccionada · confirma abajo');document.querySelectorAll('.nation-card').forEach(c=>{c.classList.toggle('sel',c.dataset.id===n.id);c.setAttribute('aria-pressed',c.dataset.id===n.id?'true':'false');});$('#confirmNation').disabled=false;$('#nationPickLabel').innerHTML='<b>'+n.name+'</b> elegida · confirma para siempre.';};
     grid.appendChild(b);
   });
@@ -516,7 +516,7 @@ export function openSetup(mode,missionIdx){
   document.body.dataset.state='setup';
   const titles={eliminacion:'Eliminación',baliza:'Captura de baliza',guerra:'Guerra de Naciones',dominacion:'Dominación',campana:'Campaña · Operación Londres',tutorial:'Instrucción de Dave',escolta:'Escolta del dron'};
   $('#setupTitle').textContent='Configurar partida · '+(titles[mode]||mode);
-  try{const art=$('#setupArt');if(art)art.src=(mode==='campana'||mode==='tutorial')?mapPreviewURL(setup.map,MAP_DEFS,SKIRMISH_GEO):'assets/ui/'+({eliminacion:'modo_eliminacion',baliza:'modo_baliza',guerra:'modo_baliza',dominacion:'modo_dominacion',escolta:'modo_escolta'}[mode]||'modo_eliminacion')+'.png';}catch(e){}
+  try{const art=$('#setupArt');if(art)art.src=(mode==='campana'||mode==='tutorial')?mapPreviewURL(setup.map,MAP_DEFS,SKIRMISH_GEO):'assets/ui/'+({eliminacion:'modo_eliminacion',baliza:'modo_baliza',guerra:'modo_baliza',dominacion:'modo_dominacion',escolta:'modo_escolta'}[mode]||'modo_eliminacion')+'.webp';}catch(e){}
   $('#setupSub').textContent=mode==='guerra'
     ? 'Evento de fin de semana: '+myNation.name+' contra '+setup.rivalNation.name+' (IA). 4 contra 4, captura de baliza.'
     : mode==='dominacion' ? 'Dominación: tres zonas (Depósito, Centro y Muelle), primero a 10 puntos.'

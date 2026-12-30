@@ -275,7 +275,7 @@ test('el fogonazo es texturizado, compartido y se coloca en la boca real', () =>
   assert.match(weaponsJs, /new THREE\.PointLight\(0xffb84a,0,2\.2\)/);
   assert.match(weaponsJs, /\[\[0,0,0\],\[Math\.PI\/2,0,0\],\[0,Math\.PI\/2,0\]\]/);
   assert.match(viewer, /flash\.traverse\(o=>\{if\(o\.isMesh&&o\.material\)o\.material\.opacity=1;else if\(o\.isPointLight\)o\.intensity=1\.4;\}\)/);
-  assert.match(read('src/render3d/asset-cache.js'), /!texture\.userData\.sharedAsset/);
+  assert.match(read('src/render3d/asset-cache.js'), /item\.userData\.sharedAsset/);
   assert.match(read('src/render3d/clips.js'), /flash\.traverse\(o=>\{if\(o\.isMesh&&o\.material\)o\.material\.opacity=f/);
 });
 

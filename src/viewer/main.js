@@ -242,8 +242,11 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
   async function makeViewerOriginal(entry,skin){
     if(entry.pattern){ const model=await loadPatternModel('francotirador-alto');
       if(!model)throw new Error('El cuerpo patrón todavía no está disponible.');
-      const actor=await makeRiggedViewerActor(model.geo.clone(),model.data,model.tex,entry); const mesh=actor.userData.mesh3;
-      if(mesh)mesh.material=patternMaterial(model,THREE.FrontSide);
+      /* Sin clonar la geometría alta por rol: los 7 actores comparten
+         malla y material, cada uno con su esqueleto (ciclo 6). */
+      const actor=await makeRiggedViewerActor(model.geo,model.data,model.tex,entry); const mesh=actor.userData.mesh3;
+      if(!model._bodyMaterial){model._bodyMaterial=patternMaterial(model,THREE.FrontSide);model._bodyMaterial.userData.sharedAsset=true;}
+      if(mesh)mesh.material=model._bodyMaterial;
       [model.tex,model.normalTex,model.ormTex].forEach(tx=>{if(tx){tx.flipY=false;tx.generateMipmaps=true;tx.minFilter=THREE.LinearMipmapLinearFilter;tx.anisotropy=8;tx.needsUpdate=true;}});
       actor.userData.pattern=true;
       return actor; }

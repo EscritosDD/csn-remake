@@ -17,7 +17,7 @@ export function loadSkirmishGeo(theme){
   const st=skState(theme);
   if(!st||st.ready||st.loading||typeof THREE==='undefined')return;
   st.loading=true;
-  const texLoad=src=>new Promise((res,rej)=>{new THREE.TextureLoader().load(src,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;res(t);},undefined,rej);});
+  const texLoad=src=>new Promise((res,rej)=>{new THREE.TextureLoader().load(src,t=>{t.userData.sharedAsset=true;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;res(t);},undefined,rej);});
   Promise.all([
     fetch(st.bin).then(r=>{if(!r.ok)throw new Error('bin');return r.arrayBuffer();}),
     texLoad(st.atlas[0]),
@@ -50,10 +50,11 @@ export function buildSkirmishGeo3(theme){
     g.setAttribute('uv',new THREE.BufferAttribute(st.uv,2));
     g.setIndex(new THREE.BufferAttribute(st.idx,1));
     st.groups.forEach(gr=>g.addGroup(gr.start,gr.count,gr.mat));
-    g.computeVertexNormals();
+    g.computeVertexNormals();g.userData.sharedAsset=true;
     st.geo=g;
   }
-  const mats=st.tex.map(t=>{const gt=toonGrad3();if(gt&&THREE.MeshToonMaterial)return new THREE.MeshToonMaterial({color:0xffffff,map:t,gradientMap:gt});return new THREE.MeshStandardMaterial({color:0xffffff,map:t,roughness:0.95,metalness:0.02});});
+  if(!st.mats)st.mats=st.tex.map(t=>{const gt=toonGrad3();const m=gt&&THREE.MeshToonMaterial?new THREE.MeshToonMaterial({color:0xffffff,map:t,gradientMap:gt}):new THREE.MeshStandardMaterial({color:0xffffff,map:t,roughness:0.95,metalness:0.02});m.userData.sharedAsset=true;return m;});
+  const mats=st.mats;
   const mesh=new THREE.Mesh(st.geo,mats);
   /* El .bin ya esta en unidades de celda (1) y centrado en floor.cx/cz.
      Escalarlo a W×H meteria los edificios exteriores dentro del tablero. */
