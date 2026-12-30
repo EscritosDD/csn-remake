@@ -13,7 +13,7 @@ export const NATION_MAP_ROTATION=[
   {id:'puerto01',theatre:'Puerto',modes:NATION_MAP_MODES,desc:'Muelle de contenedores con pasillos de carga y barriles junto a las zonas.'},
   {id:'desierto01',theatre:'Desierto',modes:NATION_MAP_MODES,desc:'Dos mesetas gemelas en esquinas opuestas y centro abierto de arena.'},
   {id:'nieve01',theatre:'Nieve',modes:NATION_MAP_MODES,desc:'Campo abierto nevado, líneas de tiro largas y poca cobertura dura.'},
-  {id:'selva01',theatre:'Selva',modes:NATION_MAP_MODES,desc:'Dos crestas elevadas al norte y al sur, centro llano entre vegetación densa.'}
+  {id:'selva01',theatre:'Selva',modes:NATION_MAP_MODES,desc:'Claro cerrado entre vegetación densa, pasos estrechos y tiro corto.'}
 ];
 
 export const NATION_MAP_IDS=NATION_MAP_ROTATION.map(m=>m.id);
