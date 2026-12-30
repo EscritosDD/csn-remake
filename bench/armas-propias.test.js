@@ -10,7 +10,8 @@ import {
 import { ARMAS_PROPIAS_ART } from '../src/data/armas-propias-manifest.js';
 import { ROLE_NAMES } from '../src/data/roles.js';
 import {
-  isCsnWeapon, weaponLevelGet, weaponProgressLoad, weaponProgressSave, weaponUpgrade
+  isCsnWeapon, weaponLevelGet, weaponProgressEmpty, weaponProgressInfo,
+  weaponProgressLoad, weaponProgressSave, weaponXpGrant
 } from '../src/game/weapon-progress.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -88,15 +89,13 @@ test('progresión acepta el catálogo y conserva el nivel heredado de la TAC-50'
   assert.equal(isCsnWeapon('csn_m82_barrett'), true);
   assert.equal(isCsnWeapon('csn_katana_spy_alt'), true);
   assert.equal(weaponLevelGet('csn_tac50_sniper', { 'CSN-SR-07': 47 }), 47);
-  let balance = 500;
-  const coins = { get: () => balance, set: value => { balance = value; } };
-  const result = weaponUpgrade('csn_tac50_sniper', coins, { 'CSN-SR-07': 47 });
-  assert.equal(result.ok, true);
-  assert.equal(result.name, 'CSN-SR-07');
+  assert.equal(weaponProgressInfo('csn_tac50_sniper', { 'CSN-SR-07': 47 }).tierIndex, 7);
+  const granted = weaponXpGrant(['csn_tac50_sniper'], 24, { 'CSN-SR-07': 47 });
+  assert.equal(granted.results[0].name, 'CSN-SR-07');
   assert.equal(weaponLevelGet('CSN-SR-07'), 48);
   assert.equal(weaponLevelGet('csn_tac50_sniper'), 48);
-  assert.deepEqual(weaponProgressLoad(), { 'CSN-SR-07': 48 });
-  weaponProgressSave({});
+  assert.equal(weaponProgressLoad().weapons['CSN-SR-07'].tier, 7);
+  weaponProgressSave(weaponProgressEmpty());
 });
 
 test('Armería de Nación presenta tarjetas propias y filtros por rol', () => {
@@ -105,8 +104,9 @@ test('Armería de Nación presenta tarjetas propias y filtros por rol', () => {
   assert.match(arsenal, /Armas propias/);
   assert.match(arsenal, /own-weapon-card/);
   assert.match(arsenal, /armasPropiasForRole\(role\)\.length/);
-  assert.match(arsenal, /data-weapon-tier/);
-  assert.match(arsenal, /data-weapon-level/);
+  assert.doesNotMatch(arsenal, /data-weapon-tier|data-weapon-level|own-weapon-dev/);
+  assert.match(arsenal, /packPanelMarkup/);
+  assert.match(arsenal, /own-weapon-collection/);
   assert.doesNotMatch(arsenal, /data-weapon-upgrade/);
   assert.doesNotMatch(arsenal, /Object\.entries\(WEAPONS\)/);
   assert.match(cardsCss, /\.own-weapon-card\.metal-soberano/);

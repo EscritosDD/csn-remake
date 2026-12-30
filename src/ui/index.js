@@ -1,5 +1,6 @@
 export * from './abilities.js';
 export * from './arsenal.js';
+export * from './pack-opening.js';
 export * from './barracks.js';
 export * from './glb-lab.js';
 export * from './nation-theme.js';

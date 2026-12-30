@@ -1,143 +1,176 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  STAR_DMG_STEP, isCsnWeapon, weaponLevelGet, weaponMetalForLevel,
+  STAR_DMG_STEP, WEAPON_LEVEL_MILESTONES, WEAPON_PROGRESS_KEY,
+  WEAPON_PROGRESS_LEGACY_KEY, WEAPON_XP_MATCH_CAP, isCsnWeapon,
+  weaponCreditActiveTurn, weaponLegacyTierForLevel, weaponLevelForXp,
+  weaponLevelGet, weaponLevelTitle, weaponMetalForTier, weaponProgressEmpty,
   weaponProgressInfo, weaponProgressLoad, weaponProgressParse,
-  weaponProgressSave, weaponStarBonusForLevel, weaponStarsForLevel,
-  weaponLevelSet, weaponTierIndexForLevel, weaponTierLabelForLevel,
-  weaponTierStartLevel, weaponUpgrade,
-  weaponUpgradeCost, weaponUpgradeTotalCost
+  weaponProgressSave, weaponStarBonusForTier, weaponStarBonusForUnit,
+  weaponStarsForTier, weaponTierLabel, weaponXpForLevel, weaponXpGrant
 } from '../src/game/weapon-progress.js';
+import { lsGet, lsRemove, lsSet } from '../src/core/storage.js';
 
 const CSN = 'CSN-SR-07';
 
-test('peldaños de estrella y metal en los bordes de tramo', () => {
+test('peldaños de estrella y metal: el metal subdivide la estrella en 16 peldaños', () => {
   const bordes = [
-    [1, 1, 'bronce', 0], [19, 1, 'oro', 2],
-    [20, 2, 'bronce', 3], [39, 2, 'oro', 5],
-    [40, 3, 'bronce', 6], [59, 3, 'oro', 8],
-    [60, 4, 'bronce', 9], [79, 4, 'oro', 11],
-    [80, 5, 'bronce', 12], [99, 5, 'oro', 14],
-    [100, 5, 'soberano', 15]
+    [0, 1, 'bronce'], [2, 1, 'oro'], [3, 2, 'bronce'], [5, 2, 'oro'],
+    [6, 3, 'bronce'], [8, 3, 'oro'], [9, 4, 'bronce'], [11, 4, 'oro'],
+    [12, 5, 'bronce'], [14, 5, 'oro'], [15, 5, 'soberano']
   ];
-  for (const [level, stars, metal, tier] of bordes) {
-    assert.equal(weaponStarsForLevel(level), stars, 'estrellas nv.' + level);
-    assert.equal(weaponMetalForLevel(level), metal, 'metal nv.' + level);
-    assert.equal(weaponTierIndexForLevel(level), tier, 'peldaño nv.' + level);
+  for (const [tier, stars, metal] of bordes) {
+    assert.equal(weaponStarsForTier(tier), stars, 'estrellas peldaño ' + tier);
+    assert.equal(weaponMetalForTier(tier), metal, 'metal peldaño ' + tier);
   }
-  assert.equal(weaponTierLabelForLevel(47), '3★ Plata · Nv. 47');
-  assert.equal(weaponTierLabelForLevel(100), '5★ Soberano · Nv. 100');
+  assert.equal(weaponTierLabel(7), '3★ Plata');
+  assert.equal(weaponTierLabel(15), '5★ Soberano');
+  assert.equal(weaponTierLabel(99), '5★ Soberano');
+  assert.equal(weaponTierLabel(-2), '1★ Bronce');
 });
 
 test('bonus de daño por estrella con techo en 5★ y Soberano sin poder extra', () => {
   assert.equal(STAR_DMG_STEP, 0.01);
-  assert.equal(weaponStarBonusForLevel(1), 0);
-  assert.equal(weaponStarBonusForLevel(19), 0);
-  assert.equal(weaponStarBonusForLevel(20), 0.01);
-  assert.equal(weaponStarBonusForLevel(40), 0.02);
-  assert.equal(weaponStarBonusForLevel(60), 0.03);
-  assert.equal(weaponStarBonusForLevel(80), 0.04);
-  assert.equal(weaponStarBonusForLevel(99), 0.04);
-  assert.equal(weaponStarBonusForLevel(100), 0.04);
+  assert.equal(weaponStarBonusForTier(0), 0);
+  assert.equal(weaponStarBonusForTier(2), 0);
+  assert.equal(weaponStarBonusForTier(3), 0.01);
+  assert.equal(weaponStarBonusForTier(6), 0.02);
+  assert.equal(weaponStarBonusForTier(9), 0.03);
+  assert.equal(weaponStarBonusForTier(12), 0.04);
+  assert.equal(weaponStarBonusForTier(15), 0.04);
 });
 
-test('curva de costes monótona, barata al principio y larga hasta el 100', () => {
-  assert.equal(weaponUpgradeCost(1), 5);
-  assert.equal(weaponUpgradeCost(2), 10);
-  assert.equal(weaponUpgradeCost(5), 25);
-  assert.equal(weaponUpgradeCost(9), 50);
-  assert.equal(weaponUpgradeCost(19), 115);
-  assert.equal(weaponUpgradeCost(39), 285);
-  assert.equal(weaponUpgradeCost(59), 505);
-  assert.equal(weaponUpgradeCost(79), 770);
-  assert.equal(weaponUpgradeCost(99), 1085);
-  assert.equal(weaponUpgradeCost(100), null);
-  for (let n = 1; n < 99; n++) {
-    assert.ok(weaponUpgradeCost(n + 1) > weaponUpgradeCost(n), 'coste creciente en nv.' + n);
+test('nivel y estrella desacoplados: prestigio sin bonus y bonus sin nivel', () => {
+  const veterana = { v: 2, weapons: { [CSN]: { xp: weaponXpForLevel(100), tier: 0, owned: true } } };
+  const infoVeterana = weaponProgressInfo(CSN, veterana);
+  assert.equal(infoVeterana.level, 100);
+  assert.equal(infoVeterana.stars, 1);
+  assert.equal(infoVeterana.bonus, 0);
+  const estrellada = { v: 2, weapons: { [CSN]: { xp: 0, tier: 12, owned: true } } };
+  const infoEstrellada = weaponProgressInfo(CSN, estrellada);
+  assert.equal(infoEstrellada.level, 1);
+  assert.equal(infoEstrellada.stars, 5);
+  assert.equal(infoEstrellada.bonus, 0.04);
+  assert.equal(infoEstrellada.label, '5★ Bronce · Nv. 1');
+});
+
+test('curva de nivel 1-100 por turnos de servicio con hitos visibles', () => {
+  assert.equal(weaponXpForLevel(1), 0);
+  assert.equal(weaponXpForLevel(2), 4);
+  assert.equal(weaponXpForLevel(10), 54);
+  assert.equal(weaponXpForLevel(25), 223);
+  assert.equal(weaponXpForLevel(50), 724);
+  assert.equal(weaponXpForLevel(75), 1501);
+  assert.equal(weaponXpForLevel(100), 2552);
+  for (let level = 1; level < 100; level++) {
+    assert.ok(weaponXpForLevel(level + 1) > weaponXpForLevel(level), 'curva creciente en ' + level);
+    assert.equal(weaponLevelForXp(weaponXpForLevel(level)), level);
+    assert.equal(weaponLevelForXp(weaponXpForLevel(level + 1) - 1), level);
   }
-  assert.equal(weaponUpgradeTotalCost(1, 14), 500);
-  assert.equal(weaponUpgradeTotalCost(1, 20), 1090);
-  assert.equal(weaponUpgradeTotalCost(1, 100), 44450);
-  assert.equal(weaponUpgradeTotalCost(), 44450);
+  assert.equal(weaponLevelForXp(999999), 100);
+  assert.deepEqual(WEAPON_LEVEL_MILESTONES.map(m => m.level), [1, 10, 25, 50, 75, 100]);
+  assert.equal(weaponLevelTitle(1), 'Dotación de academia');
+  assert.equal(weaponLevelTitle(24), 'Veterana de academia');
+  assert.equal(weaponLevelTitle(25), 'Curtida en campaña');
+  assert.equal(weaponLevelTitle(100), 'Centenaria de servicio');
+  const info = weaponProgressInfo(CSN, { v: 2, weapons: { [CSN]: { xp: 50, tier: 0, owned: false } } });
+  assert.equal(info.level, 9);
+  assert.equal(info.xpToNext, 4);
+  assert.equal(info.nextMilestone.level, 10);
 });
 
-test('persistencia defensiva ante JSON corrupto y niveles fuera de rango', () => {
-  assert.deepEqual(weaponProgressParse('{roto'), {});
-  assert.deepEqual(weaponProgressParse('[]'), {});
-  assert.deepEqual(weaponProgressParse('null'), {});
-  assert.deepEqual(weaponProgressParse(''), {});
-  assert.deepEqual(weaponProgressParse(null), {});
-  const parsed = weaponProgressParse(JSON.stringify({
-    [CSN]: 250, 'Arma Futura': 33, 'Otra': 0, 'Rota': 'abc', 'Fraccion': 47.9
-  }));
-  assert.equal(parsed[CSN], 100);
-  assert.equal(parsed['Arma Futura'], 33);
-  assert.equal(parsed['Otra'], 1);
-  assert.equal(parsed['Fraccion'], 47);
-  assert.ok(!('Rota' in parsed));
-  weaponProgressSave({ [CSN]: 47, 'Arma Futura': 33 });
-  assert.deepEqual(weaponProgressLoad(), { [CSN]: 47, 'Arma Futura': 33 });
+test('migración del guardado v1: nivel guardado conserva nivel, peldaño y bonus equivalentes', () => {
+  const casos = [
+    [1, 0, false, 0], [19, 2, true, 0], [20, 3, true, 0.01],
+    [47, 7, true, 0.02], [80, 12, true, 0.04], [100, 15, true, 0.04]
+  ];
+  for (const [level, tier, owned, bonus] of casos) {
+    assert.equal(weaponLegacyTierForLevel(level), tier, 'peldaño heredado nv.' + level);
+    const info = weaponProgressInfo(CSN, { [CSN]: level });
+    assert.equal(info.level, level, 'nivel migrado ' + level);
+    assert.equal(info.tierIndex, tier, 'peldaño migrado nv.' + level);
+    assert.equal(info.owned, owned, 'registro migrado nv.' + level);
+    assert.equal(info.bonus, bonus, 'bonus migrado nv.' + level);
+  }
+  const parsed = weaponProgressParse(JSON.stringify({ [CSN]: 250, 'Arma Futura': 33, Otra: 0, Rota: 'abc' }));
+  assert.equal(parsed.weapons[CSN].tier, 15);
+  assert.equal(parsed.weapons['Arma Futura'].xp, weaponXpForLevel(33));
+  assert.equal(parsed.weapons.Otra.owned, false);
+  assert.ok(!('Rota' in parsed.weapons));
+});
+
+test('carga migra v1 a v2 sin borrar el guardado antiguo y parsea corrupción', () => {
+  lsRemove(WEAPON_PROGRESS_KEY);
+  lsSet(WEAPON_PROGRESS_LEGACY_KEY, JSON.stringify({ [CSN]: 47 }));
+  const loaded = weaponProgressLoad();
+  assert.equal(loaded.weapons[CSN].tier, 7);
   assert.equal(weaponLevelGet(CSN), 47);
-  weaponProgressSave({});
+  assert.ok(lsGet(WEAPON_PROGRESS_KEY).includes('"v":2'));
+  assert.equal(lsGet(WEAPON_PROGRESS_LEGACY_KEY), JSON.stringify({ [CSN]: 47 }));
+  assert.deepEqual(weaponProgressParse('{roto'), weaponProgressEmpty());
+  assert.deepEqual(weaponProgressParse('[]'), weaponProgressEmpty());
+  assert.deepEqual(weaponProgressParse(''), weaponProgressEmpty());
+  assert.deepEqual(weaponProgressParse(null), weaponProgressEmpty());
+  weaponProgressSave(weaponProgressEmpty());
+  lsRemove(WEAPON_PROGRESS_LEGACY_KEY);
 });
 
-test('mejora sin monedas suficientes no descuenta ni sube el nivel', () => {
-  let balance = 4;
-  const coins = { get: () => balance, set: n => { balance = n; } };
-  const result = weaponUpgrade(CSN, coins, {});
-  assert.equal(result.ok, false);
-  assert.equal(result.reason, 'coins');
-  assert.equal(result.cost, 5);
-  assert.equal(balance, 4);
-  assert.equal(weaponLevelGet(CSN, {}), 1);
-});
-
-test('mejora con monedas descuenta el coste, sube el nivel y persiste', () => {
-  let balance = 500;
-  const coins = { get: () => balance, set: n => { balance = n; } };
-  const result = weaponUpgrade(CSN, coins, {});
-  assert.equal(result.ok, true);
-  assert.equal(result.cost, 5);
-  assert.equal(balance, 495);
-  assert.equal(result.info.level, 2);
-  assert.equal(weaponLevelGet(CSN), 2);
-  weaponProgressSave({});
-});
-
-test('nivel 100 es el máximo y no descuenta monedas', () => {
-  let balance = 99999;
-  const coins = { get: () => balance, set: n => { balance = n; } };
-  const result = weaponUpgrade(CSN, coins, { [CSN]: 100 });
-  assert.equal(result.ok, false);
-  assert.equal(result.reason, 'max');
-  assert.equal(balance, 99999);
-  assert.equal(result.info.sovereign, true);
-  assert.equal(result.info.nextCost, null);
-});
-
-test('las armas originales no tienen progresión', () => {
-  assert.equal(isCsnWeapon(CSN), true);
-  assert.equal(isCsnWeapon('M4A1'), false);
-  assert.equal(weaponLevelGet('M4A1', {}), null);
-  assert.equal(weaponProgressInfo('M4A1', {}), null);
-  let balance = 500;
-  const coins = { get: () => balance, set: n => { balance = n; } };
-  const result = weaponUpgrade('M4A1', coins, {});
-  assert.equal(result.ok, false);
-  assert.equal(result.reason, 'not-csn');
-  assert.equal(balance, 500);
-});
-
-test('controles de desarrollo: salto de rango y nivel manual sin monedas', () => {
-  for (let tier = 0; tier <= 15; tier++) {
-    assert.equal(weaponTierIndexForLevel(weaponTierStartLevel(tier)), tier);
+test('xp por turnos activos: solo escuadra propia, contra IA y sin farmeo pasivo', () => {
+  const gate = { nationWorld: true, mode: 'baliza', opp: 'ia', counts: {} };
+  const units = [
+    { team: 'A', weapon: 'csn_m82_barrett', movedThisTurn: true },
+    { team: 'A', weapon: 'csn_mp7_stealth', energy: 10, _wpEnergyStart: 10 },
+    { team: 'A', weapon: 'csn_m82_barrett', hasShot: true },
+    { team: 'B', weapon: 'csn_katana_spy_alt', movedThisTurn: true },
+    { team: 'A', weapon: 'M4A1', movedThisTurn: true },
+    { team: 'A', weapon: 'csn_tac50_sniper', energy: 6, _wpEnergyStart: 10 }
+  ];
+  const credited = weaponCreditActiveTurn(units, gate, weaponProgressEmpty());
+  assert.deepEqual(credited.credited.sort(), ['CSN-SR-07', 'csn_m82_barrett']);
+  assert.equal(weaponProgressInfo('csn_m82_barrett', credited.state).xp, 1);
+  assert.equal(weaponProgressInfo('csn_mp7_stealth', credited.state).xp, 0);
+  for (const bad of [
+    { nationWorld: false, mode: 'baliza', opp: 'ia' },
+    { nationWorld: true, mode: 'campana', opp: 'ia' },
+    { nationWorld: true, mode: 'tutorial', opp: 'ia' },
+    { nationWorld: true, mode: 'baliza', opp: 'local' }
+  ]) {
+    assert.deepEqual(weaponCreditActiveTurn(units, Object.assign({ counts: {} }, bad), weaponProgressEmpty()).credited, []);
   }
-  assert.equal(weaponTierStartLevel(0), 1);
-  assert.equal(weaponTierStartLevel(15), 100);
-  assert.equal(weaponTierStartLevel(-3), 1);
-  assert.equal(weaponTierStartLevel(99), 100);
-  const info = weaponLevelSet(CSN, 57, {});
-  assert.equal(info.level, 57);
-  assert.equal(info.tierIndex, weaponTierIndexForLevel(57));
-  assert.equal(weaponLevelSet('M4A1', 50, {}), null);
+  const guerra = weaponCreditActiveTurn(units,
+    { nationWorld: true, mode: 'guerra', opp: 'ia', counts: {} }, weaponProgressEmpty());
+  assert.equal(guerra.credited.length, 2);
+  const counts = { csn_m82_barrett: WEAPON_XP_MATCH_CAP };
+  const capped = weaponCreditActiveTurn(units,
+    { nationWorld: true, mode: 'baliza', opp: 'ia', counts }, weaponProgressEmpty());
+  assert.ok(!capped.credited.includes('csn_m82_barrett'));
+  weaponProgressSave(weaponProgressEmpty());
+});
+
+test('concesión de xp sube de nivel y anuncia hitos sin tocar la estrella', () => {
+  const granted = weaponXpGrant(['csn_tac50_sniper', 'csn_tac50_sniper'], 54, weaponProgressEmpty());
+  assert.equal(granted.results.length, 1);
+  assert.equal(granted.results[0].levelBefore, 1);
+  assert.equal(granted.results[0].levelAfter, 10);
+  assert.deepEqual(granted.results[0].milestones.map(m => m.level), [10]);
+  const info = weaponProgressInfo('csn_tac50_sniper', granted.state);
+  assert.equal(info.tierIndex, 0);
+  assert.equal(info.owned, false);
+  weaponProgressSave(weaponProgressEmpty());
+});
+
+test('bonus normalizado en Guerra, campaña, tutorial, rival y mundo original', () => {
+  const state = { v: 2, weapons: { csn_m82_barrett: { xp: 0, tier: 15, owned: true } } };
+  const gate = extra => Object.assign(
+    { team: 'A', nationWorld: true, mode: 'baliza', isTutorial: false, weapon: 'csn_m82_barrett' }, extra);
+  assert.equal(weaponStarBonusForUnit(gate(), state), 0.04);
+  assert.equal(weaponStarBonusForUnit(gate({ mode: 'guerra' }), state), 0);
+  assert.equal(weaponStarBonusForUnit(gate({ mode: 'campana' }), state), 0);
+  assert.equal(weaponStarBonusForUnit(gate({ mode: 'tutorial' }), state), 0);
+  assert.equal(weaponStarBonusForUnit(gate({ isTutorial: true }), state), 0);
+  assert.equal(weaponStarBonusForUnit(gate({ team: 'B' }), state), 0);
+  assert.equal(weaponStarBonusForUnit(gate({ nationWorld: false }), state), 0);
+  assert.equal(weaponStarBonusForUnit(gate({ weapon: 'M4A1' }), state), 0);
+  assert.equal(isCsnWeapon('M4A1'), false);
+  assert.equal(weaponProgressInfo('M4A1', state), null);
 });
