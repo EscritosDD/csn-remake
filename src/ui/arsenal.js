@@ -12,6 +12,7 @@ import { ARMAS_PROPIAS, armaPropiaArtInfo, armasPropiasForRole } from '../data/a
 import { ARMAS_PROPIAS_ART } from '../data/armas-propias-manifest.js';
 import { nationLoadoutSet, nationLoadoutWeapon } from '../data/nation-weapons.js';
 import { closeModal, showModal } from '../game/turn.js';
+import { weaponFunctionLegendMarkup, weaponFunctionTagMarkup } from './weapon-identity-ui.js';
 
 export const CATS=['Todas','Fusiles de asalto','Subfusiles','Ametralladoras','Francotirador','Escopetas','Lanzacohetes','Lanzagranadas','Pistolas','Cuerpo a cuerpo','Consumible'];
 export const ORIGINS=['Todas','Juego original','CSN'];
@@ -62,7 +63,7 @@ function arOwnWeaponCardHTML(weapon){
     '<header><span class="tag own-weapon-role">'+arEsc(weapon.role)+'</span><span class="catalog-count">'+arEsc(weapon.slot)+' · '+arEsc(weapon.cat)+'</span></header>'+
     '<figure class="own-weapon-art"><img src="'+arEsc(art.thumbPath)+'" width="480" height="359" alt="Arte de '+arEsc(weapon.name)+'" loading="lazy" decoding="async"/><figcaption><span>'+arEsc(artBadge)+'</span><b>'+arEsc(tierName)+'</b></figcaption></figure>'+
     (weapon.id==='csn_m82_barrett'?arCard3dBox({kind:'weapons',key:weapon.id,file:weapon.id,label:'Antimaterial Barrett M82-Air · 5 estrellas · nivel 100',pattern:true,inspect:true},weapon.id)+'<p class="note sub">Modelo 3D patrón en LOD alto: Antimaterial Barrett M82-Air al máximo, 5 estrellas y nivel 100. El arte 2D del peldaño suprema se conserva en la colección.</p>':'')+
-    '<div class="card-body"><div class="own-weapon-title"><h3>'+arEsc(weapon.name)+'</h3><span class="own-weapon-stars" aria-label="'+info.stars+' estrellas">'+stars+'</span></div>'+
+    '<div class="card-body">'+weaponFunctionTagMarkup(weapon.id)+'<div class="own-weapon-title"><h3>'+arEsc(weapon.name)+'</h3><span class="own-weapon-stars" aria-label="'+info.stars+' estrellas">'+stars+'</span></div>'+
     '<p class="own-weapon-desc">'+arEsc(weapon.desc)+'</p>'+
     '<div class="wstats own-weapon-stats"><div><b>'+weapon.dmg+'</b><span>Daño</span></div><div><b>'+weapon.rng+'</b><span>Alcance</span></div><div><b>'+weapon.cost+' ⚡</b><span>Coste</span></div><div><b>+'+Math.round(info.bonus*100)+' %</b><span>Bonus</span></div></div>'+
     '<div class="card-actions"><button type="button" class="btn ghost" data-weapon-detail="'+arEsc(weapon.id)+'">Ver skin grande</button><button type="button" class="btn ghost" data-au-nation="'+arEsc(weapon.id)+'">Escuchar sonido</button><button type="button" class="btn ghost" data-equip-nation="'+arEsc(weapon.id)+'" data-equip-role="'+arEsc(weapon.role)+'">'+(nationLoadoutWeapon('A',weapon.role)===weapon.id?'Equipada en tu escuadra':'Equipar en mi escuadra')+'</button></div>'+
@@ -93,7 +94,7 @@ export function ownWeaponDetailMarkup(weapon){
   const tierName=info.stars+'★ '+info.metalLabel;
   return '<section class="own-weapon-detail metal-'+arEsc(info.metal)+'" aria-label="Detalle de '+arEsc(weapon.name)+'">'+
     '<p class="pack-kicker">'+arEsc(weapon.role)+' · '+arEsc(weapon.slot)+' · '+arEsc(weapon.cat)+'</p>'+
-    '<h2>'+arEsc(weapon.name)+'</h2>'+
+    '<h2>'+arEsc(weapon.name)+'</h2>'+weaponFunctionTagMarkup(weapon.id)+
     '<figure class="own-weapon-detail-art"><img src="'+arEsc(art.path)+'" alt="Arte grande de '+arEsc(weapon.name)+' en '+arEsc(tierName)+'"/>'+
     '<figcaption>'+(art.hasTierArt?'Skin '+arEsc(tierName):'Arte estándar, aún sin skin de este peldaño')+' · peldaño '+(info.tierIndex+1)+' de 16</figcaption></figure>'+
     '<p>'+arEsc(weapon.desc)+'</p>'+
@@ -182,7 +183,7 @@ export function buildArsenal(){
       const skins=Object.values(ARMAS_PROPIAS_ART).reduce((total,tiers)=>total+tiers.filter(tier=>tier!=='estandar').length,0);
       const collection=weaponCollectionSummary();
       grid.innerHTML='<div class="catalog-head own-weapons-head" style="grid-column:1/-1"><div><h2>Armas propias</h2><p>105 armas de Nación · 7 roles · '+skins+' skins integradas</p></div><span class="catalog-count">Colección '+collection.owned+' de '+collection.total+' · Paquetes '+collection.packs.total+'</span></div>'+
-        ownWeaponCollectionMarkup(collection)+packPanelMarkup()+own.map(arOwnWeaponCardHTML).join('');
+        weaponFunctionLegendMarkup()+ownWeaponCollectionMarkup(collection)+packPanelMarkup()+own.map(arOwnWeaponCardHTML).join('');
     }
     arBindCards(grid);
   }

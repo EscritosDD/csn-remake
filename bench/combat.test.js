@@ -55,7 +55,7 @@ test('cada bala del clip lleva su sonido y trazadora, y el daño espera al event
   assert.match(combat, /shooter\._resolveShot=\(\)=>applyShotDamage\(shooter\)/);
   assert.match(clips, /export function fireBulletFeedback\(un,ud,e,ct,t\)/);
   assert.match(clips, /auWeapon\(shooter\._shootCat,shooter\._shootW\)/);
-  assert.match(clips, /fx3Shot\(shooter,shooter\._shootAt,shooter\._shootCat\)/);
+  assert.match(clips, /fx3Shot\(shooter,shooter\._shootAt,shooter\._shootCat,shooter\._shootW\)/);
   assert.match(clips, /if\(shooter\._resolveShot\)\{const resolve=shooter\._resolveShot;/);
 });
 

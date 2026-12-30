@@ -15,6 +15,7 @@ import { loadNationLiveState, nationLiveAppliedEffect, nationLiveAppliesToMatch,
 import { STORY_RIVAL_FACTION, storyChapterById } from './story-progress.js';
 import { firstMatchIsNew, firstMatchLoad, firstMatchVeteranSignals } from './first-match.js';
 import { ESCORT_DRONE_HP, ESCORT_DRONE_MAXHP, ESCORT_DRONE_HP_NATION, ESCORT_GUIDES_PER_ROUND, ESCORT_MAX_ROUNDS } from '../ui/ui-shell.js';
+import { showWeaponCut } from '../ui/weapon-identity-ui.js';
 
 export const SPAWNS_A=[{x:0,y:3},{x:0,y:5},{x:1,y:6},{x:0,y:7},{x:0,y:6}];
 
@@ -266,6 +267,9 @@ export function applyShotDamage(shooter){
   } else if(!shot.hit&&target&&target.x!=null){
     fxFloat(target.x,target.y,'FALLO','#b8c2b0');
     log(shooter.role+' ('+shooter.team+') dispara con '+weaponDisplayName(weaponName)+(opts.isReturn?' (respuesta)':'')+' y <b>falla</b> ('+p+'% de acierto).');
+  }
+  if(isNationWorld()&&isNationWeaponId(weaponName)){
+    try{showWeaponCut({weaponId:weaponName,tierIndex:shooter.weaponTier,kill:!!(shot.hit&&target&&!target.alive)});}catch(e){}
   }
   if(target&&target._visualDelayUntil!=null&&(!shot.hit||!target.alive))target._visualDelayUntil=null;
   /* Fuego de respuesta: todas las armas lo llevan activado en el original.

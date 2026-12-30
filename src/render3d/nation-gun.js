@@ -1,14 +1,21 @@
 import { GUN_MESH_CACHE, WEAPON_MESH_FILE, gunSwapWaiters, weaponFileForRef } from './assets-weapons.js';
-import { isNationWeaponId, NATION_WEAPON_MESH_FILE, nationWeaponTierTint } from '../data/nation-weapons.js';
+import { isNationWeaponId, NATION_WEAPON_MESH_FILE } from '../data/nation-weapons.js';
+import { weaponFunctionForWeapon } from '../data/weapon-identity.js';
 
 Object.assign(WEAPON_MESH_FILE,NATION_WEAPON_MESH_FILE);
+
+export function nationGunFunctionAccent(un){
+  if(!un||!isNationWeaponId(un.weapon))return null;
+  const fn=weaponFunctionForWeapon(un.weapon);
+  return fn?{fn:fn.id,color:fn.color,mix:0.30,emissiveIntensity:0.22}:null;
+}
 
 export function tintNationGunMesh(un,gun){
   if(!un||!gun||!isNationWeaponId(un.weapon))return false;
   if(typeof THREE==='undefined')return false;
-  const tint=nationWeaponTierTint(un.weaponMetal||'bronce');
-  const target=new THREE.Color(tint.color);
-  const emissive=new THREE.Color(tint.emissive);
+  const accent=nationGunFunctionAccent(un);
+  if(!accent)return false;
+  const target=new THREE.Color(accent.color);
   let painted=0;
   gun.traverse(node=>{
     if(!node||!node.isMesh||!node.material)return;
@@ -17,11 +24,10 @@ export function tintNationGunMesh(un,gun){
       node.material=node.material.clone();
       node.userData.nationTinted=true;
     }
+    node.userData.weaponFunction=accent.fn;
     const mat=node.material;
-    if(mat.color)mat.color.copy(new THREE.Color(0xffffff)).lerp(target,tint.mix);
-    if(mat.emissive){mat.emissive.copy(emissive);mat.emissiveIntensity=tint.emissiveIntensity;}
-    if('metalness' in mat)mat.metalness=tint.metalness;
-    if('roughness' in mat)mat.roughness=tint.roughness;
+    if(mat.color)mat.color.copy(new THREE.Color(0xffffff)).lerp(target,accent.mix);
+    if(mat.emissive){mat.emissive.copy(target);mat.emissiveIntensity=accent.emissiveIntensity;}
     mat.needsUpdate=true;
     painted++;
   });

@@ -3,6 +3,7 @@ import { WEAPONS } from '../data/weapons.js';
 import { shortestArc } from '../core-and-audio.js';
 import { isNationWorld } from '../data/worlds.js';
 import { auNationHit } from '../audio/sound.js';
+import { weaponSignatureForWeapon } from '../data/weapon-identity.js';
 
 export const CLIPLIB={ready:false,pack:null};
 
@@ -38,13 +39,15 @@ export function fireWeaponFeedback(un,ud,full){
     auWeapon(cat,shooter._shootW);
     if(shooter._voicedShotAt!==shot){shooter._voicedShotAt=shot;if(Math.random()<0.6)auVoice(shooter,'firing',0.42);}
   }
+  const sig=shooter?weaponSignatureForWeapon(shooter._shootW):null;
   if(ud){
-    ud._firePulse=Math.max(ud._firePulse||0,full?1:0.42);
+    ud._firePulse=Math.max(ud._firePulse||0,(full?1:0.42)*(sig?sig.recoil:1));
     ud._flashPulse=1;
   }
+  if(sig&&full&&loud&&typeof FX!=='undefined')FX.shake=Math.max(FX.shake||0,sig.shake);
   if(shooter&&target&&target.x!=null){
-    if(full&&loud){fxBurst(shooter.x,shooter.y,3,'#ffe9a8');if(typeof fx3Shot==='function')fx3Shot(shooter,target,cat);}
-    if(!full||loud)fxTracer(shooter,target);
+    if(full&&loud){fxBurst(shooter.x,shooter.y,3,'#ffe9a8');if(typeof fx3Shot==='function')fx3Shot(shooter,target,cat,shooter._shootW);}
+    if(!full||loud)fxTracer(shooter,target,shooter._shootW);
   }
 }
 
@@ -61,11 +64,13 @@ export function fireBulletFeedback(un,ud,e,ct,t){
   releasePendingVisualHit(shooter,t);
   auWeapon(shooter._shootCat,shooter._shootW);
   if(shooter._voicedShotAt!==shot){shooter._voicedShotAt=shot;if(Math.random()<0.6)auVoice(shooter,'firing',0.42);}
-  if(ud){ud._firePulse=1;ud._flashPulse=1;}
+  const sig=weaponSignatureForWeapon(shooter._shootW);
+  if(ud){ud._firePulse=sig?sig.recoil:1;ud._flashPulse=1;}
+  if(sig&&typeof FX!=='undefined')FX.shake=Math.max(FX.shake||0,sig.shake);
   if(shooter._shootAt){
     if(shooter._bulletCount===1)fxBurst(shooter.x,shooter.y,3,'#ffe9a8');
-    if(typeof fx3Shot==='function')fx3Shot(shooter,shooter._shootAt,shooter._shootCat);
-    fxTracer(shooter,shooter._shootAt);
+    if(typeof fx3Shot==='function')fx3Shot(shooter,shooter._shootAt,shooter._shootCat,shooter._shootW);
+    fxTracer(shooter,shooter._shootAt,shooter._shootW);
   }
 }
 

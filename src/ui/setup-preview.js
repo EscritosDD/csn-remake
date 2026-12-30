@@ -3,6 +3,7 @@ import { CSN_WEAPONS } from '../data/weapons-csn.js';
 import { armaPropiaArtInfo } from '../data/armas-propias.js';
 import { isNationWeaponId, weaponDisplayName, weaponTierLabelForIndex } from '../data/nation-weapons.js';
 import { weaponProgressInfo } from '../game/weapon-progress.js';
+import { weaponFunctionTagMarkup } from './weapon-identity-ui.js';
 
 function previewWeaponBits(weapon,opts){
   if(isNationWeaponId(weapon)){
@@ -10,10 +11,10 @@ function previewWeaponBits(weapon,opts){
     const info=fixedTier==null?weaponProgressInfo(weapon):null;
     const tierIndex=fixedTier==null?(info?info.tierIndex:0):fixedTier;
     const art=armaPropiaArtInfo(weapon,tierIndex);
-    return {name:weaponDisplayName(weapon),cover:art.thumbPath,art:true,
+    return {name:weaponDisplayName(weapon),cover:art.thumbPath,art:true,fnTag:weaponFunctionTagMarkup(weapon),
       tier:weaponTierLabelForIndex(tierIndex)+(info?' · Nv. '+info.level+' · '+info.title:'')+(info&&info.bonus>0?' · +'+Math.round(info.bonus*100)+' %':'')};
   }
-  return {name:weaponDisplayName(weapon),cover:opts.weaponURL?opts.weaponURL(weapon):'',art:false,tier:''};
+  return {name:weaponDisplayName(weapon),cover:opts.weaponURL?opts.weaponURL(weapon):'',art:false,tier:'',fnTag:''};
 }
 
 export function mapPreviewURL(mapId,defs,geo){
@@ -43,7 +44,7 @@ export function squadCardMarkup(opts){
     '<div class="sq-id"><b class="sq-role">'+previewEsc(role)+'</b><span class="sq-char">'+previewEsc(opts.fixedDef&&opts.fixedDef.charName||(opts.char&&opts.char.name)||'')+'</span>'+
     '<small class="sq-body">'+previewEsc(body.name||'')+' · '+hp+' PV · '+energy+' ⚡</small></div></div>'+
     '<div class="sq-weapon"><img class="sq-weapon-cover'+(bits.art?' sq-weapon-art':'')+'" src="'+previewEsc(cover||'')+'" alt=""'+(cover?'':' hidden')+'/>'+
-    '<div><b class="sq-weapon-name">'+previewEsc(bits.name)+'</b><span class="sq-weapon-stats">Coste '+(w.cost==null?'—':w.cost)+' ⚡ · Daño '+(w.dmg==null?'—':w.dmg)+' · Alcance '+(w.rng==null?'—':w.rng)+(bits.tier?' · '+previewEsc(bits.tier):'')+'</span></div></div>'+
+    '<div><b class="sq-weapon-name">'+previewEsc(bits.name)+'</b>'+'<span class="sq-weapon-fn">'+(bits.fnTag||'')+'</span><span class="sq-weapon-stats">Coste '+(w.cost==null?'—':w.cost)+' ⚡ · Daño '+(w.dmg==null?'—':w.dmg)+' · Alcance '+(w.rng==null?'—':w.rng)+(bits.tier?' · '+previewEsc(bits.tier):'')+'</span></div></div>'+
     '<div class="sq-bars"><div><span>PV</span><i class="sq-bar sq-bar-hp"><b style="width:'+Math.min(100,hp/3)+ '%"></b></i><em class="sq-hp">'+hp+'</em></div>'+
     '<div><span>⚡</span><i class="sq-bar sq-bar-en"><b style="width:'+Math.min(100,energy/18*100)+'%"></b></i><em class="sq-en">'+energy+'</em></div>'+
     '<div><span>MOV</span><i class="sq-bar sq-bar-mv"><b style="width:'+(moveCost/3*100)+'%"></b></i><em class="sq-mv">'+moveCost+' ⚡</em></div></div>'+
@@ -96,6 +97,7 @@ export function updateSquadCard(row,opts){
   set('.sq-body',(body.name||'')+' · '+hp+' PV · '+energy+' ⚡');
   const bits=previewWeaponBits(weapon,opts);
   set('.sq-weapon-name',bits.name);
+  const fnEl=row.querySelector('.sq-weapon-fn');if(fnEl)fnEl.innerHTML=bits.fnTag||'';
   set('.sq-weapon-stats','Coste '+(w.cost==null?'—':w.cost)+' ⚡ · Daño '+(w.dmg==null?'—':w.dmg)+' · Alcance '+(w.rng==null?'—':w.rng)+(bits.tier?' · '+bits.tier:''));
   set('.sq-hp',hp);
   set('.sq-en',energy);

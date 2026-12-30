@@ -1,8 +1,9 @@
 import { tileWorldY } from '../game/board.js';
 import { T3, VIEW_MODE, w2cx, w2cz } from './scene.js';
 import { TEAM_A_HEX, TEAM_B_HEX, SELECT_LIME_HEX, SELECT_GOLD, SELECT_GOLD_HEX } from './env.js';
+import { weaponFunctionForWeapon, weaponSignatureForWeapon } from '../data/weapon-identity.js';
 
-const CAPS={tracer:12,hit:16,boom:8,float:10};
+const CAPS={tracer:24,hit:16,boom:8,float:10};
 const pools={tracer:[],hit:[],boom:[],float:[]};
 const live=[];
 
@@ -75,19 +76,41 @@ function ready(now,REDUCED_MOTION){
   return !REDUCED_MOTION&&typeof THREE!=='undefined'&&!!T3&&!!T3.fxGroup&&VIEW_MODE==='3d'&&Number.isFinite(now);
 }
 
-export function arcadeTracer(from,to,cat,team,now,REDUCED_MOTION){
+export function arcadeTracer(from,to,cat,team,now,REDUCED_MOTION,weaponId){
   if(!ready(now,REDUCED_MOTION)||!from||!to||from.x==null||to.x==null)return;
-  const node=take('tracer');if(!node)return;
+  const sig=weaponSignatureForWeapon(weaponId);
+  const fn=sig?weaponFunctionForWeapon(weaponId):null;
   const p0=new THREE.Vector3(w2cx(from.x),tileWorldY(from.x,from.y)+0.72,w2cz(from.y));
   const p1=new THREE.Vector3(w2cx(to.x),tileWorldY(to.x,to.y)+0.64,w2cz(to.y));
   const len=Math.max(0.2,p1.clone().sub(p0).length());
-  const col=team==='B'?TEAM_B_HEX:TEAM_A_HEX;
-  node.material.color.setHex(cat==='Francotirador'?SELECT_LIME_HEX:(cat==='Lanzacohetes'||cat==='Lanzagranadas'?SELECT_GOLD_HEX:col));
-  node.position.copy(p0);node.lookAt(p1);node.scale.set(1,1,Math.min(0.9,len*0.45));
-  push('tracer',node,now,180,(it,k)=>{
-    node.position.lerpVectors(p0,p1,k);
-    node.material.opacity=Math.max(0,0.95-k*0.7);
-  });
+  if(!sig||!fn){
+    const node=take('tracer');if(!node)return;
+    const col=team==='B'?TEAM_B_HEX:TEAM_A_HEX;
+    node.material.color.setHex(cat==='Francotirador'?SELECT_LIME_HEX:(cat==='Lanzacohetes'||cat==='Lanzagranadas'?SELECT_GOLD_HEX:col));
+    node.position.copy(p0);node.lookAt(p1);node.scale.set(1,1,Math.min(0.9,len*0.45));
+    push('tracer',node,now,180,(it,k)=>{
+      node.position.lerpVectors(p0,p1,k);
+      node.material.opacity=Math.max(0,0.95-k*0.7);
+    });
+    return;
+  }
+  const dir=p1.clone().sub(p0).normalize();
+  const perp=new THREE.Vector3(-dir.z,0,dir.x);
+  for(let i=0;i<sig.count;i++){
+    const node=take('tracer');if(!node)break;
+    const off=sig.count>1?(i/(sig.count-1)-0.5)*2*sig.spread:0;
+    const end=p1.clone().addScaledVector(perp,off);
+    node.material.color.set(fn.color);
+    node.position.copy(p0);node.lookAt(end);
+    node.scale.set(sig.thickness,sig.thickness,Math.min(1.4,len*0.45*sig.length));
+    const total=sig.lifeMs+sig.holdMs;
+    push('tracer',node,now+i*sig.staggerMs,total,(it,k)=>{
+      const travel=Math.max(0,Math.min(1,k*total/sig.lifeMs));
+      node.position.lerpVectors(p0,end,travel);
+      node.position.y+=Math.sin(travel*Math.PI)*sig.arc;
+      node.material.opacity=travel<1?0.95:Math.max(0,0.95*(1-(k*total-sig.lifeMs)/Math.max(1,sig.holdMs)));
+    });
+  }
 }
 
 export function arcadeHit(x,y,n,col,now,REDUCED_MOTION){
@@ -168,6 +191,8 @@ export function tickArcadeFx(w,h,now){
   const time=Number.isFinite(now)?now:(typeof performance!=='undefined'?performance.now():Date.now());
   for(let i=live.length-1;i>=0;i--){
     const it=live[i],age=time-it.born;
+    if(age<0){if(it.node&&it.node.visible!=null)it.node.visible=false;continue;}
+    if(it.node&&it.node.visible===false&&it.kind!=='float')it.node.visible=true;
     if(age>=it.life){recycle(it);live.splice(i,1);continue;}
     const k=Math.max(0,Math.min(1,age/it.life));
     if(it.tick)it.tick(it,k);

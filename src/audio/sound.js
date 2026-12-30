@@ -7,6 +7,7 @@ import { VOICE_FILES } from '../data/roles.js';
 import { originalWeaponProfile } from '../render3d/assets-weapons.js';
 import { isNationWorld } from '../data/worlds.js';
 import { isNationWeaponId, nationWeaponSoundProfile } from '../data/nation-weapons.js';
+import { weaponSignatureForCat, weaponSignatureForWeapon } from '../data/weapon-identity.js';
 
 
 export const LS_SOUND='radsoldiers_sound';
@@ -104,21 +105,38 @@ function nationThumpAt(ac,t0,freq,dur,vol){
   osc.start(t0);osc.stop(t0+dur+0.02);
 }
 
+function nationCrackAt(ac,t0,freq,dur,vol){
+  const len=Math.max(1,(ac.sampleRate*dur)|0);
+  const buf=ac.createBuffer(1,len,ac.sampleRate);
+  const data=buf.getChannelData(0);
+  for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2);
+  const src=ac.createBufferSource();src.buffer=buf;
+  const filter=ac.createBiquadFilter();filter.type='bandpass';filter.frequency.value=freq;filter.Q.value=1.1;
+  const gain=ac.createGain();
+  gain.gain.setValueAtTime(vol,t0);
+  gain.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  src.connect(filter);filter.connect(gain);gain.connect(ac.destination);
+  src.start(t0);src.stop(t0+dur+0.02);
+}
+
 export function auNationWeapon(cat,weaponName){
   if(!soundOn)return null;
   const ac=audioCtx();if(!ac)return null;
   try{
     const profile=nationWeaponSoundProfile(cat,weaponName);
+    const sig=weaponSignatureForWeapon(weaponName)||weaponSignatureForCat(profile.cat);
     const t0=ac.currentTime+0.01;
     for(let shot=0;shot<profile.shots;shot++){
       const at=t0+shot*profile.spacing;
       const jitter=0.96+Math.random()*0.08;
       nationNoiseAt(ac,at,profile.noiseDur,profile.noiseVol,profile.filterFrom*profile.pitch*jitter,profile.filterTo*profile.pitch);
       nationThumpAt(ac,at,profile.thumpFreq*profile.pitch*jitter,profile.thumpDur,profile.thumpVol);
+      if(sig)nationCrackAt(ac,at,sig.crackFreq*profile.pitch*jitter,sig.crackDur,0.12);
     }
+    if(sig&&sig.tailDur>0)nationNoiseAt(ac,t0+profile.shots*profile.spacing,sig.tailDur,sig.tailVol,sig.crackFreq*0.6,140);
     if(profile.cat==='Lanzacohetes')nationNoiseAt(ac,t0+0.08,0.55,0.10,1400,140);
     if(profile.cat==='Lanzagranadas')nationThumpAt(ac,t0+0.16,70,0.30,0.14);
-    return profile;
+    return sig?Object.assign({},profile,{envelope:sig.envelope,crackFreq:sig.crackFreq,tailDur:sig.tailDur}):profile;
   }catch(e){return null;}
 }
 

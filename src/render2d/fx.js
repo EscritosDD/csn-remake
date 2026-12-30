@@ -1,5 +1,6 @@
 import { draw } from './board.js';
 import { fx3Float, fx3Sparks } from '../render3d/fx3d.js';
+import { weaponFunctionForWeapon, weaponSignatureForWeapon } from '../data/weapon-identity.js';
 
 export const REDUCED_MOTION=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -9,7 +10,20 @@ export function fxFloat(x,y,txt,col){if(REDUCED_MOTION)return;FX.floats.push({x:
 
 export function fxBurst(x,y,n,col){if(REDUCED_MOTION)return;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=.5+Math.random()*1.7;FX.parts.push({x:x+.5,y:y+.45,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-.7,born:FX.t,life:420+Math.random()*380,col:col});}if(FX.parts.length>220)FX.parts.splice(0,FX.parts.length-220);if(typeof fx3Sparks==='function')fx3Sparks(x,y,n,col);}
 
-export function fxTracer(a,b){if(REDUCED_MOTION)return;FX.tracers.push({x0:a.x,y0:a.y,x1:b.x,y1:b.y,born:FX.t});if(FX.tracers.length>10)FX.tracers.shift();}
+export function fxTracer(a,b,weaponId){
+  if(REDUCED_MOTION)return;
+  const sig=weaponSignatureForWeapon(weaponId);
+  const fn=sig?weaponFunctionForWeapon(weaponId):null;
+  if(!sig||!fn){
+    FX.tracers.push({x0:a.x,y0:a.y,x1:b.x,y1:b.y,born:FX.t,life:150});
+  }else{
+    for(let i=0;i<sig.count;i++){
+      const off=sig.count>1?(i/(sig.count-1)-0.5)*2*sig.spread:0;
+      FX.tracers.push({x0:a.x,y0:a.y,x1:b.x+off,y1:b.y-off,born:FX.t+i*sig.staggerMs,life:sig.lifeMs+sig.holdMs,color:fn.color,width:2.6*sig.thickness,arc:sig.arc});
+    }
+  }
+  while(FX.tracers.length>24)FX.tracers.shift();
+}
 
 export function drawFX(S){
   if(REDUCED_MOTION)return;
@@ -22,12 +36,18 @@ export function drawFX(S){
     ctx.beginPath();ctx.arc(mx,my,1.6+(i%3)*.7,0,7);ctx.fill();
   }
   /* trazadoras de los disparos recientes */
-  FX.tracers=FX.tracers.filter(tr=>now-tr.born<150);
+  FX.tracers=FX.tracers.filter(tr=>now-tr.born<(tr.life||150));
   FX.tracers.forEach(tr=>{
-    const k=1-(now-tr.born)/150;
-    ctx.beginPath();ctx.moveTo((tr.x0+.5)*S,(tr.y0+.42)*S);ctx.lineTo((tr.x1+.5)*S,(tr.y1+.42)*S);
-    ctx.strokeStyle='rgba(255,214,110,'+(0.85*k).toFixed(3)+')';ctx.lineWidth=2.6;ctx.stroke();
-    ctx.beginPath();ctx.arc((tr.x1+.5)*S,(tr.y1+.42)*S,5*k+1.5,0,7);ctx.fillStyle='rgba(255,240,190,'+(0.9*k).toFixed(3)+')';ctx.fill();
+    const age=now-tr.born;
+    if(age<0)return;
+    const k=1-age/(tr.life||150);
+    ctx.beginPath();ctx.moveTo((tr.x0+.5)*S,(tr.y0+.42)*S);
+    if(tr.arc)ctx.quadraticCurveTo(((tr.x0+tr.x1)/2+.5)*S,((tr.y0+tr.y1)/2+.42-tr.arc)*S,(tr.x1+.5)*S,(tr.y1+.42)*S);
+    else ctx.lineTo((tr.x1+.5)*S,(tr.y1+.42)*S);
+    ctx.strokeStyle=tr.color||'rgba(255,214,110,'+(0.85*k).toFixed(3)+')';
+    ctx.globalAlpha=tr.color?Math.max(0,0.9*k):1;
+    ctx.lineWidth=tr.width||2.6;ctx.stroke();ctx.globalAlpha=1;
+    ctx.beginPath();ctx.arc((tr.x1+.5)*S,(tr.y1+.42)*S,5*k+1.5,0,7);ctx.fillStyle=tr.color||'rgba(255,240,190,'+(0.9*k).toFixed(3)+')';ctx.fill();
   });
   /* partículas de impacto y de explosión */
   FX.parts=FX.parts.filter(p=>now-p.born<p.life);

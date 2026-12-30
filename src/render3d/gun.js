@@ -1,7 +1,8 @@
 import { box3, mat3 } from './scene.js';
 import { WEAPONS } from '../data/weapons.js';
 import { roleLook } from '../data/roles.js';
-import { isNationWeaponId, nationWeaponTierTint } from '../data/nation-weapons.js';
+import { isNationWeaponId } from '../data/nation-weapons.js';
+import { weaponFunctionForWeapon } from '../data/weapon-identity.js';
 
 export function makeGunProp3(un){
   /* El arma del original es la mitad de la silueta (70-80 % de la altura
@@ -10,8 +11,8 @@ export function makeGunProp3(un){
      munición o corredera según la familia. */
   const wcat=WEAPONS[un.weapon].cat;
   const gun=new THREE.Group();
-  const tint=isNationWeaponId(un.weapon)?nationWeaponTierTint(un.weaponMetal||'bronce'):null;
-  const steel=tint?tint.color:'#26282c',dark='#1b1d20',wood='#7a4a22',gripC='#33363b',metal=tint?tint.color:'#4a4e55';
+  const fn=isNationWeaponId(un.weapon)?weaponFunctionForWeapon(un.weapon):null;
+  const steel='#26282c',dark='#1b1d20',wood='#7a4a22',gripC='#33363b',metal=fn?fn.color:'#4a4e55';
   const piece=(len,wid,hi,col,x,y,z,r)=>gun.add(box3(len,wid,hi,col||steel,x,y||0,z||0,r==null?0.5:r));
   let gl;
   if(wcat==='Lanzacohetes'){

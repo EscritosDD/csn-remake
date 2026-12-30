@@ -57,17 +57,6 @@ export function nationWeaponMeshFile(id){
   return NATION_WEAPON_MESH_FILE[id]||null;
 }
 
-export const NATION_WEAPON_TIER_TINT={
-  bronce:{color:'#c98a4b',mix:0.42,emissive:'#3a1e08',emissiveIntensity:0.18,metalness:0.35,roughness:0.55},
-  plata:{color:'#d7dde6',mix:0.30,emissive:'#20262e',emissiveIntensity:0.14,metalness:0.55,roughness:0.38},
-  oro:{color:'#f0c040',mix:0.45,emissive:'#4a2f04',emissiveIntensity:0.28,metalness:0.65,roughness:0.32},
-  soberano:{color:'#b18cff',mix:0.48,emissive:'#2c1454',emissiveIntensity:0.45,metalness:0.70,roughness:0.26}
-};
-
-export function nationWeaponTierTint(metal){
-  return NATION_WEAPON_TIER_TINT[metal]||NATION_WEAPON_TIER_TINT.bronce;
-}
-
 export const NATION_WEAPON_GRIP_OFFSETS={
   'Francotirador':[0,0.004,0],
   'Ametralladoras':[0,-0.004,0],

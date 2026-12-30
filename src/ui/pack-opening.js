@@ -4,6 +4,7 @@ import {
   weaponCollectionSummary, weaponProgressInfo, weaponProgressLoad
 } from '../game/weapon-progress.js';
 import { closeModal, showModal } from '../game/turn.js';
+import { weaponFunctionTagMarkup } from './weapon-identity-ui.js';
 
 const packEsc=value=>String(value==null?'':value).replace(/[&<>"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[char]));
 const packPct=value=>(value*100).toFixed(2).replace('.',',')+' %';
@@ -133,7 +134,7 @@ export function packRevealMarkup(result,index,total){
   const last=index>=total-1;
   return '<section class="pack-ritual pack-reveal metal-'+packEsc(result.metalAfter)+'" aria-label="Tecnología revelada">'+
     '<p class="pack-kicker">'+packEsc(headline)+' · tecnología '+(index+1)+' de '+total+'</p>'+
-    '<h2>'+packEsc(result.name)+'</h2>'+
+    '<h2>'+packEsc(result.name)+'</h2>'+weaponFunctionTagMarkup(result.weaponId)+
     '<p class="pack-reveal-meta">'+packEsc(result.role)+' · '+packEsc(result.slot)+' · '+packEsc(weapon?weapon.cat:result.cat)+
     ' · <b>'+packEsc(result.tierLabelAfter)+'</b></p>'+art+
     '<p class="pack-detail">'+packEsc(detail)+'</p>'+

@@ -405,3 +405,17 @@ html[data-world="nation"] .barrack-sel,html[data-world="nation"] .barrack-info .
 .modal-box:has(.daily-result){max-width:880px;max-height:calc(100vh - 32px);overflow-y:auto;text-align:left}
 @media(max-width:700px){.daily-panel,.daily-link{padding:14px}.daily-panel h2{font-size:30px}.daily-main-btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.daily-panel,.daily-link,.daily-result{transition:none}}
+.weapon-fn-tag{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px;border:2px solid var(--fn,#f2ede4);border-radius:4px;background:rgba(20,22,15,.88);color:var(--ink);font-family:'Barlow Condensed','Barlow',sans-serif;font-size:18px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.weapon-fn-swatch{display:inline-block;width:22px;height:10px;flex:none;border:1px solid rgba(242,237,228,.75);background:var(--fn,#f2ede4)}
+.weapon-fn-legend{grid-column:1/-1;padding:16px;border:1px solid var(--line-accent);border-radius:14px;background:var(--surface);color:var(--ink);font-size:18px;line-height:1.45}
+.weapon-fn-legend h3{margin:0 0 6px;font-size:26px}
+.weapon-fn-legend p{margin:0 0 12px;max-width:72ch}
+.weapon-fn-legend ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.weapon-fn-legend li{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--bg-elev)}
+.weapon-fn-legend li b{font-family:'Barlow Condensed','Barlow',sans-serif;letter-spacing:.05em}
+.weapon-fn-legend li span{color:var(--ink-caqui)}
+.sq-weapon-fn{display:block;margin:4px 0}
+.wp-cover.wp-art{width:72px;height:54px;object-fit:contain;border:2px solid #d9a05b;background:#f2ead8}
+.wp-cover.wp-art.metal-plata{border-color:#d7dde6}
+.wp-cover.wp-art.metal-oro{border:3px double #f0c040}
+.wp-cover.wp-art.metal-soberano{border:4px double #cdb2ff}

@@ -25,9 +25,9 @@ export function fx3Spawn(mesh,life,onTick){
   T3.fxItems.push({mesh:mesh,born:FX.t,life:life,onTick:onTick});
 }
 
-export function fx3Shot(from,to,cat){
+export function fx3Shot(from,to,cat,weaponId){
   if(!T3||VIEW_MODE!=='3d'||REDUCED_MOTION||!from||!to||from.x==null||to.x==null)return;
-  arcadeTracer(from,to,cat,G&&G.turn||'A',FX.t,REDUCED_MOTION);
+  arcadeTracer(from,to,cat,G&&G.turn||'A',FX.t,REDUCED_MOTION,weaponId);
 }
 
 export function fx3Proj(from,to,kind){

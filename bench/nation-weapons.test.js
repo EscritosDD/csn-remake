@@ -5,11 +5,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ARMAS_PROPIAS, armaPropiaArtInfo } from '../src/data/armas-propias.js';
 import {
-  NATION_WEAPON_MESH_FILE, NATION_WEAPON_SOUND_PROFILES, NATION_WEAPON_TIER_TINT,
+  NATION_WEAPON_MESH_FILE, NATION_WEAPON_SOUND_PROFILES,
   defaultNationWeaponForRole, isNationWeaponId, nationAiWeaponForRole,
   nationLoadoutLoad, nationLoadoutParse, nationLoadoutSet, nationLoadoutWeapon,
   nationWeaponGripOffset, nationWeaponMeshFile, nationWeaponSoundProfile,
-  nationWeaponTierTint, nationWeaponsForRole, weaponDisplayName, weaponTierLabelForIndex
+  nationWeaponsForRole, weaponDisplayName, weaponTierLabelForIndex
 } from '../src/data/nation-weapons.js';
 import { WEAPONS } from '../src/data/weapons.js';
 import { ROLE_NAMES } from '../src/data/roles.js';
@@ -125,9 +125,8 @@ test('malla genérica por clase existente y calibrada para las 105', () => {
     assert.ok(Array.isArray(nationWeaponGripOffset(weapon.id)), weapon.id);
   }
   assert.equal(nationWeaponMeshFile('csn_tac50_sniper'), 'CSN-SR-07');
-  const tints = ['bronce', 'plata', 'oro', 'soberano'].map(metal => nationWeaponTierTint(metal).color);
-  assert.equal(new Set(tints).size, 4);
-  assert.deepEqual(Object.keys(NATION_WEAPON_TIER_TINT).sort(), ['bronce', 'oro', 'plata', 'soberano']);
+  const nationWeapons = fs.readFileSync(path.join(ROOT, 'src', 'data', 'nation-weapons.js'), 'utf8');
+  assert.doesNotMatch(nationWeapons, /TIER_TINT|nationWeaponTierTint/);
 });
 
 test('sonido sintetizado por clase sin ficheros del original en Nación', () => {
