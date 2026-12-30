@@ -44,6 +44,7 @@ export function drawFloorTile(x,y,S){
   const rotonda=G&&G.map&&G.map.theme==='rotonda';
   const cruce=G&&G.map&&G.map.theme==='cruce';
   const astillero=G&&G.map&&G.map.theme==='astillero';
+  const nacionTheme=G&&G.map?({puerto:['#46586a','#3f5264','#4e6072','#384a5a'],desierto:['#c2a468','#b89a5c','#cbb078','#ac8f54'],nieve:['#c3d2da','#b8c9d3','#cedbe2','#aec0cb'],selva:['#3d5a3a','#365233','#446242','#2f4a2d']}[G.map.theme]||null):null;
   const asphalt=(y===H-1);
   let base;
   /* En Skirmish_03 estas losas grises son solo el fondo de reserva: en
@@ -52,7 +53,8 @@ export function drawFloorTile(x,y,S){
      del mapa de Londres de verdad. El depósito de Skirmish_05 no tiene
      plano cenital (su paquete no se ha extraído): su suelo son estas
      losas gris azuladas, dibujadas en código como las del Patio. */
-  if(plaza)base=['#a8a294','#9f9a8c','#b0aa9c','#97927f'][Math.floor(h*4)];
+  if(nacionTheme)base=nacionTheme[Math.floor(h*4)];
+  else if(plaza)base=['#a8a294','#9f9a8c','#b0aa9c','#97927f'][Math.floor(h*4)];
   else if(cruce)base=['#6b5850','#63524b','#736259','#5b4c45'][Math.floor(h*4)];
   else if(astillero)base=['#42565e','#3c5058','#4a5e66','#364a52'][Math.floor(h*4)];
   else if(rotonda)base=['#5f5b52','#57534b','#67635b','#4f4c44'][Math.floor(h*4)];

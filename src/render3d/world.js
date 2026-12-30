@@ -77,6 +77,7 @@ export function build3DWorld(){
   const rotondaTheme=G.map.theme==='rotonda';
   const cruceTheme=G.map.theme==='cruce';
   const astilleroTheme=G.map.theme==='astillero';
+  const nacionPal={puerto:['#46586a','#3f5264','#4e6072','#384a5a'],desierto:['#c2a468','#b89a5c','#cbb078','#ac8f54'],nieve:['#c3d2da','#b8c9d3','#cedbe2','#aec0cb'],selva:['#3d5a3a','#365233','#446242','#2f4a2d']}[G.map.theme]||null;
   const geoShown=skTheme&&skSt.ready;
   if(skTheme&&!skSt.ready)loadSkirmishGeo(G.map.theme);
   if(!geoShown){
@@ -87,7 +88,7 @@ export function build3DWorld(){
     apron.rotation.x=-Math.PI/2;apron.position.y=-0.12;apron.receiveShadow=true;world.add(apron);
     const tileCol=(x,y)=>{const h=hash2(x,y);
       const asphalt=(y===H-1);
-      return skTheme?['#7e8288','#787c82','#868a90','#74787e'][Math.floor(h*4)]:plazaTheme?['#a8a294','#9f9a8c','#b0aa9c','#97927f'][Math.floor(h*4)]:cruceTheme?['#6b5850','#63524b','#736259','#5b4c45'][Math.floor(h*4)]:astilleroTheme?['#42565e','#3c5058','#4a5e66','#364a52'][Math.floor(h*4)]:rotondaTheme?['#5f5b52','#57534b','#67635b','#4f4c44'][Math.floor(h*4)]:dockTheme?['#4e5d5c','#465554','#576664','#3f4f4e'][Math.floor(h*4)]:depotTheme?['#7d838a','#757b83','#858b91','#6f757d'][Math.floor(h*4)]:platformTheme?['#6f6259','#665a50','#786a5e','#5d5148'][Math.floor(h*4)]:marketTheme?['#8a7a5c','#82724f','#93835f','#7a6a4e'][Math.floor(h*4)]:terminalTheme?['#4f5a63','#48525b','#57626c','#424c54'][Math.floor(h*4)]:asphalt?['#5b5e63','#56595e','#5f6267','#53565b'][Math.floor(h*4)]:['#99968e','#918e85','#a09d94','#8b887f'][Math.floor(h*4)];};
+      return nacionPal?nacionPal[Math.floor(h*4)]:skTheme?['#7e8288','#787c82','#868a90','#74787e'][Math.floor(h*4)]:plazaTheme?['#a8a294','#9f9a8c','#b0aa9c','#97927f'][Math.floor(h*4)]:cruceTheme?['#6b5850','#63524b','#736259','#5b4c45'][Math.floor(h*4)]:astilleroTheme?['#42565e','#3c5058','#4a5e66','#364a52'][Math.floor(h*4)]:rotondaTheme?['#5f5b52','#57534b','#67635b','#4f4c44'][Math.floor(h*4)]:dockTheme?['#4e5d5c','#465554','#576664','#3f4f4e'][Math.floor(h*4)]:depotTheme?['#7d838a','#757b83','#858b91','#6f757d'][Math.floor(h*4)]:platformTheme?['#6f6259','#665a50','#786a5e','#5d5148'][Math.floor(h*4)]:marketTheme?['#8a7a5c','#82724f','#93835f','#7a6a4e'][Math.floor(h*4)]:terminalTheme?['#4f5a63','#48525b','#57626c','#424c54'][Math.floor(h*4)]:asphalt?['#5b5e63','#56595e','#5f6267','#53565b'][Math.floor(h*4)]:['#99968e','#918e85','#a09d94','#8b887f'][Math.floor(h*4)];};
     let done=false;
     try{
       const cv=document.createElement('canvas');cv.width=cv.height=1024;
@@ -160,8 +161,9 @@ export function build3DWorld(){
   if(!geoShown){try{buildThemedProps3(world,G.map.theme);}catch(e){}}
   if(G.map.heights)Object.entries(G.map.heights).forEach(([k,h])=>{
     const [x,y]=k.split(',').map(Number),top=0.05+h*HEIGHT_WORLD_Y;
-    world.add(box3(0.99,h*HEIGHT_WORLD_Y,0.99,'#6d7278',w2cx(x),0.05+h*HEIGHT_WORLD_Y/2,w2cz(y),0.9));
-    world.add(box3(1.0,0.03,1.0,'#9aa0a6',w2cx(x),top-0.015,w2cz(y),0.85));
+    const platPal={desierto:['#a8895a','#cbb078'],selva:['#2f4a2d','#55704c'],nieve:['#aec0cb','#e2ecf1'],puerto:['#384a5a','#5a7084']}[G.map.theme]||['#6d7278','#9aa0a6'];
+    world.add(box3(0.99,h*HEIGHT_WORLD_Y,0.99,platPal[0],w2cx(x),0.05+h*HEIGHT_WORLD_Y/2,w2cz(y),0.9));
+    world.add(box3(1.0,0.03,1.0,platPal[1],w2cx(x),top-0.015,w2cz(y),0.85));
   });
   if(G.map.stairs)G.map.stairs.forEach(k=>{
     const [x,y]=k.split(',').map(Number);

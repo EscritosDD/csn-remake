@@ -141,7 +141,7 @@ export function buildThemedProps3(world,theme){
     for(let i=0;i<4;i++)cylp(0.12,0.55,'#4a4f55');
     for(let i=0;i<3;i++)boxp(0.8,0.7,0.8,'#8d6436','crate');
     for(let i=0;i<2;i++)lamp();
-  } else { /* skirmish03/04 y demas calles: farolas, papeleras y una parada */
+  } else if(theme!=='puerto'&&theme!=='desierto'&&theme!=='nieve'&&theme!=='selva') {
     for(let i=0;i<3;i++)lamp();
     for(let i=0;i<3;i++)cylp(0.14,0.5,'#3f444a');
     boxp(1.6,0.5,0.5,'#5c5346','wall');
@@ -192,4 +192,34 @@ export function buildThemedProps3(world,theme){
       ['#1c1f22','#1c1f22'].forEach((c,k)=>{const w2=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.13,0.1,10),mat3(c,0.6));w2.rotation.x=Math.PI/2;w2.position.set(k?0.34:-0.36,0.13,0.29);g2.add(w2);});
       world.add(g2);}
     for(let i=0;i<2;i++)boxp(0.9,0.5,0.14,'#e0b83a','crate');}
+  if(theme==='puerto'){
+    const cols=['#3f6f8f','#a4432f','#c9a227','#3f7a52'];
+    for(let i=0;i<5;i++)boxp(2.2,1.1,1.0,cols[i%4],null);
+    for(let i=0;i<3;i++)cylp(0.16,0.5,'#3b4046');
+    const sp=take();
+    if(sp){const g=new THREE.Group();g.position.set(sp.x,0,sp.z);
+      const mast=new THREE.Mesh(new THREE.BoxGeometry(0.3,3.6,0.3),mat3('#c9a227',0.6));mast.position.y=1.8;mast.castShadow=true;g.add(mast);
+      const arm=new THREE.Mesh(new THREE.BoxGeometry(2.1,0.22,0.22),mat3('#8a6f1c',0.6));arm.position.set(0.95,3.45,0);arm.castShadow=true;g.add(arm);
+      const hook=new THREE.Mesh(new THREE.BoxGeometry(0.06,1.0,0.06),mat3('#3b4046',0.5));hook.position.set(1.85,2.9,0);g.add(hook);
+      g.rotation.y=rand()*Math.PI*2;world.add(g);}
+  }
+  if(theme==='desierto'){
+    for(let i=0;i<5;i++)boxp(0.9,0.55,0.8,i%2?'#a8895a':'#96794e',null);
+    for(let i=0;i<3;i++){const sp=take();if(!sp)continue;const g=new THREE.Group();g.position.set(sp.x,0,sp.z);
+      const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.16,1.15,9),mat3('#4a7a4a',0.85));trunk.position.y=0.58;trunk.castShadow=true;g.add(trunk);
+      const armL=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.08,0.5,8),mat3('#4a7a4a',0.85));armL.position.set(0.24,0.78,0);armL.castShadow=true;g.add(armL);
+      const armR=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.08,0.38,8),mat3('#55855a',0.85));armR.position.set(-0.23,0.66,0);armR.castShadow=true;g.add(armR);
+      world.add(g);}
+  }
+  if(theme==='nieve'||theme==='selva'){
+    const trunkCol=theme==='nieve'?'#4a3a2c':'#3d2f22';
+    const leafCols=theme==='nieve'?['#2e4a3e','#35584a','#2a4238']:['#2f5a34','#3a6b3e','#274d2c'];
+    for(let i=0;i<6;i++){const sp=take();if(!sp)continue;const g=new THREE.Group();g.position.set(sp.x,0,sp.z);
+      const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.13,0.8,8),mat3(trunkCol,0.9));trunk.position.y=0.4;trunk.castShadow=true;g.add(trunk);
+      const cone=new THREE.Mesh(new THREE.ConeGeometry(0.55,1.5,10),mat3(leafCols[i%3],0.9));cone.position.y=1.45;cone.castShadow=true;g.add(cone);
+      if(theme==='nieve'){const cap=new THREE.Mesh(new THREE.ConeGeometry(0.34,0.8,10),mat3('#e8f0f4',0.95));cap.position.y=1.85;g.add(cap);}
+      g.rotation.y=rand()*Math.PI;world.add(g);}
+    if(theme==='selva')for(let i=0;i<3;i++)boxp(0.8,0.5,0.7,'#55704c',null);
+    if(theme==='nieve')for(let i=0;i<3;i++)boxp(0.9,0.4,0.8,'#dbe6ec',null);
+  }
 }

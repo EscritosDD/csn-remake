@@ -169,6 +169,10 @@ export function skyTheme3(theme){
   if(theme==='terminal'||theme==='depot')return {bg:0x222930,fog:0x222930};
   if(theme==='platform'||theme==='cruce')return {bg:0x2b2624,fog:0x2b2624};
   if(theme==='rotonda')return {bg:0x272a25,fog:0x272a25};
+  if(theme==='puerto')return {bg:0x1d2c3a,fog:0x1d2c3a};
+  if(theme==='desierto')return {bg:0x3a2f22,fog:0x3a2f22};
+  if(theme==='nieve')return {bg:0x2c3844,fog:0x2c3844};
+  if(theme==='selva')return {bg:0x1e2e20,fog:0x1e2e20};
   return {bg:0x212922,fog:0x212922};
 }
 
