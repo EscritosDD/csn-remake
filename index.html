@@ -62,6 +62,7 @@
       <details class="info"><summary>ⓘ ¿Qué es esto?</summary><div class="info-body"><p>Antes de tu primera partida tienes que alistarte en una de las <b>12 naciones</b> del juego. Cada una se identifica por <b>los colores de su bandera</b> y por el <b>emblema de sus fuerzas armadas</b>, que será el distintivo de tu skin de Nación. Y en el evento <b>Guerra de Naciones</b> lucharás por ella cada fin de semana.</p></div></details>
     </div>
     <div class="guide-note" id="nationGuide"><b>Paso 2 de 5.</b> Elige una bandera y confirma: tu nación queda guardada en este dispositivo.</div>
+    <div id="firstNationIntro"></div>
     <div id="demoSlotNation"><div class="panel" id="demoPanel" style="margin-top:14px;border-color:var(--amber)">
         <h2>El tablero 3D, en vivo ahora mismo</h2>
         <details class="info"><summary>ⓘ ¿Qué es esto?</summary><div class="info-body"><p>Esto no es una imagen: es la vista 3D del juego renderizándose en tu dispositivo, con el escenario en volumen y los soldados sobre la cuadrícula. Gira solo para que lo veas desde todos los lados. En cuanto entres en partida, este mismo 3D es el tablero donde juegas.</p></div></details>
@@ -118,6 +119,7 @@
     </div>
 
     <div id="menuArea">
+      <div id="firstMatchSlot" hidden></div>
       <div class="menu-topline">
         <div class="guide-note" id="modeGuide">Despliega al instante o elige un formato. El Cuartel siempre tiene vuelta atrás.</div>
       </div>
@@ -323,6 +325,7 @@
           <button class="btn danger hud-btn" id="quitBtn" title="Abandonar la partida">✕ Salir</button>
         </div>
       </div>
+      <div class="first-hint" id="firstMatchHint" aria-live="polite" hidden></div>
       <div class="game-layout">
         <div>
           <div class="view-toggle">

@@ -11,3 +11,4 @@ export * from './nation-live.js';
 export * from './story-progress.js';
 export * from './turn.js';
 export * from './weapon-progress.js';
+export * from './first-match.js';

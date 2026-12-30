@@ -13,6 +13,7 @@ import { lsGet, lsSet } from '../core/storage.js';
 import { LS_WORLD, WORLD_ORIGINAL, WORLD_NATION, getWorldMode, setWorldMode, isNationWorld } from '../data/worlds.js';
 import { loadNationLiveState, nationLiveChipText } from '../game/nation-live.js';
 import { hideNationLiveView } from './nation-live-ui.js';
+import { renderFirstMatchNationIntro, renderFirstMatchPanel } from './first-match-ui.js';
 import { nationAiWeaponForRole, nationLoadoutSet, nationLoadoutWeapon, nationWeaponsForRole } from '../data/nation-weapons.js';
 import { weaponProgressInfo } from '../game/weapon-progress.js';
 import { REAL } from '../render3d/assets-real.js';
@@ -245,6 +246,7 @@ export function enterWorld(mode){
 export function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600);}
 
 export function buildNationGrid(){
+  try{renderFirstMatchNationIntro();}catch(e){}
   const grid=$('#nationGrid');grid.innerHTML='';
   NATIONS.forEach(n=>{
     const b=document.createElement('button');b.className='nation-card';b.dataset.id=n.id;b.dataset.dir=n.dir;
@@ -325,6 +327,7 @@ export function showScreen(id){
   document.querySelectorAll('#mainTabs button').forEach(b=>{const on=b.dataset.tab===id.replace('scr-','');b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   if(id!=='scr-play'||$('#setupArea')?.style.display!=='block')hideCampaignView();
   if(id!=='scr-play'){hideStoryView();hideNationLiveView();}
+  if(id==='scr-play'){try{renderFirstMatchPanel();}catch(e){}}
   if(id==='scr-world'){applyNationTheme(null);setStep('world');}
   else if(id==='scr-nation')setStep('nation');
   else if(id==='scr-play')setStep($('#setupArea')?.style.display==='block'?'squad':(G&&!G.over?'battle':'mode'));

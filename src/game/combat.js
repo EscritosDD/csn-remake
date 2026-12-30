@@ -13,6 +13,7 @@ import { weaponCreditActiveTurn, weaponProgressInfo, weaponStarBonusForUnit } fr
 import { isNationWeaponId, weaponDisplayName } from '../data/nation-weapons.js';
 import { loadNationLiveState, nationLiveAppliedEffect, nationLiveAppliesToMatch, nationLiveLogText } from './nation-live.js';
 import { STORY_RIVAL_FACTION, storyChapterById } from './story-progress.js';
+import { firstMatchIsNew, firstMatchLoad, firstMatchVeteranSignals } from './first-match.js';
 
 export const SPAWNS_A=[{x:0,y:3},{x:0,y:5},{x:1,y:6},{x:0,y:7},{x:0,y:6}];
 
@@ -111,6 +112,7 @@ export function startGame(squadA,squadB){
   G={mode:setup.mode,opp:setup.opp,turn:'A',round:1,matchSeed,units:[],map:buildMap(setup.map),deployed:[],lootBoxes:[],lootDropped:{},
      beacon:{A:0,B:0},dom:{A:0,B:0},stats:{A:{dmg:0,kills:0},B:{dmg:0,kills:0}},smoke:[],mines:[],drone:effSetupMode()==='escolta'?{isDrone:true,role:'Dron averiado',team:'A',x:escortStart().x,y:escortStart().y,dx:escortStart().x,dy:escortStart().y,hp:ESCORT_DRONE_HP,maxHp:ESCORT_DRONE_MAXHP,alive:true,invisible:false,weapon:null,facing:0,movesLeft:ESCORT_GUIDES_PER_ROUND,movedThisTurn:false,delivered:false}:null,difficulty:setup.opp==='ia'?setup.difficulty:'normal',isTutorial:setup.mode==='tutorial',campaignMission:setup.mode==='campana'?setup.campaignMission:(setup.mode==='tutorial'?0:null),campaignName:campMission?campMission.id:null,campaignTitle:campMission?campMission.title:null,campaignTurnLimit:campMission?campMission.turnLimit:null,campaignObjective:campMission?campMission.objective:null,storyChapter:storyChapter?storyChapter.id:null,storyObjective:storyChapter?storyChapter.mode:null,storyTitle:storyChapter?storyChapter.title:null,
      selected:null,actionMode:'move',over:false,aiBusy:false,lastMoveUndo:null,rivalNation,_wpCounts:{},_wpCreditedRound:0,_wpXpResults:[],
+     firstMatch:isNationWorld()&&setup.opp==='ia'&&['baliza','eliminacion','dominacion','escolta'].includes(setup.mode)&&firstMatchIsNew({nationId:myNation?myNation.id:null,state:firstMatchLoad(),veteran:firstMatchVeteranSignals()}),
      names:{A:protagonistNation.name+(storyChapter?' · cadetes':' (J1)'),B:storyChapter?rivalNation.name+' (ejercicio)':(setup.mode==='guerra'?rivalNation.name+' (IA)':(setup.opp==='ia'?'Escuadra IA':'Jugador 2'))}};
   const spawnSlots=planSpawns(squadA.length,squadB.length);
   G.spawnSlots=spawnSlots;
@@ -142,7 +144,7 @@ export function startGame(squadA,squadB){
   updateUI();draw();
   if(window.__build3D)window.__build3D();
   document.body.dataset.firstGame=lsGet('radsoldiers_tut')?'0':'1';
-  if(!lsGet('radsoldiers_tut'))setTimeout(tutShow,900);
+  if(!lsGet('radsoldiers_tut')&&!G.firstMatch)setTimeout(tutShow,900);
   window.scrollTo({top:0,behavior:'smooth'});
 }
 

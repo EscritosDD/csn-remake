@@ -11,6 +11,7 @@ import { tutorialCheck, tutorialEvent } from '../game/tutorial.js';
 import { ARTY_COST, ARTY_DMG, ARTY_RANGE, BEES_COST, BEES_DMG, BEES_RANGE, BEES_TURNS, COVER_COST, CRATE_COST, GAS_COST, GAS_DMG, GAS_TURNS, MOLOTOV_COST, MOLOTOV_DMG, MOLOTOV_TURNS, ORB_COST, ORB_DMG, ORB_RANGE, SHIELD_COST, SWEEP_COST, SWEEP_RANGE, TELE_COST, TELE_RANGE, TOOL_COST, TOOL_HEAL, TOOL_RANGE, TRANQ_COST, TRANQ_RANGE, TRUNK_COST, TRUNK_DMG, WATER_COST, WATER_PUSH, WATER_RANGE, useShield, useToolkit } from '../game/gadgets.js';
 import { $, DOM_MAX_ROUNDS, DOM_TARGET, ESCORT_GUIDES_PER_ROUND, ESCORT_MAX_ROUNDS, domControl, domZones, effMode, escortExt, flagHTML, emblemHTML, portraitKey, rolePortraitURL, setStep, syncPlayingViewport, toast } from './ui-shell.js';
 import { vitalsMarkup } from './arcade-hud.js';
+import { renderFirstMatchHint } from './first-match-ui.js';
 import { armaPropiaArtInfo } from '../data/armas-propias.js';
 import { isNationWeaponId, weaponDisplayName, weaponTierLabelForIndex } from '../data/nation-weapons.js';
 import { weaponProgressInfo } from '../game/weapon-progress.js';
@@ -23,6 +24,7 @@ const unitPortrait=u=>{const skin=u.skin||'estandar',nation=u.nation;return {key
 export function updateUI(){
   if(!G)return;
   tutorialCheck(G);
+  try{renderFirstMatchHint(G);}catch(e){}
   const pill=$('#turnPill');
   pill.className='turn-pill '+G.turn;
   pill.textContent=G.over?'FIN':(G.turn==='A'?'J1':'RIVAL')+' · TURNO'+(G.aiBusy?' · IA':'');

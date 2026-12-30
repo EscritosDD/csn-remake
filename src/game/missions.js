@@ -12,6 +12,9 @@ import { creditActiveNationTurn, damage, log, playOnce, spendEnergy, tryShoot, a
 import { packAwardForMatch } from './weapon-progress.js';
 import { storyChapterById, storyCompleteChapter } from './story-progress.js';
 import { completeTutorial, isTutorialActive } from './tutorial.js';
+import { firstMatchRecordFinish, firstMatchSummary } from './first-match.js';
+import { firstMatchDebriefMarkup } from '../ui/first-match-ui.js';
+import { openPackFlow } from '../ui/pack-opening.js';
 export const MINE_DMG=60,MINE_COST=3;
 
 export function mineAt(x,y){return (G&&G.mines||[]).find(m=>m.x===x&&m.y===y)||null;}
@@ -285,6 +288,11 @@ export function endGame(winner,reason){
   creditActiveNationTurn();
   const packAward=G._packAwarded?{awards:[]}:packAwardForMatch({winner:winner,mode:G.mode,opp:G.opp,nationWorld:isNationWorld(),isTutorial:!!G.isTutorial});
   G._packAwarded=true;
+  const debriefMatch=isNationWorld()&&G.opp==='ia'&&['baliza','eliminacion','dominacion','escolta'].includes(G.mode);
+  if(isNationWorld()&&G.mode!=='campana'&&G.mode!=='tutorial'&&!G._firstRecorded){
+    G._firstRecorded=true;
+    try{firstMatchRecordFinish({winner:winner,mode:G.mode,map:G.map?G.map.id:''});}catch(e){}
+  }
   G.winner=winner;
   document.body.dataset.state='gameover';
   sfx(winner==='A'?'win':winner==='B'?'lose':'turn');
@@ -298,7 +306,7 @@ export function endGame(winner,reason){
       extra='<div class="score-big">+1</div><p>Punto para <b>'+myNation.name+'</b>. Victorias de tu nación en este dispositivo: <b>'+(lsGet(LS_WINS)||0)+'</b>.</p>';renderNationChip();}
     else extra='<p>'+G.rivalNation.name+' se lleva el punto esta vez. Tu nación conserva sus <b>'+(lsGet(LS_WINS)||0)+'</b> victorias en este dispositivo.</p>';
   }
-  if(effMode(G)==='escolta'&&G.drone){
+  if(effMode(G)==='escolta'&&G.drone&&!debriefMatch){
     if(winner==='A'&&G.drone.delivered)extra='<p>🤖 El dron llegó a la extracción con <b>'+G.drone.hp+' PV</b> de '+G.drone.maxHp+': la escolta cumple su misión y la defensa se queda mirando la zona vacía.</p>';
     else if(!G.drone.alive)extra='<p>🤖 El dron quedó destruido en la casilla ('+(G.drone.x+1)+','+(G.drone.y+1)+'). Sin dron no hay extracción: la defensa se impone.</p>';
     else extra='<p>🤖 El dron sobrevivió con <b>'+G.drone.hp+' PV</b> en la casilla ('+(G.drone.x+1)+','+(G.drone.y+1)+'), pero la partida se decidió por eliminación antes de que llegara a la extracción.</p>';
@@ -369,13 +377,13 @@ export function endGame(winner,reason){
       G._storyNextId=recorded.nextChapter?recorded.nextChapter.id:null;
     }
   }
-  if(packAward.awards.length){
+  if(packAward.awards.length&&!debriefMatch){
     extra+='<div class="pack-reward"><b>Paquetes ganados jugando</b><p>'+
       packAward.awards.map(a=>(a.type==='guerra'?'Paquete de Guerra':'Paquete de academia')+' · '+a.label).join('<br>')+
       '</p><p>Ábrelos en Armería, en Armas propias. Las probabilidades se ven antes de abrir y no caducan.</p></div>';
   }
   const levelUps=(G._wpXpResults||[]).filter(r=>r.levelAfter>r.levelBefore);
-  if(levelUps.length){
+  if(levelUps.length&&!debriefMatch){
     const seen={};
     levelUps.forEach(r=>{seen[r.id]=r;});
     extra+='<div class="pack-reward"><b>Nivel de armas</b><p>'+
@@ -385,13 +393,27 @@ export function endGame(winner,reason){
   const survivors=G.units.filter(u=>u.alive).map(u=>u.role+' ('+u.team+', '+u.hp+' PV)').join(' · ')||'Sin supervivientes.';
   const ST=G.stats||{A:{dmg:0,kills:0},B:{dmg:0,kills:0}};
   const aliveN=t=>G.units.filter(u=>u.alive&&u.team===t).length;
-  const squadLine='<p class="sub" style="margin:8px 0 0;font-size:12px">Tu escuadra: '+G.units.filter(u=>u.team==='A'&&!u.isDrone).map(u=>u.name+' ('+u.role+', '+(SKINS[u.skin]?SKINS[u.skin].name:'Estándar')+')').join(' · ')+'</p>';
+  let debrief=null;
+  if(debriefMatch){
+    debrief=firstMatchSummary({winner:winner,reason:reason,mode:G.mode,map:G.map?G.map.id:'',mapName:G.map?G.map.name:'',round:G.round,
+      aliveA:aliveN('A'),aliveB:aliveN('B'),totalA:G.units.filter(u=>u.team==='A'&&!u.isDrone).length,totalB:G.units.filter(u=>u.team==='B'&&!u.isDrone).length,
+      dmgA:ST.A.dmg,dmgB:ST.B.dmg,killsA:ST.A.kills,killsB:ST.B.kills,
+      beaconA:G.beacon?G.beacon.A:0,beaconB:G.beacon?G.beacon.B:0,domA:G.dom?G.dom.A:0,domB:G.dom?G.dom.B:0,
+      awards:packAward.awards,levelUps:levelUps,xpResults:G._wpXpResults||[],difficulty:G.difficulty});
+    extra+=firstMatchDebriefMarkup(debrief);
+    G._debrief=debrief;
+  }
+  const squadLine='<p class="sub" style="margin:8px 0 0;font-size:18px">Tu escuadra: '+G.units.filter(u=>u.team==='A'&&!u.isDrone).map(u=>u.name+' ('+u.role+', '+(SKINS[u.skin]?SKINS[u.skin].name:'Estándar')+')').join(' · ')+'</p>';
   const resTable='<div class="res-table"><div class="res-row head"><span>Bando</span><span>Vivos</span><span>Daño</span><span>Derribos</span></div>'+
     ['A','B'].map(t=>'<div class="res-row"><span>'+(t==='A'?'Tú':'Rival')+'</span><span>'+aliveN(t)+'</span><span>'+ST[t].dmg+'</span><span>'+ST[t].kills+'</span></div>').join('')+'</div>';
   const won=(winner==='A');
   const modeArt=effMode(G)==='dominacion'?'modo_dominacion':effMode(G)==='escolta'?'modo_escolta':effMode(G)==='baliza'?'modo_baliza':'modo_eliminacion';
   const modeLabel=(G.mode==='historia'?'HISTORIA · ':'')+(effMode(G)==='dominacion'?'DOMINACIÓN':effMode(G)==='escolta'?'ESCOLTA':effMode(G)==='baliza'?'BALIZA':'ELIMINACIÓN');
-  const endButtons=campaignButtons+'<button class="btn primary big" id="resMenu" type="button">Volver al menú</button>'+(G.mode==='campana'||G.mode==='tutorial'||G.mode==='historia'?'':'<button class="btn big" id="resRematch" type="button">Revancha</button>');
+  const endButtons=debrief
+    ? '<button class="btn primary big" id="resRematchVar" type="button">'+debrief.rematch.label+'</button>'
+      +(packAward.awards.length?'<button class="btn big" id="resOpenPack" type="button">Abrir paquete ganado</button>':'')
+      +'<button class="btn big" id="resExplore" type="button">Seguir explorando</button>'
+    : campaignButtons+'<button class="btn primary big" id="resMenu" type="button">Volver al menú</button>'+(G.mode==='campana'||G.mode==='tutorial'||G.mode==='historia'?'':'<button class="btn big" id="resRematch" type="button">Revancha</button>');
   showModal(resultMarkup({winner:winner,round:G.round,modeLabel:modeLabel,art:'assets/ui/'+modeArt+'.png',title:title,reason:reason,extra:extra,survivors:survivors,table:resTable,squadLine:squadLine,buttons:endButtons}));
   const wire=(id,fn)=>{const b=document.getElementById(id);if(b)b.onclick=fn;};
   const idx=G.mode==='campana'?G.campaignMission:0;
@@ -401,6 +423,9 @@ export function endGame(winner,reason){
   wire('resRepeat',()=>{closeModal();openSetup('tutorial');});
   wire('resMenu',()=>{closeModal();backToMenu();});
   wire('resRematch',()=>{closeModal();openSetup(G.mode);});
+  wire('resRematchVar',()=>{const spec=G._debrief?G._debrief.rematch:null;closeModal();if(window.__csnFirstMatchLaunch&&spec)window.__csnFirstMatchLaunch(spec);});
+  wire('resExplore',()=>{closeModal();backToMenu();});
+  wire('resOpenPack',()=>{const type=packAward.awards.length?packAward.awards[0].type:null;if(type)openPackFlow(type,()=>backToMenu());});
   wire('resStoryNext',()=>{closeModal();if(window.__csnStoryDeploy&&G._storyNextId)window.__csnStoryDeploy(G._storyNextId);});
   wire('resStoryRetry',()=>{closeModal();if(window.__csnStoryDeploy&&G.storyChapter)window.__csnStoryDeploy(G.storyChapter);});
   wire('resStoryHub',()=>{closeModal();backToMenu();if(window.__csnStoryHub)window.__csnStoryHub();});
