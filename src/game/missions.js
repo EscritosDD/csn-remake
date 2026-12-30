@@ -10,6 +10,7 @@ import { resultMarkup } from '../ui/arcade-hud.js';
 import { blocked, inBeacon, hasLOS, smokeBlocksLOS } from './board.js';
 import { creditActiveNationTurn, damage, log, playOnce, spendEnergy, tryShoot, aliveCount, teamName, hasCharAction, hasCharIcon, pickupLoot, checkOverwatch } from './combat.js';
 import { packAwardForMatch } from './weapon-progress.js';
+import { storyChapterById, storyCompleteChapter } from './story-progress.js';
 import { completeTutorial, isTutorialActive } from './tutorial.js';
 export const MINE_DMG=60,MINE_COST=3;
 
@@ -339,6 +340,35 @@ export function endGame(winner,reason){
     }
     if(typeof renderCampaignPanel==='function')renderCampaignPanel();
   }
+  if(G.mode==='historia'&&G.storyChapter){
+    const chapter=storyChapterById(G.storyChapter);
+    const recorded=G._storyRecorded?G._storyResult:storyCompleteChapter(G.storyChapter,winner);
+    G._storyRecorded=true;G._storyResult=recorded;
+    const esc=value=>String(value||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    if(chapter){
+      if(winner==='A'){
+        extra='<div class="score-big">'+(recorded.eraClosed?'ERA COMPLETADA':'CAPÍTULO COMPLETADO')+'</div>'+
+          '<p><b>«'+esc(chapter.title)+'» cerrado.</b> '+
+          (recorded.firstCompletion?'El capítulo queda completado y el siguiente se desbloquea en orden.':'Repetición registrada: el progreso ya estaba guardado.')+
+          (recorded.nextChapter?' Siguiente capítulo: <b>«'+esc(recorded.nextChapter.title)+'»</b>.':' Has completado los 5 capítulos de La Gran Guerra.')+'</p>';
+      }else{
+        extra='<p><b>«'+esc(chapter.title)+'» no cerrado.</b> No pierdes progreso ni recompensas ya entregadas: repite la simulación cuando quieras.</p>';
+      }
+      extra+='<div class="story-note"><h3>Nota histórica</h3><p>'+esc(chapter.note)+'</p></div>'+
+        '<p class="story-music"><b>Dirección musical.</b> '+esc(chapter.music)+'</p>';
+      if(recorded.awards&&recorded.awards.length){
+        extra+='<div class="pack-reward"><b>Recompensa de la academia</b><p>'+
+          recorded.awards.map(a=>(a.type==='guerra'?'Paquete de Guerra':'Paquete de academia')+' · '+esc(a.label)).join('<br>')+
+          '</p><p>Entregada una sola vez. Puedes abrirla ahora con el ritual de la academia o luego en Armería, en Armas propias; no caduca.</p></div>';
+      }
+      campaignButtons=recorded.awards.map((a,i)=>'<button class="btn primary big" id="resStoryPack'+i+'" type="button">Abrir '+(a.type==='guerra'?'paquete de Guerra':'paquete de academia')+'</button>').join('')+
+        (winner==='A'&&recorded.nextChapter?'<button class="btn primary big" id="resStoryNext" type="button">Siguiente capítulo</button>':'')+
+        (winner!=='A'?'<button class="btn primary big" id="resStoryRetry" type="button">Reintentar capítulo</button>':'')+
+        '<button class="btn big" id="resStoryHub" type="button">Volver a la academia</button>';
+      G._storyAwards=recorded.awards;
+      G._storyNextId=recorded.nextChapter?recorded.nextChapter.id:null;
+    }
+  }
   if(packAward.awards.length){
     extra+='<div class="pack-reward"><b>Paquetes ganados jugando</b><p>'+
       packAward.awards.map(a=>(a.type==='guerra'?'Paquete de Guerra':'Paquete de academia')+' · '+a.label).join('<br>')+
@@ -351,7 +381,7 @@ export function endGame(winner,reason){
     extra+='<div class="pack-reward"><b>Nivel de armas</b><p>'+
       Object.values(seen).map(r=>r.weaponName+' sube al nivel '+r.levelAfter).join('<br>')+'</p></div>';
   }
-  if(winner==='A'&&G.opp==='ia')coinsSet(coinsGet()+25);
+  if(winner==='A'&&G.opp==='ia'&&G.mode!=='historia')coinsSet(coinsGet()+25);
   const survivors=G.units.filter(u=>u.alive).map(u=>u.role+' ('+u.team+', '+u.hp+' PV)').join(' · ')||'Sin supervivientes.';
   const ST=G.stats||{A:{dmg:0,kills:0},B:{dmg:0,kills:0}};
   const aliveN=t=>G.units.filter(u=>u.alive&&u.team===t).length;
@@ -360,8 +390,8 @@ export function endGame(winner,reason){
     ['A','B'].map(t=>'<div class="res-row"><span>'+(t==='A'?'Tú':'Rival')+'</span><span>'+aliveN(t)+'</span><span>'+ST[t].dmg+'</span><span>'+ST[t].kills+'</span></div>').join('')+'</div>';
   const won=(winner==='A');
   const modeArt=effMode(G)==='dominacion'?'modo_dominacion':effMode(G)==='escolta'?'modo_escolta':effMode(G)==='baliza'?'modo_baliza':'modo_eliminacion';
-  const modeLabel=effMode(G)==='dominacion'?'DOMINACIÓN':effMode(G)==='escolta'?'ESCOLTA':effMode(G)==='baliza'?'BALIZA':'ELIMINACIÓN';
-  const endButtons=campaignButtons+'<button class="btn primary big" id="resMenu" type="button">Volver al menú</button>'+(G.mode==='campana'||G.mode==='tutorial'?'':'<button class="btn big" id="resRematch" type="button">Revancha</button>');
+  const modeLabel=(G.mode==='historia'?'HISTORIA · ':'')+(effMode(G)==='dominacion'?'DOMINACIÓN':effMode(G)==='escolta'?'ESCOLTA':effMode(G)==='baliza'?'BALIZA':'ELIMINACIÓN');
+  const endButtons=campaignButtons+'<button class="btn primary big" id="resMenu" type="button">Volver al menú</button>'+(G.mode==='campana'||G.mode==='tutorial'||G.mode==='historia'?'':'<button class="btn big" id="resRematch" type="button">Revancha</button>');
   showModal(resultMarkup({winner:winner,round:G.round,modeLabel:modeLabel,art:'assets/ui/'+modeArt+'.png',title:title,reason:reason,extra:extra,survivors:survivors,table:resTable,squadLine:squadLine,buttons:endButtons}));
   const wire=(id,fn)=>{const b=document.getElementById(id);if(b)b.onclick=fn;};
   const idx=G.mode==='campana'?G.campaignMission:0;
@@ -371,4 +401,8 @@ export function endGame(winner,reason){
   wire('resRepeat',()=>{closeModal();openSetup('tutorial');});
   wire('resMenu',()=>{closeModal();backToMenu();});
   wire('resRematch',()=>{closeModal();openSetup(G.mode);});
+  wire('resStoryNext',()=>{closeModal();if(window.__csnStoryDeploy&&G._storyNextId)window.__csnStoryDeploy(G._storyNextId);});
+  wire('resStoryRetry',()=>{closeModal();if(window.__csnStoryDeploy&&G.storyChapter)window.__csnStoryDeploy(G.storyChapter);});
+  wire('resStoryHub',()=>{closeModal();backToMenu();if(window.__csnStoryHub)window.__csnStoryHub();});
+  (G._storyAwards||[]).forEach((a,i)=>wire('resStoryPack'+i,()=>{if(window.__csnStoryOpenPack)window.__csnStoryOpenPack(a.type);}));
 }

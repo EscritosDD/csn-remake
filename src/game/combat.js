@@ -12,6 +12,7 @@ import { isNationWorld } from '../data/worlds.js';
 import { weaponCreditActiveTurn, weaponProgressInfo, weaponStarBonusForUnit } from './weapon-progress.js';
 import { isNationWeaponId, weaponDisplayName } from '../data/nation-weapons.js';
 import { loadNationLiveState, nationLiveAppliedEffect, nationLiveAppliesToMatch, nationLiveLogText } from './nation-live.js';
+import { STORY_RIVAL_FACTION, storyChapterById } from './story-progress.js';
 
 export const SPAWNS_A=[{x:0,y:3},{x:0,y:5},{x:1,y:6},{x:0,y:7},{x:0,y:6}];
 
@@ -102,13 +103,15 @@ export function makeUnit(team,def,i,nation,skin,slots){
 export function startGame(squadA,squadB){
   resetCam3D();
   uid=0;
-  const rivalNation=setup.mode==='guerra'?setup.rivalNation:(setup.opp==='local'?myNation:NATIONS[Math.floor(Math.random()*NATIONS.length)]);
+  const storyChapter=setup.mode==='historia'?storyChapterById(setup.storyChapter):null;
+  const protagonistNation=storyChapter?(NATIONS.find(n=>n.id===storyChapter.nations[0])||myNation):myNation;
+  const rivalNation=storyChapter?Object.assign({},STORY_RIVAL_FACTION,{name:storyChapter.rivalName}):(setup.mode==='guerra'?setup.rivalNation:(setup.opp==='local'?myNation:NATIONS[Math.floor(Math.random()*NATIONS.length)]));
   const campMission=setup.mode==='tutorial'?TUTORIAL_MISSION:(setup.mode==='campana'?CAMPAIGN_MISSIONS[setup.campaignMission]:null);
   const matchSeed=((Math.random()*0x7fffffff)>>>0)||1;
   G={mode:setup.mode,opp:setup.opp,turn:'A',round:1,matchSeed,units:[],map:buildMap(setup.map),deployed:[],lootBoxes:[],lootDropped:{},
-     beacon:{A:0,B:0},dom:{A:0,B:0},stats:{A:{dmg:0,kills:0},B:{dmg:0,kills:0}},smoke:[],mines:[],drone:effSetupMode()==='escolta'?{isDrone:true,role:'Dron averiado',team:'A',x:escortStart().x,y:escortStart().y,dx:escortStart().x,dy:escortStart().y,hp:ESCORT_DRONE_HP,maxHp:ESCORT_DRONE_MAXHP,alive:true,invisible:false,weapon:null,facing:0,movesLeft:ESCORT_GUIDES_PER_ROUND,movedThisTurn:false,delivered:false}:null,difficulty:setup.opp==='ia'?setup.difficulty:'normal',isTutorial:setup.mode==='tutorial',campaignMission:setup.mode==='campana'?setup.campaignMission:(setup.mode==='tutorial'?0:null),campaignName:campMission?campMission.id:null,campaignTitle:campMission?campMission.title:null,campaignTurnLimit:campMission?campMission.turnLimit:null,campaignObjective:campMission?campMission.objective:null,
+     beacon:{A:0,B:0},dom:{A:0,B:0},stats:{A:{dmg:0,kills:0},B:{dmg:0,kills:0}},smoke:[],mines:[],drone:effSetupMode()==='escolta'?{isDrone:true,role:'Dron averiado',team:'A',x:escortStart().x,y:escortStart().y,dx:escortStart().x,dy:escortStart().y,hp:ESCORT_DRONE_HP,maxHp:ESCORT_DRONE_MAXHP,alive:true,invisible:false,weapon:null,facing:0,movesLeft:ESCORT_GUIDES_PER_ROUND,movedThisTurn:false,delivered:false}:null,difficulty:setup.opp==='ia'?setup.difficulty:'normal',isTutorial:setup.mode==='tutorial',campaignMission:setup.mode==='campana'?setup.campaignMission:(setup.mode==='tutorial'?0:null),campaignName:campMission?campMission.id:null,campaignTitle:campMission?campMission.title:null,campaignTurnLimit:campMission?campMission.turnLimit:null,campaignObjective:campMission?campMission.objective:null,storyChapter:storyChapter?storyChapter.id:null,storyObjective:storyChapter?storyChapter.mode:null,storyTitle:storyChapter?storyChapter.title:null,
      selected:null,actionMode:'move',over:false,aiBusy:false,lastMoveUndo:null,rivalNation,_wpCounts:{},_wpCreditedRound:0,_wpXpResults:[],
-     names:{A:myNation.name+' (J1)',B:setup.mode==='guerra'?rivalNation.name+' (IA)':(setup.opp==='ia'?'Escuadra IA':'Jugador 2')}};
+     names:{A:protagonistNation.name+(storyChapter?' · cadetes':' (J1)'),B:storyChapter?rivalNation.name+' (ejercicio)':(setup.mode==='guerra'?rivalNation.name+' (IA)':(setup.opp==='ia'?'Escuadra IA':'Jugador 2'))}};
   const spawnSlots=planSpawns(squadA.length,squadB.length);
   G.spawnSlots=spawnSlots;
   document.body.dataset.state='playing';
@@ -118,7 +121,7 @@ export function startGame(squadA,squadB){
   try{auAmbient(G.map.theme);}catch(e){}
   try{auMusicStart();}catch(e){}
   setTurnSeed(1,'A');
-  squadA.forEach((d,i)=>G.units.push(makeUnit('A',d,i,myNation,setup.skinA,spawnSlots.A)));
+  squadA.forEach((d,i)=>G.units.push(makeUnit('A',d,i,protagonistNation,setup.skinA,spawnSlots.A)));
   squadB.forEach((d,i)=>G.units.push(makeUnit('B',d,i,rivalNation,setup.opp==='local'?setup.skinB:'nacion',spawnSlots.B)));
   if(typeof THREE!=='undefined'&&REAL.ready)ensureSquadBodies(G.units).then(()=>{if(window.__build3D)window.__build3D();});
   const startTheme=(MAP_DEFS[setup.map]||{}).theme;
@@ -126,11 +129,12 @@ export function startGame(squadA,squadB){
   if(setup.mode==='guerra'){lsSet(LS_GAMES,+(lsGet(LS_GAMES)||0)+1);}
   $('#setupArea').style.display='none';$('#menuArea').style.display='none';$('#gameArea').style.display='block';
   $('#log').innerHTML='';
-  log('Despliegue en el mapa '+G.map.name+'. Modo: '+(effMode(G)==='eliminacion'?'Eliminación':effMode(G)==='dominacion'?'Dominación':effMode(G)==='escolta'?'Escolta del dron':G.mode==='guerra'?'Guerra de Naciones · Captura de baliza':'Captura de baliza')+(G.mode==='campana'?(' · Campaña Misión '+(G.campaignMission+1)+' · '+CAMPAIGN_MISSIONS[G.campaignMission].title):'')+(G.mode==='tutorial'?(' · '+TUTORIAL_MISSION.title):'')+' · Dificultad IA: '+G.difficulty+' · '+setup.fmt+' contra '+setup.fmt+'.');
+  log('Despliegue en el mapa '+G.map.name+'. Modo: '+(effMode(G)==='eliminacion'?'Eliminación':effMode(G)==='dominacion'?'Dominación':effMode(G)==='escolta'?'Escolta del dron':G.mode==='guerra'?'Guerra de Naciones · Captura de baliza':'Captura de baliza')+(G.mode==='campana'?(' · Campaña Misión '+(G.campaignMission+1)+' · '+CAMPAIGN_MISSIONS[G.campaignMission].title):'')+(G.mode==='tutorial'?(' · '+TUTORIAL_MISSION.title):'')+(storyChapter?(' · Historia de Nación · '+storyChapter.title):'')+' · Dificultad IA: '+G.difficulty+' · '+squadA.length+' contra '+squadB.length+'.');
   if(effMode(G)==='dominacion')log('⬢ Dominación: mantén las zonas (Depósito, Centro, Muelle) hasta el inicio de tu siguiente turno (desde la ronda 2): +1 punto por zona y +1 extra si dominas las tres. Gana quien llegue a '+DOM_TARGET+' puntos.');
   if(effMode(G)==='escolta')log('🤖 Escolta: el dron averiado ('+ESCORT_DRONE_HP+'/'+ESCORT_DRONE_MAXHP+' PV) espera en (2,6). Pega un soldado a él (daño reducido a ~la mitad mientras tenga escolta pegado), pulsa «Guiar dron» (2 ⚡) y toca la casilla destino: máximo '+ESCORT_GUIDES_PER_ROUND+' guiados por ronda. Si pisa la extracción del este (columnas 11–12, filas 6–7), gana la escolta; si el dron cae o pasan '+ESCORT_MAX_ROUNDS+' rondas, gana la defensa.');
   G.units.filter(u=>u.team==='A'&&u.vetLevel>0).forEach(u=>log('★ '+u.role+' entra con veterania nivel '+u.vetLevel+': +'+(u.vetLevel*25)+' PV y +'+u.vetLevel+' ⚡ por las misiones que ya sobrevivió.'));
   if(G.mode==='guerra')log('⚑ '+myNation.name+' contra '+rivalNation.name+'. Que gane tu nación.');
+  if(storyChapter)log('Historia de Nación · '+storyChapter.title+'. Objetivo: '+storyChapter.objective+' Dirección musical: '+storyChapter.music);
   const liveGate={nationWorld:isNationWorld(),mode:setup.mode,isTutorial:!!setup.isTutorial};
   if(nationLiveAppliesToMatch(liveGate)){const liveTxt=nationLiveLogText(loadNationLiveState(),myNation,rivalNation);if(liveTxt)log(liveTxt);}
   log('Turno de '+G.names.A+'. Toca un soldado para seleccionarlo, toca una casilla iluminada para mover y a un enemigo para disparar.');

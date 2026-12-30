@@ -1,12 +1,12 @@
 import { GRID_CACHE, NATIVE_MAP_IDS, DEBUG_GRID, DEBUG_WEAPONS, setBoardSize, applyNativeGrid, nativeTile, nativeEdgeBits, nativeSolidEdge, nativeBlocked, tileWorldY, spawnsFor, boardCenter, preloadNativeGrids, buildMap, obAt, barrelAt, unitAt, deployedAt, droneAt, blocked, canStep, SMOKE_TURNS, smokeAt, smokeBlocksLOS, inBeacon, moveCostOf, reachable, DRAW_MOVE_MS_PER_TILE, drawMovePath, startDrawMove, smoothDrawStep, updateUnitDrawPosition, pathDist, gridLineCells, hasLOS, coverLevel, coverBonus, isFlanked, hitChance, falloffFactor, SPAWNS_A, SPAWNS_B, charAbilitiesFor, hasCharAction, hasCharIcon, applyCharacterAbilities, unitHasAction, canHealSpecial, canReviveSpecial, canSnipeSpecial, charForKey, makeUnit, startGame, log, teamName, aliveCount, selectUnit, spendEnergy, fireClipFor, playOnce, damage, explodeBarrel, tryShoot, setOverwatch, checkOverwatch, maybeDropLoot, pickupLoot, explodeNear, throwGrenade, COVER_COST, GAS_COST, GAS_DMG, GAS_TURNS, SWEEP_COST, SWEEP_RANGE, placeCover, throwGas, sweepDetect, ORB_COST, ORB_DMG, ORB_RANGE, fireOrbital, TRANQ_COST, TRANQ_RANGE, WATER_COST, WATER_RANGE, WATER_PUSH, TOOL_COST, TOOL_RANGE, TOOL_HEAL, throwTranq, waterCannon, useToolkit, SHIELD_COST, SHIELD_TURNS, SHIELD_MULT, ARTY_COST, ARTY_DMG, ARTY_RANGE, BEES_COST, BEES_DMG, BEES_TURNS, BEES_RANGE, useShield, fireArtillery, throwBees, MOLOTOV_COST, MOLOTOV_DMG, MOLOTOV_TURNS, CRATE_COST, TELE_COST, TELE_RANGE, throwMolotov, placeHealthCrate, teleportUnit, throwSmoke, MINE_DMG, MINE_COST, mineAt, viewerTeam, placeMine, checkMines, FLASH_COST, FLASH_RANGE, STUN_ENERGY_PEN, STUN_AIM_PEN, applyStun, throwFlash, guideDrone, useSpecial, deployTurret, captureTurret, turretFire, scoreDominationFor, checkBeaconAtTurnEnd, checkWin, endGame, showModal, closeModal, backToMenu, endTurn, aiUnitAct, runAI, setHoverTile, hoverTile, tileFromEvent, boardTileClick, undoLastMove, setCHAR_PREFS, CHAR_PREFS, loadChars, saveChars, CAST_BODIES, ROLE_BODY, charsForRole, characterForRole, characterKey } from './game/index.js';
-import { $, nationById, flagHTML, emblemHTML, LEAF_SVG, flagArtHTML, PORTRAIT_CACHE, rolePortraitURL, setStep, LS_CAMPAIGN, DOM_ZONES, DOM_TARGET, DOM_MAX_ROUNDS, ESCORT_START, ESCORT_EXT, ESCORT_MAX_ROUNDS, ESCORT_DRONE_MAXHP, ESCORT_DRONE_HP, ESCORT_GUIDES_PER_ROUND, isExtraction, domZones, escortStart, escortExt, loadCampaign, saveCampaign, effSetupMode, effMode, inDomZone, domControl, LS_NATION, LS_WINS, LS_GAMES, toast, buildNationGrid, charNameFor, renderNationChip, screenStateFor, syncPlayingViewport, showScreen, enterApp, refreshGuerra, syncDiffSeg, renderCampaignPanel, showCampaignView, hideCampaignView, refreshSetupPreview, openSetup, syncMapSeg, wireSkinSeg, syncSkinSegs, squadRows, buildSquads, readSquad, updateUI, setArsFilter, arsFilter, arsOrigin, setArsOrigin, buildArsenal, buildDeployables, openDeployable3D, COINS_KEY, armTab, renderAbilityCatalog, renderBarracks, openBarracks, coinsGet, coinsSet, CLASS_LABEL, ABILITY_CATALOG, ABILITY_IMPL } from './ui/index.js';
+import { $, nationById, flagHTML, emblemHTML, LEAF_SVG, flagArtHTML, PORTRAIT_CACHE, rolePortraitURL, setStep, LS_CAMPAIGN, DOM_ZONES, DOM_TARGET, DOM_MAX_ROUNDS, ESCORT_START, ESCORT_EXT, ESCORT_MAX_ROUNDS, ESCORT_DRONE_MAXHP, ESCORT_DRONE_HP, ESCORT_GUIDES_PER_ROUND, isExtraction, domZones, escortStart, escortExt, loadCampaign, saveCampaign, effSetupMode, effMode, inDomZone, domControl, LS_NATION, LS_WINS, LS_GAMES, toast, buildNationGrid, charNameFor, renderNationChip, screenStateFor, syncPlayingViewport, showScreen, enterApp, refreshGuerra, syncDiffSeg, renderCampaignPanel, showCampaignView, hideCampaignView, showStoryView, hideStoryView, refreshSetupPreview, openSetup, syncMapSeg, wireSkinSeg, syncSkinSegs, squadRows, buildSquads, readSquad, updateUI, setArsFilter, arsFilter, arsOrigin, setArsOrigin, buildArsenal, buildDeployables, openDeployable3D, COINS_KEY, armTab, renderAbilityCatalog, renderBarracks, openBarracks, coinsGet, coinsSet, CLASS_LABEL, ABILITY_CATALOG, ABILITY_IMPL } from './ui/index.js';
 import { VIEW_MODE, setViewMode3, T3, setT3, w2cx, w2cz, isSoftwareGL3, isMobileGL3, _toonGrad, toonGrad3, mat3, box3, TEX3, procTex3, texMat3, makeContactShadow3, skyTheme3, EMBLEM_TEX, nationTintColor, CAMO_TEX, camoTexture, emblemTexture, soldierColors3, makeSoldier3, makeGunProp3, REAL, parseOBJ3, ROLE_SCALES, setROLE_SCALES, ROLE_MODEL_FILES, ROLE_OUTFIT_FILES, loadRealSoldier, skState, loadSkirmishTop, loadSkirmishGeo, buildSkirmishGeo3, makeDrone3, MESHY_MODELS, MESHY_LOADING, validatedRigBoneInverses, sameRigBoneOrder, normalizeMeshyRig, normalizeMeshyRigGlobal, parseMeshyOBJ, loadMeshyModel, makeSkinnedModel, HAS_THREE, WEAPON_MESH_FILE, WEAPON_LEN, WEAPON_COVER_BY_FILE, WEAPONS_ORIGINAL, setWEAPON_METADATA, WEAPON_METADATA, setWEAPON_CALIBRATIONS, WEAPON_CALIBRATIONS, setWEAPON_SOCKETS, WEAPON_SOCKETS, weaponCalibration, weaponMeta, WEAPON_THUMB_CACHE, set_wThumbR, _wThumbR, renderWeaponThumb, weaponCoverURL, GUN_MESH_CACHE, parseOBJStatic, weaponFileForRef, weaponCategoryForFile, weaponTargetLength, gunRotationFor, gunRotatedBounds, makeRealGun3, gunSwapWaiters, attachRealGun, makeGunAnchor, _gpDir, _gpTwoH, _gpFwd, _gpUp, _gpZ, _gpY, _gpOrigin, _gpQuat, _gpRecoil, _gpMat, _gpSocketQ, _gpParentQ, _gpRPalm, _gpLPalm, _gpFA, _gpPalmR, _gpPalmL, _smooth01, gunPoseFromHand, fitGunToHand3, fitSpriteGun, fitLiveGun3, CLIPLIB, CLIP_BLEND_MS, CLIP_BLEND_DEATH_MS, _cq, _cq2, _cv, _cv2, _cv3, CLIP_EVENT_LOG, _hitWhite, _retargetDelta, _retargetInverse, clipPulse, fireWeaponFeedback, clipEventFeedback, dispatchClipEvents, clipTrackAt, sampleClipQuat, sampleClipPos, worldRotationsFromLocal, retargetPoseToRig, rootBonePositionForClip, driveClipSoldier, _rq, _rq2, _sv, AXIS_X3, AXIS_Y3, AXIS_Z3, rotAxisQ, aimR, boneTargetQ, driveRealSoldier, makeRealSoldier3, REAL_SPRITES, REAL_SPRITE_FEET, realSpriteKey, realSpriteUnit, initRealSpriteRenderer, SPRITE_AIM_CT, poseSpriteClip, poseSpriteAim, renderRealSprite, getRealSpriteImage, getRealSpriteURL, buildThemedProps3, build3DWorld, rebuildDyn3, rebuildHighlights3, fx3Spawn, fx3Shot, fx3Proj, fx3Explosion, fx3Sparks, fx3Float, tickFx3D, updateHover3D, updateUnitHuds3D, resetCamState, resetCam3D, fitViewerDistance, viewerCenterOffset, init3D, setViewMode } from './render3d/index.js';
 import { hash2, rr, lg, rg, shade, block3D, drawFloorTile, drawWall, drawContainer, drawCrate, drawBarrel, drawMedkit, drawPlatform, segRing, classicBoardMetrics, classicTileFromPoint, draw, drawDrone, drawDeployed, ROLE_SVG_ID, ARGON_DEFS, ARGON_SYMBOLS, ARGON_READY, SPRITE_CACHE, shadeHex, buildSpriteSVG, spriteDataURI, getSpriteImage, buildSpriteStrip, SKIN_TONES, drawSoldier, REDUCED_MOTION, FX, fxFloat, fxBurst, fxTracer, drawFX, fxLoop } from './render2d/index.js';
 import { MEM_STORE, lsGet, lsSet, lsRemove, rngState, setTurnSeed, rng, isWeekend, msToNextSaturday, fmtCountdown, facingVec, angleToFacing, facingYaw, shortestArc, dist, cheb, LS_SOUND, AC, soundOn, audioCtx, tone, noiseBurst, sfx, AU_BASE, AU_AMBIENT, auPlay, auWeapon, auWeaponFile, auClick, auVoice, AMBIENT_FILE, auAmbient, MUSIC_TRACKS, AU_MUSIC, auMusicStart, auMusicStop, auStopAmbient, renderSoundBtn } from './core-and-audio.js';
 import { NATIONS, NATION_ART, SKINS } from './data/nations.js';
 import { WEAPONS, PISTOL, WEAPON_SFX, DMR_WEAPONS } from './data/weapons.js';
 import { CSN_WEAPON_MESH_FILE } from './data/weapons-csn.js';
-import { NATION_WEAPON_MESH_FILE } from './data/nation-weapons.js';
+import { NATION_WEAPON_MESH_FILE, defaultNationWeaponForRole, nationLoadoutWeapon } from './data/nation-weapons.js';
 import { originalWeaponProfile } from './render3d/assets-weapons.js';
 import { BODIES, ROLES, ROLE_NAMES, DEFAULT_SQUADS, ROLE_LOOK, roleLook, gameplayModelPresentation, ROLE_PORTRAIT, VOICE_FILES } from './data/roles.js';
 import { CHARACTERS, CHARACTER_ABILITIES, ABILITY_OBJECTS, CAST_TEXTURE_FILE, CHAR_ABILITY_ACTIONS, CHAR_VOICE, MESHY_CAST, OWN_CAST, ORIG_CAST, sculptedWeaponUnit } from './data/cast.js';
@@ -21,6 +21,9 @@ import { installEarlyBridge, installFullBridge } from './bridge.js';
 import { TUTORIAL_MISSION, TUTORIAL_STEPS, radioLines, campaignStars, missionById, rosterKey } from './data/maps.js';
 import { activeOriginalMission } from './ui/ui-shell.js';
 import { wireCampaignUI, renderTutorialStep, hideTutorialStep, tutorialHint, renderCampaignRadio, showMissionBriefing } from './ui/campaign-ui.js';
+import { showStoryHub, wireStoryUI } from './ui/story-ui.js';
+import { openPackFlow } from './ui/pack-opening.js';
+import { storyCanPlay, storyChapterById } from './game/story-progress.js';
 import { configureTutorial, startTutorial as startTutorialFlow, skipTutorial, replayTutorial, tutorialAdvance, tutorialEvent, tutorialCheck, isTutorialActive, tutorialStep, tutorialIndex, LS_TUTORIAL } from './game/tutorial.js';
 "use strict";
 Object.assign(WEAPON_MESH_FILE,CSN_WEAPON_MESH_FILE,NATION_WEAPON_MESH_FILE);
@@ -77,6 +80,23 @@ async function launchConfigured(){
   const lines=radioLines(mission.id);
   if(lines[0]){toast('📻 '+lines[0]);log('📻 '+lines[0]);}
   if(setup.mode==='tutorial')startTutorialFlow();
+}
+async function deployStoryChapter(chapterId){
+  const chapter=storyChapterById(chapterId);
+  if(!chapter||!storyCanPlay(chapterId)){toast('Ese capítulo aún está bloqueado: completa antes el anterior.');showStoryHub();return;}
+  if(getWorldMode()!==WORLD_NATION){toast('La Historia de Nación se juega desde el mundo Nación.');return;}
+  await preloadNativeGrids();
+  if(!myNation){myNation=NATIONS[0];setDemoNation(myNation);}
+  Object.assign(setup,{mode:'historia',storyChapter:chapter.id,storyObjective:chapter.mode,map:chapter.map,fmt:chapter.squad.length,opp:'ia',rivalNation:null,difficulty:chapter.difficulty,skinA:'nacion',skinB:'nacion',campaignMission:0,isTutorial:false,squadChars:{A:{},B:{}}});
+  hideCampaignView();
+  if(typeof hideStoryView==='function')hideStoryView();
+  $('#setupArea').style.display='none';
+  showScreen('scr-play');
+  setViewMode3('3d');
+  startGame(
+    chapter.squad.map(role=>({role,weapon:nationLoadoutWeapon('A',role)})),
+    chapter.rival.map(role=>({role,weapon:defaultNationWeaponForRole(role)}))
+  );
 }
 function startTutorial(){deployMissionData(TUTORIAL_MISSION,'tutorial',0);}
 function deployCampaignMission(idx){const index=Math.max(0,Math.min(CAMPAIGN_MISSIONS.length-1,idx||0));deployMissionData(CAMPAIGN_MISSIONS[index],'campana',index);}
@@ -337,6 +357,10 @@ wireUI({get G(){return G;},TUT_TEXTS,tutShow,tutHide});
 /* ================= INIT ================= */
 loadWorldMode();buildNationGrid();buildArsenal();
 wireCampaignUI({getMission:()=>activeOriginalMission()||TUTORIAL_MISSION,getProgress:loadCampaign,saveCampaign,renderCampaignPanel,showCampaignView,hideCampaignView,showModal,closeModal,deployMission:deployCampaignMission,audio:auVoice,toast,startTutorial,skipTutorial,replayTutorial:startTutorial,tutorialAdvance});
+wireStoryUI({deployChapter:deployStoryChapter});
+window.__csnStoryDeploy=deployStoryChapter;
+window.__csnStoryHub=showStoryHub;
+window.__csnStoryOpenPack=type=>{openPackFlow(type,()=>{backToMenu();showStoryHub();});};
 loadSkirmishTop('skirmish03');loadSkirmishTop('skirmish04');
 (function(){
   setCHAR_PREFS(loadChars());
