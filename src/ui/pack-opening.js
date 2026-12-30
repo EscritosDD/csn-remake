@@ -149,7 +149,7 @@ function packChoiceMarkup(pending){
     const info=weaponProgressInfo(id);
     const art=armaPropiaArtInfo(id,info.tierIndex);
     return '<button type="button" class="pack-choice" data-pack-choice="'+packEsc(id)+'">'+
-      '<img src="'+packEsc(art.path)+'" alt="Arte de '+packEsc(weapon.name)+'"/>'+
+      '<img src="'+packEsc(art.thumbPath)+'" alt="Arte de '+packEsc(weapon.name)+'" loading="lazy" decoding="async"/>'+
       '<b>'+packEsc(weapon.name)+'</b><span>'+packEsc(weapon.slot)+' · '+
       (info.owned?packEsc(info.tierLabel):'sin registrar')+'</span>'+
       '<span>'+(info.owned?'La duplicada la eleva un peldaño':'Se registra como arma nueva')+'</span></button>';

@@ -132,7 +132,8 @@ export function armaPropiaArtInfo(id,tierIndex=0,manifest=ARMAS_PROPIAS_ART){
     tier,
     file,
     hasTierArt,
-    path:'assets/armas-propias/'+id+'/'+file+'.jpg'
+    path:'assets/armas-propias/'+id+'/'+file+'.jpg',
+    thumbPath:'assets/armas-propias-mini/'+id+'/'+file+'.webp'
   };
 }
 

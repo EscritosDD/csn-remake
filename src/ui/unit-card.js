@@ -68,7 +68,7 @@ export function updateUI(){
   const ownArt=ownWeapon?armaPropiaArtInfo(u.weapon,ownTier):null;
   const ownTierLabel=ownWeapon?weaponTierLabelForIndex(ownTier)+(ownInfo?' · Nv. '+ownInfo.level+' · '+ownInfo.title:''):'';
   const wpMesh=(typeof WEAPON_MESH_FILE!=='undefined'?WEAPON_MESH_FILE[u.weapon]:null);
-  const wpCover=ownWeapon?'<img class="wp-cover wp-art" src="'+ownArt.path+'" alt="Arte de '+weaponDisplayName(u.weapon)+'"/>':(wpMesh&&typeof WEAPON_COVER_BY_FILE!=='undefined'&&WEAPON_COVER_BY_FILE[wpMesh]?'<img class="wp-cover" src="assets/weapons/covers/'+WEAPON_COVER_BY_FILE[wpMesh]+'.png" alt=""/>':'');
+  const wpCover=ownWeapon?'<img class="wp-cover wp-art" src="'+ownArt.thumbPath+'" alt="Arte de '+weaponDisplayName(u.weapon)+'"/>':(wpMesh&&typeof WEAPON_COVER_BY_FILE!=='undefined'&&WEAPON_COVER_BY_FILE[wpMesh]?'<img class="wp-cover" src="assets/weapons/covers/'+WEAPON_COVER_BY_FILE[wpMesh]+'.png" alt=""/>':'');
   const wpOrig=!ownWeapon&&wpMesh&&typeof WEAPONS_ORIGINAL!=='undefined'&&WEAPONS_ORIGINAL[wpMesh]?WEAPONS_ORIGINAL[wpMesh].name:null;
   let tileCov=0;[[1,0],[-1,0],[0,1],[0,-1]].forEach(dd=>{const o=obAt(u.x+dd[0],u.y+dd[1]);if(!o)return;const lv=o.type==='wall'||o.type==='shelf'?3:(o.type==='crate'?(o.hp>o.maxHp/2?2:1):0);if(lv>tileCov)tileCov=lv;});
   const covIco=tileCov>0?'<img class="cov-ico" src="assets/ui/orig/hud_icon_emote_cover'+(tileCov*25)+'.png" alt=""/>':'';
@@ -85,7 +85,7 @@ export function updateUI(){
   const portrait=unitPortrait(u);
   const pTag=portrait.url?'<img class="unit-sprite" data-portrait-key="'+portrait.key.replace(/"/g,'&quot;')+'" src="'+portrait.url+'" alt="Retrato de '+u.role+'"/>':'';
   const skinTag=u.skin==='nacion'?flagHTML(u.nation)+emblemHTML(u.nation)+u.nation.name:'Skin '+(SKINS[u.skin]?SKINS[u.skin].name:'Estándar');
-  card.innerHTML=pTag+'<h3><span class="role-dot" style="background:'+ROLES[u.role].color+';width:14px;height:14px"></span><img class="class-ico" src="assets/ui/orig/Class_'+classIco+'_alpha.png" alt=""/>'+u.role+' <span class="sub" style="font-size:12px">'+u.name+'</span> <span style="color:'+(u.team==='A'?'var(--teamA)':'var(--teamB)')+';font-size:15px">'+teamName(u.team)+'</span></h3>'+
+  card.innerHTML=pTag+'<h3><span class="role-dot" style="background:'+ROLES[u.role].color+';width:14px;height:14px"></span><img class="class-ico" src="assets/ui/orig/Class_'+classIco+'_alpha.png" alt=""/>'+u.role+' <span class="sub" style="font-size:18px">'+u.name+'</span> <span style="color:'+(u.team==='A'?'var(--teamA)':'var(--teamB)')+';font-size:18px">'+teamName(u.team)+'</span></h3>'+
    '<div class="sub">'+skinTag+(u.stunned?' · 💫 aturdido':'')+(u.invisible?' · 👁 invisible':'')+'</div>'+
    '<div class="hpbar"><i class="'+(u.hp<=u.maxHp*0.3?'low':'')+'" style="width:'+Math.round(u.hp/u.maxHp*100)+'%"></i></div><div class="statline">Vida <b class="mono">'+u.hp+'/'+u.maxHp+'</b></div>'+
    '<div class="epips">'+Array.from({length:u.maxEnergy},(_,i)=>'<i class="'+(i<u.energy?'':'off')+'"></i>').join('')+'</div><div class="statline">Energía <b class="mono">'+u.energy+'/'+u.maxEnergy+'</b> · '+resBits.join(' · ')+'</div>'+
