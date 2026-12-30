@@ -1,6 +1,8 @@
 import { REAL } from '../render3d/assets-real.js';
 import { portraitKey, rolePortraitURL } from './ui-shell.js';
 import { weaponDisplayName } from '../data/nation-weapons.js';
+import { isNationWorld } from '../data/worlds.js';
+import { roleTeamLabel } from '../data/nation-kit.js';
 
 const escapeHtml=value=>String(value==null?'':value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const hpPercent=(hp,max)=>{const a=Number(hp),b=Number(max);return b>0&&Number.isFinite(a)&&Number.isFinite(b)?Math.max(0,Math.min(100,Math.round(a/b*100))):0;};

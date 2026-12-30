@@ -89,9 +89,9 @@ async function loadBodyRecord(spec){
 export function ensureSquadBodies(units){
   if(typeof THREE==='undefined')return Promise.resolve();
   const patternJobs=[];
-  if((units||[]).some(un=>un&&un.patternBody))patternJobs.push(loadPatternModel('francotirador-partida',REAL));
-  if((units||[]).some(un=>un&&un.weapon===PATTERN_WEAPON_ID))patternJobs.push(loadPatternModel('arma-partida',REAL));
-  const specs=(units||[]).map(bodySpecForUnit).filter(Boolean);
+  if(isNationWorld()||(units||[]).some(un=>un&&un.patternBody))patternJobs.push(loadPatternModel('francotirador-partida',REAL));
+  if(isNationWorld()||(units||[]).some(un=>un&&un.weapon===PATTERN_WEAPON_ID))patternJobs.push(loadPatternModel('arma-partida',REAL));
+  const specs=isNationWorld()?[]:(units||[]).map(bodySpecForUnit).filter(Boolean);
   const todo=[];
   for(const spec of specs){
     if(REAL.byBody[spec.key]||REAL.bodyLoading[spec.key])continue;

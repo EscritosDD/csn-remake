@@ -2,7 +2,7 @@ import { ensureCardStage, activeCard, resizeStage, renderStage, snapshotStage, c
 import { loadGlbActor, updateGlbActor, playOnce, disposeGlbActor } from '../render3d/actor-glb.js';
 import { setGlbLabActor } from '../ui/glb-lab.js'; import { installHelpTips } from '../ui/help-tip.js';
 import { renderTroopCards } from './troop-cards.js';
-import { getWorldMode, WORLD_ORIGINAL } from '../data/worlds.js';
+import { getWorldMode, isNationWorld, WORLD_ORIGINAL } from '../data/worlds.js';
 import { weaponPoseOffsetFor } from '../data/weapon-pose-offsets.js';
 import { CSN_WEAPONS } from '../data/weapons-csn.js';
 import { openInspector } from './inspector.js';
@@ -25,11 +25,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
         rigPose:!!character.rigPose||!!bodyRole||(!bodyFile&&!bodyRole),
         canGrip:!!character.rigPose||!!bodyRole||!!bodyFile||(!bodyFile&&!bodyRole),
         outfit:VIEWER_CAST_TEXTURE[character.name]||'', file:bodyFile||(bodyRole?ROLE_MODEL_FILES[bodyRole]+'.obj':'soldier.obj') }; }),
-    ...PATTERN_CAST.map(character=>({ key:character.key,label:character.label,name:character.name,role:character.role,bio:character.bio||'',own:true,pattern:true,patternBody:character.patternBody,body:character.body,bodyFile:'',bodyRole:'',rigPose:true,canGrip:true, outfit:'',weapon:character.weapon,defaultWeapon:character.defaultWeapon,file:'assets/patron/francotirador-alto.csnm' })),
-    ...OWN_CAST.map(character=>{ const body=character.body; const bodyFile=VIEWER_BODY_FILE[body]||''; const bodyRole=VIEWER_BODY_ROLE[body]||''; return {
-        key:'own:'+character.name, label:character.name,name:character.name,role:character.role,bio:character.bio||'', own:true,
-        body,bodyFile,bodyRole, rigPose:!!bodyRole, canGrip:true, outfit:'',
-        file:bodyFile||(bodyRole?ROLE_MODEL_FILES[bodyRole]+'.obj':'soldier.obj') }; }) ]; viewerCharacters.forEach(entry=>{
+    ...PATTERN_CAST.map(character=>({ key:character.key,label:character.label,name:character.name,role:character.role,bio:character.bio||'',own:true,pattern:true,patternBody:character.patternBody,body:character.body,bodyFile:'',bodyRole:'',rigPose:true,canGrip:true, outfit:'',weapon:character.weapon,defaultWeapon:character.defaultWeapon,file:'assets/patron/francotirador-alto.csnm' })) ]; viewerCharacters.forEach(entry=>{
     const variants=VIEWER_BODY_SKINS[entry.body]||[]; const ordered=entry.outfit
       ?[entry.outfit,...variants.filter(file=>file!==entry.outfit)] :variants; entry.skins=ordered.map((file,index)=>({
       key:'cast:'+file,label:'Skin '+String(index+1).padStart(2,'0')+' · '+file })); if(entry.pattern)entry.skins=[{key:'patron',label:'Ghillie patrón'}]; });   const viewerWeaponFiles=[
@@ -39,7 +35,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
         ?'<button type="button" data-viewer-prop="'+obj.model+'" style="text-decoration:underline;cursor:pointer">Ver en 3D</button> · '+obj.note :obj.note)+'</span>' :'';
     return '<div class="ab-card on" style="display:flex;gap:8px;align-items:center;text-align:left"><img src="assets/ui/ability/'+ability.icon+'.png" alt="" style="width:34px;height:34px;flex:none"/><span><b>'+ability.n+'</b><br><small>'+ability.d+objLine+'</small></span></div>';
   }; function renderViewerAbilities(entry){ const box=document.getElementById('viewerAbilities'); if(!box)return;
-    if(entry&&entry.pattern){box.innerHTML='<p class="sub" style="margin:0">Cuerpo patrón de Nación con su Antimaterial Barrett M82-Air: sin habilidades del original.</p>';return;} if(entry&&entry.own){box.innerHTML='<p class="sub" style="margin:0">Representación genérica provisional por rol: sin habilidades del original.</p>';return;}
+    if(entry&&entry.pattern){box.innerHTML='<p class="sub" style="margin:0">Cuerpo patrón de Nación con su Antimaterial Barrett M82-Air: sin habilidades del original.</p>';return;} if(entry&&entry.own){box.innerHTML='<p class="sub" style="margin:0">Cuerpo patrón Tripo compartido en testeo: sin habilidades del original.</p>';return;}
     if(!entry||!entry.name){box.innerHTML='';return;}; const list=CHARACTER_ABILITIES[entry.name]; if(list===undefined){box.innerHTML='';return;}; if(!list.length){
       box.innerHTML='<p class="sub" style="margin:0"><b>Habilidades:</b> el Capitán tenía una selección aparte de habilidades de comandante; las concretas no están en el material legible del original.</p>';
       return; }; box.innerHTML='<p class="sub" style="margin:0 0 6px"><b>Habilidades del original:</b></p>'+list.map(abilityCardHTML).join('');
@@ -128,21 +124,29 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
       const prev=document.getElementById('viewerSkinPrev'),next=document.getElementById('viewerSkinNext');if(prev)prev.disabled=entry.skins.length<2;if(next)next.disabled=entry.skins.length<2;
       const weaponSelect=document.getElementById('viewerWeaponSelect'); const weaponLabel=document.getElementById('viewerWeaponLabel');
       const noGrip=!entry.canGrip;
-      const validWeapon=w=>!!w&&(viewerWeaponFiles.includes(w)||!!WEAPONS_ORIGINAL[w]||!!WEAPONS_ORIGINAL[weaponFileForRef(w)||'']||!!WEAPONS[w]);
+      const validWeapon=w=>isNationWorld()?w===PATTERN_WEAPON_ID:!!w&&(viewerWeaponFiles.includes(w)||!!WEAPONS_ORIGINAL[w]||!!WEAPONS_ORIGINAL[weaponFileForRef(w)||'']||!!WEAPONS[w]);
       if(viewer.weapon&&!viewerWeaponFiles.includes(viewer.weapon))viewer.weapon=weaponFileForRef(viewer.weapon)||viewer.weapon;
       if(!viewer.weaponTouched||viewer.weaponChar!==entry.key)viewer.weapon='';
       if(!viewer.weapon&&entry.weapon&&viewer.weaponChar!==entry.key)viewer.weapon=entry.weapon;
       if(getWorldMode()===WORLD_ORIGINAL&&CSN_WEAPONS[viewer.weapon])viewer.weapon='';
       if(noGrip||!validWeapon(viewer.weapon))viewer.weapon=''; viewer.weaponChar=entry.key;
-      if(weaponSelect){weaponSelect.replaceChildren();const noneOption=document.createElement('option');noneOption.value='';noneOption.textContent='Sin arma';weaponSelect.appendChild(noneOption);
-        viewerWeaponFiles.forEach(weapon=>{const option=document.createElement('option');option.value=weapon;option.textContent=(WEAPONS_ORIGINAL[weapon]||{}).name||weapon;weaponSelect.appendChild(option);});
-        if(entry.weapon&&!viewerWeaponFiles.includes(entry.weapon)){const option=document.createElement('option');option.value=entry.weapon;option.textContent=(WEAPONS[entry.weapon]||{}).name||entry.weapon;weaponSelect.appendChild(option);}
-        weaponSelect.value=viewer.weapon||'';weaponSelect.disabled=noGrip;}
+      if(weaponSelect){weaponSelect.replaceChildren();
+        if(isNationWorld()){
+          const option=document.createElement('option');option.value=PATTERN_WEAPON_ID;option.textContent='Antimaterial Barrett M82-Air';weaponSelect.appendChild(option);
+          viewer.weapon=PATTERN_WEAPON_ID;
+        }else{
+          const noneOption=document.createElement('option');noneOption.value='';noneOption.textContent='Sin arma';weaponSelect.appendChild(noneOption);
+          viewerWeaponFiles.forEach(weapon=>{const option=document.createElement('option');option.value=weapon;option.textContent=(WEAPONS_ORIGINAL[weapon]||{}).name||weapon;weaponSelect.appendChild(option);});
+          if(entry.weapon&&!viewerWeaponFiles.includes(entry.weapon)){const option=document.createElement('option');option.value=entry.weapon;option.textContent=(WEAPONS[entry.weapon]||{}).name||entry.weapon;weaponSelect.appendChild(option);}
+        }
+        weaponSelect.value=viewer.weapon||'';weaponSelect.disabled=noGrip||isNationWorld();}
       const fireBtn=document.getElementById('viewerFireBtn');if(fireBtn)fireBtn.disabled=noGrip||!viewer.weapon;
       if(weaponLabel)weaponLabel.style.display=noGrip?'none':'';
       const labelText=document.getElementById('viewerWeaponLabelText');if(labelText)labelText.textContent='Arma';return;
     }
-    const entries=viewer.kind==='props'?viewerPropFiles.map(prop=>({key:prop.key,label:prop.label,file:prop.file})):viewerWeaponFiles.map(file=>({key:file,label:(WEAPONS_ORIGINAL[file]||{}).name||file,file}));
+    const entries=isNationWorld()
+      ?(viewer.kind==='weapons'?[{key:PATTERN_WEAPON_ID,label:'Antimaterial Barrett M82-Air',file:PATTERN_WEAPON_ID}]:[])
+      :viewer.kind==='props'?viewerPropFiles.map(prop=>({key:prop.key,label:prop.label,file:prop.file})):viewerWeaponFiles.map(file=>({key:file,label:(WEAPONS_ORIGINAL[file]||{}).name||file,file}));
     if(list){list.innerHTML='';entries.forEach(entry=>{const button=document.createElement('button');button.type='button';button.textContent=entry.label;button.classList.toggle('on',viewer.name===entry.key);button.onclick=()=>selectModel(viewer.kind,entry.key);list.appendChild(button);});}
   }; function showModelInfo(kind,key){
     const entry=kind==='roles'?viewerCharacters.find(item=>item.key===key):kind==='props'?viewerPropFiles.find(item=>item.key===key)
@@ -151,7 +155,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
     if(!entry)throw new Error('El modelo seleccionado no pertenece al catálogo del visor.');
     const nameEl=document.getElementById('viewerName'),descEl=document.getElementById('viewerDescription'),assetEl=document.getElementById('viewerAssetInfo');
     if(nameEl)nameEl.textContent=entry.name||entry.label;
-    if(descEl)descEl.textContent=kind==='roles'?('Rol: '+(entry.role||'—')+'. '+(entry.bio||'')+(entry.pattern?' Cuerpo patrón de Nación.':entry.own?' Representación genérica provisional por rol hasta el modelo definitivo de CSN.':''))
+    if(descEl)descEl.textContent=kind==='roles'?('Rol: '+(entry.role||'—')+'. '+(entry.bio||'')+(entry.pattern?' Cuerpo patrón de Nación.':entry.own?' Cuerpo patrón Tripo compartido en testeo.':''))
       :kind==='props'?(entry.note||'Objeto del original extraído de sus assetbundles.')
       :entry.orig?(entry.orig.cat+' · Roles: '+entry.orig.roles+' · '+entry.orig.dims[0]+' × '+entry.orig.dims[1]+' × '+entry.orig.dims[2]+(entry.orig.uses.length?(' · Usada por: '+entry.orig.uses.join(', ')):''))
       :'Malla y textura del arsenal · '+entry.file+'.obj';
@@ -263,6 +267,11 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
       gunGroup.add(marker); console.info('[debugWeapons]',meshFile,gunMeta&&gunMeta.attachmentJoint,holder.userData.calibration); }; model.add(gunGroup);
     model.userData.viewerGun=gunGroup; model.userData.viewerGunWeapon=wanted; if(model.userData.grip){ model.userData.gun=gunGroup;
       model.userData.gripUnit={role:entry.role,weapon:wanted}; fitViewerGun(model); } };   async function selectModel(kind,name){
+    if(isNationWorld()){
+      if(kind==='props')return null;
+      if(kind==='weapons'&&name!==PATTERN_WEAPON_ID)return null;
+      if(kind==='roles'){const gateEntry=viewerCharacters.find(item=>item.key===name);if(!gateEntry||!gateEntry.own)return null;}
+    }
     viewer.kind=kind;viewer.name=name;viewer.testFire=null;if(kind!=='roles')viewer.weapon='';viewer.idleClipKey=viewer.weapon?idleForWeapon(viewer.weapon):'idle2h'; const token=++viewer.selection; refreshList(); let selection;
     try{selection=showModelInfo(kind,name);}catch(error){setStatus(error.message,true);return;}
     if(!ensureRenderer())return; setStatus('Cargando modelo y textura…',true);
@@ -270,8 +279,8 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
       const {entry,skin}=selection; const modelKey=kind==='roles'?name+'|'+skin.key:name; let model=viewer.models[kind][modelKey];
       if(!model&&kind==='roles'){
         {const started=Date.now();
-          while((!REAL.ready||(entry.role&&!(REAL.byRole&&REAL.byRole[entry.role])))&&Date.now()-started<10000){if(token!==viewer.selection)return;await wait(100);}
-          if(!REAL.ready||(entry.role&&!(REAL.byRole&&REAL.byRole[entry.role])))throw new Error('El modelo original todavía no está disponible.');
+          while((!REAL.ready||(!entry.pattern&&entry.role&&!(REAL.byRole&&REAL.byRole[entry.role])))&&Date.now()-started<10000){if(token!==viewer.selection)return;await wait(100);}
+          if(!REAL.ready||(!entry.pattern&&entry.role&&!(REAL.byRole&&REAL.byRole[entry.role])))throw new Error(entry.pattern?'El cuerpo patrón todavía no está disponible.':'El modelo original todavía no está disponible.');
           model=await makeViewerOriginal(entry,skin);}
         viewer.models.roles[modelKey]=model;
       }else if(!model&&kind==='props'){
@@ -358,8 +367,8 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
         const entry=viewerCharacters.find(item=>item.key===spec.key);
         if(entry){
           const started=Date.now();
-          while((!REAL.ready||!CLIPLIB.ready||(entry.role&&!(REAL.byRole&&REAL.byRole[entry.role])))&&Date.now()-started<15000){await wait(50);}
-          if(!REAL.ready||!CLIPLIB.ready)throw new Error('Modelo original o clips todavía no disponibles.');
+          while((!REAL.ready||!CLIPLIB.ready||(!entry.pattern&&entry.role&&!(REAL.byRole&&REAL.byRole[entry.role])))&&Date.now()-started<15000){await wait(50);}
+          if(!REAL.ready||!CLIPLIB.ready)throw new Error(entry.pattern?'Cuerpo patrón o clips todavía no disponibles.':'Modelo original o clips todavía no disponibles.');
         }
         viewer.skinIndex=spec.skinIndex||0;viewer.weapon=spec.weapon||'';viewer.weaponTouched=true;viewer.weaponChar=spec.key;await selectModel('roles',spec.key);
       }
@@ -410,8 +419,8 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
   });
   setCardStageCallbacks({onActivate:activateSpec,onInspect:(box,spec)=>openInspector(spec),onZoom:value=>{if(zoomControl)zoomControl.value=String(value);}});
   function activate(){
-    refreshList();resize();const kindButton=document.querySelector('#viewerKinds button.on');viewer.kind=kindButton?kindButton.dataset.kind:'roles';
-    const names=viewer.kind==='roles'?worldCharacters().map(entry=>entry.key):viewer.kind==='props'?viewerPropFiles.map(entry=>entry.key):viewerWeaponFiles;
+    refreshList();resize();const kindButton=document.querySelector('#viewerKinds button.on');viewer.kind=isNationWorld()?'roles':(kindButton?kindButton.dataset.kind:'roles');
+    const names=viewer.kind==='roles'?worldCharacters().map(entry=>entry.key):viewer.kind==='props'?viewerPropFiles.map(entry=>entry.key):isNationWorld()?[PATTERN_WEAPON_ID]:viewerWeaponFiles;
     if(!names.includes(viewer.name)||viewer.cardMode)viewer.name=names[0];
     selectModel(viewer.kind,viewer.name);
     if(!viewer.frameRequested){viewer.frameRequested=true;requestAnimationFrame(frame);}
@@ -431,8 +440,8 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
     viewer.skinIndex=(viewer.skinIndex+delta+entry.skins.length)%entry.skins.length;selectModel('roles',entry.key);};
   const skinPrev=document.getElementById('viewerSkinPrev'),skinNext=document.getElementById('viewerSkinNext');if(skinPrev)skinPrev.onclick=()=>stepSkin(-1);if(skinNext)skinNext.onclick=()=>stepSkin(1);
   document.querySelectorAll('#viewerKinds button').forEach(button=>{button.onclick=()=>{
-    document.querySelectorAll('#viewerKinds button').forEach(item=>item.classList.toggle('on',item===button));viewer.kind=button.dataset.kind;viewer.skinIndex=0;
-    const names=viewer.kind==='roles'?worldCharacters().map(entry=>entry.key):viewer.kind==='props'?viewerPropFiles.map(entry=>entry.key):viewerWeaponFiles;
+    document.querySelectorAll('#viewerKinds button').forEach(item=>item.classList.toggle('on',item===button));viewer.kind=isNationWorld()?'roles':button.dataset.kind;viewer.skinIndex=0;
+    const names=viewer.kind==='roles'?worldCharacters().map(entry=>entry.key):viewer.kind==='props'?viewerPropFiles.map(entry=>entry.key):isNationWorld()?[PATTERN_WEAPON_ID]:viewerWeaponFiles;
     selectModel(viewer.kind,names[0]);};});
   if(zoomControl)zoomControl.oninput=()=>{setStageZoom(+zoomControl.value,false);updateCamera();};
   stage.addEventListener('wheel',event=>{event.preventDefault();setStageZoom(stageZoom()+(event.deltaY<0?0.1:-0.1));},{passive:false});

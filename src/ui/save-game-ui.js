@@ -5,6 +5,7 @@ import {
 } from '../core/save-game.js';
 
 import { helpTipMarkup } from './help-tip.js';
+import { isNationWorld } from '../data/worlds.js';
 
 const saveGameEsc=value=>String(value==null?'':value).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
 
@@ -74,7 +75,7 @@ export function saveGameConfirmMarkup(input){
     saveGameCompareRow('Paquetes sin abrir',current.packs,incoming.packs)+
     saveGameCompareRow('Victorias de Guerra',current.guerraWins,incoming.guerraWins)+
     saveGameCompareRow('Capítulos de historia',current.storyCompleted,incoming.storyCompleted)+
-    saveGameCompareRow('Monedas del original',current.coins==null?'sin registro':current.coins,incoming.coins==null?'sin registro':incoming.coins)+
+    (isNationWorld()?'':saveGameCompareRow('Monedas del original',current.coins==null?'sin registro':current.coins,incoming.coins==null?'sin registro':incoming.coins))+
     '</tbody></table>'+
     '<div class="result-actions save-game-actions">'+
     '<button class="btn primary big" id="saveImportConfirm" type="button">Sustituir y recargar</button>'+

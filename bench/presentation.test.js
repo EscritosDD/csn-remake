@@ -254,8 +254,9 @@ test('entradas de ambos mundos inequívocas y sin promesas cruzadas', async () =
   assert.match(original, /Entrar al Archivo original/);
   assert.doesNotMatch(original, /doce naciones|105 armas propias|desafío diario|paquetes y Guerra/);
   assert.match(nation, /Nación · juego propio de Dani/);
-  assert.match(nation, /Francotirador patrón de Tripo con su Antimaterial Barrett M82-Air/);
-  assert.match(nation, /representación provisional/);
+  assert.match(nation, /Las siete tropas comparten el cuerpo patrón Tripo y su Antimaterial Barrett M82-Air/);
+  assert.doesNotMatch(nation, /representación provisional/);
+  assert.match(nation, /rol y bando por rótulo y color/);
   assert.match(nation, /Entrar a Nación/);
   assert.doesNotMatch(nation, /109 misiones|19 personajes originales|23 armas RAD|Tutorial de Hipster Dave/);
   assert.match(index, /Archivo original · recreación fiel de RAD Soldiers/);

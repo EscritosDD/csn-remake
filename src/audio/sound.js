@@ -59,6 +59,7 @@ function playBuffer(ac,buffer,level){
 }
 
 export function auPlay(path,vol,loop){
+  if(isNationWorld())return null;
   if(!soundOn)return null;
   const level=vol==null?0.6:vol;
   try{
@@ -158,21 +159,36 @@ export function auWeapon(cat,weaponName){
 }
 
 export function auWeaponFile(file){
+  if(isNationWorld())return auNationWeapon('Francotirador','csn_m82_barrett');
   const profile=originalWeaponProfile(file);
   if(!profile||!profile.sfx)return null;
   return auPlay('sfx/weapons/'+profile.sfx,profile.sfx.endsWith('.wav')?0.35:0.45);
 }
 
 export function auDeployable(key){
+  if(isNationWorld()){sfx('place');return null;}
   const prop=DEPLOYABLES.find(item=>item.key===key);
   if(!prop||!prop.sfx)return null;
   return auPlay(prop.sfx,prop.sfx.endsWith('.wav')?0.35:0.45);
 }
 
-export function auClick(){auPlay('sfx/ui/ui_click.mp3',0.35);}
+export function auClick(){if(isNationWorld()){tone(880,0.045,'triangle',0.035,660);return;}auPlay('sfx/ui/ui_click.mp3',0.35);}
 
+const NATION_VOICE_BASE={'Francotirador':392,'Artillero':262,'Espía':494,'Médico':440,'Ingeniero':349,'Comando':330,'Capitán':294};
 export function auVoice(un,ev,vol){
   if(!un||typeof un.role!=='string'||!un.role)return;
+  if(isNationWorld()){
+    if(!soundOn)return;
+    const base=NATION_VOICE_BASE[un.role]||392;
+    const level=Math.min(0.09,(vol==null?0.5:vol)*0.14);
+    if(ev==='select'){tone(base,0.07,'triangle',level);setTimeout(()=>tone(base*1.25,0.07,'triangle',level),70);}
+    else if(ev==='confirm'){tone(base*1.25,0.07,'triangle',level);setTimeout(()=>tone(base*1.5,0.09,'triangle',level),70);}
+    else if(ev==='firing'){tone(base*0.75,0.06,'square',level*0.7,base*0.5);}
+    else if(ev==='pain'){tone(base*1.4,0.09,'sawtooth',level,base*0.8);}
+    else if(ev==='death'){tone(base,0.28,'triangle',level,base*0.45);}
+    else if(ev==='thanks'){tone(base*1.5,0.08,'triangle',level);setTimeout(()=>tone(base*1.25,0.1,'triangle',level),85);}
+    return;
+  }
   let folder=null;
   try{
     const named=typeof un.name==='string'&&un.name.trim()?un.name:'';
@@ -186,7 +202,24 @@ export function auVoice(un,ev,vol){
 
 export const AMBIENT_FILE={astillero:'ambient/skirmish04/amb0.mp3',platform:'ambient/skirmish04/amb0.mp3',cruce:'ambient/rotonda/amb0.mp3',depot:'ambient/skirmish03/amb0.mp3',terminal:'ambient/skirmish03/amb0.mp3',skirmish13:'ambient/market/amb0.mp3',t2beach:'ambient/dock/amb0.mp3',t2favela:'ambient/yard/amb0.mp3',t2oldtown:'ambient/plaza/amb0.mp3',t2centro:'ambient/market/amb0.mp3',t2construction:'ambient/warehouse/amb0.mp3',t2lapa:'ambient/plaza/amb0.mp3'};
 
-export function auAmbient(theme){if(AU_AMBIENT){try{AU_AMBIENT.pause();}catch(e){}AU_AMBIENT=null;}const f=auPlay(AMBIENT_FILE[theme]||('ambient/'+theme+'/amb0.mp3'),0.20,true);AU_AMBIENT=f;}
+function nationLoop(kind){
+  const ac=audioCtx();if(!ac)return null;
+  const gain=ac.createGain();gain.gain.value=kind==='music'?0.035:0.02;gain.connect(ac.destination);
+  const nodes=[];
+  const freqs=kind==='music'?[110,164.81,220,261.63]:[55,82.41];
+  freqs.forEach((freq,i)=>{
+    const osc=ac.createOscillator();osc.type=kind==='music'?'triangle':'sine';osc.frequency.value=freq;
+    const og=ac.createGain();og.gain.value=kind==='music'?(i===0?0.7:0.32):0.5;
+    const lfo=ac.createOscillator();lfo.frequency.value=0.05+i*0.037;
+    const lfoGain=ac.createGain();lfoGain.gain.value=kind==='music'?0.14:0.18;
+    lfo.connect(lfoGain);lfoGain.connect(og.gain);
+    osc.connect(og);og.connect(gain);osc.start();lfo.start();
+    nodes.push(osc,lfo);
+  });
+  return {pause(){nodes.forEach(node=>{try{node.stop();}catch(e){}});try{gain.disconnect();}catch(e){}}};
+}
+
+export function auAmbient(theme){if(AU_AMBIENT){try{AU_AMBIENT.pause();}catch(e){}AU_AMBIENT=null;}if(isNationWorld()){AU_AMBIENT=soundOn?nationLoop('ambient'):null;return;}const f=auPlay(AMBIENT_FILE[theme]||('ambient/'+theme+'/amb0.mp3'),0.20,true);AU_AMBIENT=f;}
 
 export const MUSIC_TRACKS=['game_subtle_01','game_subtle_02','game_subtle_03','game_subtle_04','game_subtle_05','game_subtle_06','game_subtle_07'];
 
@@ -195,6 +228,7 @@ export let AU_MUSIC=null;
 export function auMusicStart(){
   if(!soundOn)return;
   auMusicStop();
+  if(isNationWorld()){AU_MUSIC=nationLoop('music');return;}
   const t=MUSIC_TRACKS[Math.floor(Math.random()*MUSIC_TRACKS.length)];
   AU_MUSIC=auPlay('music/'+t+'.mp3',0.15,true);
 }

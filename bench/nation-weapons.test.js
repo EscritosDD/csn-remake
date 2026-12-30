@@ -5,10 +5,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ARMAS_PROPIAS, armaPropiaArtInfo } from '../src/data/armas-propias.js';
 import {
-  NATION_WEAPON_MESH_FILE, NATION_WEAPON_SOUND_PROFILES,
+  nationPatternWeaponId, NATION_WEAPON_SOUND_PROFILES,
   defaultNationWeaponForRole, isNationWeaponId, nationAiWeaponForRole,
   nationLoadoutLoad, nationLoadoutParse, nationLoadoutSet, nationLoadoutWeapon,
-  nationWeaponGripOffset, nationWeaponMeshFile, nationWeaponSoundProfile,
+  nationWeaponGripOffset, nationWeaponSoundProfile, nationWeaponVisualId,
   nationWeaponsForRole, weaponDisplayName, weaponTierLabelForIndex
 } from '../src/data/nation-weapons.js';
 import { WEAPONS } from '../src/data/weapons.js';
@@ -111,22 +111,21 @@ test('arte de skin por peldaño con respaldo al arte estándar en las 105', () =
   assert.equal(weaponTierLabelForIndex(15), '5★ Soberano');
 });
 
-test('malla genérica por clase existente y calibrada para las 105', () => {
-  assert.equal(Object.keys(NATION_WEAPON_MESH_FILE).length, 105);
-  const cal = Object.assign({},
-    JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'weapons', 'weapon_calibrations.json'), 'utf8')),
-    JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'weapons', 'weapon_calibrations_csn.json'), 'utf8')));
+test('representación visual única: las 105 armas se ven como la Barrett patrón', () => {
+  assert.equal(nationPatternWeaponId, 'csn_m82_barrett');
   for (const weapon of ARMAS_PROPIAS) {
-    const file = nationWeaponMeshFile(weapon.id);
-    assert.ok(file, weapon.id);
-    assert.ok(fs.existsSync(path.join(ROOT, 'assets', 'weapons', file + '.obj')), file);
-    assert.ok(fs.existsSync(path.join(ROOT, 'assets', 'weapons', file + '_tex.png')), file);
-    assert.ok(cal[file], file + ' sin calibración de agarre');
+    assert.equal(nationWeaponVisualId(weapon.id), 'csn_m82_barrett', weapon.id);
     assert.ok(Array.isArray(nationWeaponGripOffset(weapon.id)), weapon.id);
   }
-  assert.equal(nationWeaponMeshFile('csn_tac50_sniper'), 'CSN-SR-07');
+  assert.equal(nationWeaponVisualId('M4A1'), null, 'un arma del original no tiene representación en Nación');
   const nationWeapons = fs.readFileSync(path.join(ROOT, 'src', 'data', 'nation-weapons.js'), 'utf8');
-  assert.doesNotMatch(nationWeapons, /TIER_TINT|nationWeaponTierTint/);
+  assert.doesNotMatch(nationWeapons, /TIER_TINT|nationWeaponTierTint|NATION_WEAPON_MESH_FILE|nationWeaponMeshFile/);
+  assert.doesNotMatch(nationWeapons, /'M95'|'SniperRifle_weapon'|'LightMachineGun'|'AssaultRifle'|'RiotShotgun'|'SpikedClub_weapon'/,
+    'sin mapeo de armas propias a mallas del original');
+  const main = fs.readFileSync(path.join(ROOT, 'src', 'main.js'), 'utf8');
+  assert.doesNotMatch(main, /NATION_WEAPON_MESH_FILE/);
+  const nationGun = fs.readFileSync(path.join(ROOT, 'src', 'render3d', 'nation-gun.js'), 'utf8');
+  assert.doesNotMatch(nationGun, /NATION_WEAPON_MESH_FILE/);
 });
 
 test('sonido sintetizado por clase sin ficheros del original en Nación', () => {

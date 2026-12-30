@@ -6,7 +6,7 @@ import { MEM_STORE, lsGet, lsSet, lsRemove, rngState, setTurnSeed, rng, isWeeken
 import { NATIONS, NATION_ART, SKINS } from './data/nations.js';
 import { WEAPONS, PISTOL, WEAPON_SFX, DMR_WEAPONS } from './data/weapons.js';
 import { CSN_WEAPON_MESH_FILE } from './data/weapons-csn.js';
-import { NATION_WEAPON_MESH_FILE, defaultNationWeaponForRole, nationLoadoutWeapon } from './data/nation-weapons.js';
+import { defaultNationWeaponForRole, nationLoadoutWeapon } from './data/nation-weapons.js';
 import { originalWeaponProfile } from './render3d/assets-weapons.js';
 import { BODIES, ROLES, ROLE_NAMES, DEFAULT_SQUADS, ROLE_LOOK, roleLook, gameplayModelPresentation, ROLE_PORTRAIT, VOICE_FILES } from './data/roles.js';
 import { CHARACTERS, CHARACTER_ABILITIES, ABILITY_OBJECTS, CAST_TEXTURE_FILE, CHAR_ABILITY_ACTIONS, CHAR_VOICE, OWN_CAST, ORIG_CAST } from './data/cast.js';
@@ -32,12 +32,12 @@ import { wireSaveGameUI } from './ui/save-game-ui.js';
 import { dailyChallengeToday, dailySquads } from './game/daily-challenge.js';
 import { dailyLinkStateFromLocation, runDailyReplay } from './ui/daily-challenge-ui.js';
 "use strict";
-Object.assign(WEAPON_MESH_FILE,CSN_WEAPON_MESH_FILE,NATION_WEAPON_MESH_FILE);
+Object.assign(WEAPON_MESH_FILE,CSN_WEAPON_MESH_FILE);
 import { WORLD_ORIGINAL, WORLD_NATION, getWorldMode } from './data/worlds.js';
 import { enterWorld, loadWorldMode } from './ui/index.js';
 let flowStep='world';
 let myNation=null, pickedNation=null;
-let setup={mode:'baliza',fmt:4,opp:'ia',rivalNation:null,skinA:'nacion',skinB:'nacion',map:'almacen',difficulty:'normal',campaignMission:0,squadChars:{A:{},B:{}}};
+let setup={mode:'baliza',fmt:4,opp:'ia',rivalNation:null,skinA:'nacion',skinB:'nacion',map:'azotea01',difficulty:'normal',campaignMission:0,squadChars:{A:{},B:{}}};
 let G=null;
 function markTutorialDone(){
   const c=loadCampaign();saveCampaign(Object.assign({},c,{tutorialDone:true}));renderCampaignPanel();
@@ -182,7 +182,7 @@ let uid=0;
 try{document.addEventListener('click',function(e){try{if(e.target&&e.target.closest&&e.target.closest('button'))auClick();}catch(err){}});}catch(e){}
 $('#quitBtn').onclick=()=>{showModal('<h2>¿Abandonar la partida?</h2><p>Se perderá el progreso de esta partida. Tu nación y tu marcador de Guerra de Naciones no se tocan.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px"><button class="btn danger big" id="quitYes" type="button">Sí, abandonar</button><button class="btn big" id="quitNo" type="button">Seguir jugando</button></div>');const qy=document.getElementById('quitYes');if(qy)qy.onclick=()=>{closeModal();backToMenu();};const qn=document.getElementById('quitNo');if(qn)qn.onclick=()=>closeModal();};
 $('#endTurnBtn').onclick=()=>{tutorialEvent('endTurn');endTurn();};
-$('#soundBtn').onclick=()=>{soundOn=!soundOn;try{lsSet(LS_SOUND,soundOn?'1':'0');}catch(e){}renderSoundBtn();if(soundOn)sfx('turn');try{if(!soundOn){auMusicStop();auStopAmbient();}else if(G&&G.units&&G.units.length){auMusicStart();auAmbient(G.map.theme);}}catch(e){}toast(soundOn?'Sonido activado: disparos, ambiente y música del original.':'Sonido desactivado.');};
+$('#soundBtn').onclick=()=>{soundOn=!soundOn;try{lsSet(LS_SOUND,soundOn?'1':'0');}catch(e){}renderSoundBtn();if(soundOn)sfx('turn');try{if(!soundOn){auMusicStop();auStopAmbient();}else if(G&&G.units&&G.units.length){auMusicStart();auAmbient(G.map.theme);}}catch(e){}toast(soundOn?(getWorldMode()===WORLD_NATION?'Sonido activado: disparos, señales, ambiente y música sintetizados de Nación.':'Sonido activado: disparos, ambiente y música del original.'):'Sonido desactivado.');};
 renderSoundBtn();
 const canvas=$('#board'),ctx=canvas.getContext('2d');
 requestAnimationFrame(fxLoop);
@@ -417,7 +417,7 @@ window.__csnFirstMatchLaunch=spec=>{launchFirstMatch(spec);};
 window.__csnDailyLaunch=()=>{launchDailyChallenge();};
 window.__csnDailyLinkPlay=()=>{launchDailyFromLink(false);};
 window.__csnDailyReplay=()=>{launchDailyFromLink(true);};
-loadSkirmishTop('skirmish03');loadSkirmishTop('skirmish04');
+if(getWorldMode()===WORLD_ORIGINAL){loadSkirmishTop('skirmish03');loadSkirmishTop('skirmish04');}
 (function(){
   setCHAR_PREFS(loadChars());
   const params=new URLSearchParams(window.location.search||'');

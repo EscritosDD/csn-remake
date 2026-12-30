@@ -20,6 +20,7 @@ import { weaponProgressInfo } from '../game/weapon-progress.js';
 import { REAL } from '../render3d/assets-real.js';
 import { weaponCoverURL } from '../render3d/assets-weapons.js';
 import { realSpriteUnit, renderRealSprite } from '../render3d/real-sprites.js';
+import { kitText } from '../data/nation-kit.js';
 
 export const $=s=>document.querySelector(s);
 
@@ -76,7 +77,7 @@ export function rolePortraitURL(role,char,explicitSkin,opts){
     const pkey=portraitKey(role,char,skin,nation);
     if(PORTRAIT_CACHE[pkey])return PORTRAIT_CACHE[pkey];
     const cname=typeof char==='string'?char:(char&&(char.charName||char.name));
-    if(cname&&CHAR_PORTRAIT[cname]){
+    if(!isNationWorld()&&cname&&CHAR_PORTRAIT[cname]){
       const url='assets/ui/'+CHAR_PORTRAIT[cname];
       PORTRAIT_CACHE[pkey]=url;
       return url;
@@ -86,7 +87,7 @@ export function rolePortraitURL(role,char,explicitSkin,opts){
       if(r){
          const u=realSpriteUnit(role,r.weapons[0],skin,nation,char);
 
-        const e=renderRealSprite(u,{authored:!!o.authored});
+        const e=renderRealSprite(u,{authored:isNationWorld()||!!o.authored});
         if(e&&e.url){
           /* Busto: recorte de la parte alta del render de cuerpo entero. */
           const im=new Image();
@@ -110,6 +111,12 @@ export function rolePortraitURL(role,char,explicitSkin,opts){
       }
     }
   }catch(e){}
+  if(isNationWorld()){
+    const col=(ROLES[role]&&ROLES[role].color)||'#8a9a5b';
+    const initial=String(role||'?').slice(0,1);
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" fill="#20261a"/><rect width="128" height="14" fill="'+col+'"/><text x="64" y="88" font-family="Barlow, sans-serif" font-size="64" font-weight="800" fill="#f4f1e6" text-anchor="middle">'+initial+'</text></svg>';
+    return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  }
   const f=ROLE_PORTRAIT[role];return f?('assets/ui/'+f):null;
 }
 
@@ -210,6 +217,23 @@ export function saveWorldMode(mode){
   lsSet(LS_WORLD,next);
   return next;
 }
+export function syncWorldChrome(){
+  const nation=isNationWorld();
+  const brandSub=document.getElementById('brandSub');
+  if(brandSub)brandSub.textContent=nation?'Táctica por turnos en cuadrícula · 6 mapas propios · 105 armas propias':'Táctica por turnos en cuadrícula · 13 tableros 12×12 + 6 de campaña';
+  document.querySelectorAll('link[rel="icon"][type="image/png"], link[rel="apple-touch-icon"]').forEach(link=>{
+    link.href=nation?'assets/ui/logo_csn.png':'assets/ui/icono_original.png';
+  });
+  const quick=document.getElementById('mnuQuick');
+  if(quick)quick.innerHTML=nation?'<b>PARTIDA RÁPIDA 3D</b><small>Baliza 4 contra 4 en la Azotea</small>':'<b>PARTIDA RÁPIDA 3D</b><small>Baliza 4 contra 4 en el Almacén</small>';
+  const hero=document.getElementById('heroSkirmishBtn');
+  if(hero)hero.innerHTML=nation?'<b>CIUDAD 3D</b><small>Patio de maniobras de Nación sin configurar</small>':'<b>SKIRMISH LONDRES 3D</b><small>Calles de Skirmish_03 sin configurar</small>';
+  const barracks=document.getElementById('mnuBarracks');
+  if(barracks)barracks.innerHTML=nation?'<b>CUARTEL</b><small>Tropas patrón y arsenal propio</small>':'<b>CUARTEL</b><small>Tropas, skins y arsenal</small>';
+  const badge=document.querySelector('.gl-badge');
+  if(badge)badge.textContent=nation?'3D · cuerpo patrón de Nación + cámara táctica':'3D · soldado original + cámara táctica';
+}
+
 export function enterWorld(mode){
   saveWorldMode(mode);
   const savedNation=mode===WORLD_ORIGINAL?null:lsGet(LS_NATION);
@@ -228,7 +252,10 @@ export function enterWorld(mode){
   if(typeof window!=='undefined'&&window.__csnTroopCards&&window.__csnTroopCards.render)window.__csnTroopCards.render();
   syncMapSeg();
   syncSkinSegs();
+  syncWorldChrome();
+  if(typeof rebuildDemo==='function')rebuildDemo();
   if(mode===WORLD_ORIGINAL){
+    if(typeof loadSkirmishTop==='function'){loadSkirmishTop('skirmish03');loadSkirmishTop('skirmish04');}
     renderNationChip();
     $('#mainTabs').style.display='flex';
     showScreen('scr-play');
@@ -244,7 +271,7 @@ export function enterWorld(mode){
   showScreen('scr-nation');
 }
 
-export function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600);}
+export function toast(msg){const t=$('#toast');t.textContent=kitText(msg);t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600);}
 
 export function buildNationGrid(){
   try{renderFirstMatchNationIntro();}catch(e){}
@@ -443,7 +470,7 @@ export function refreshSetupSummary(){
     format:setup.fmt+' contra '+setup.fmt,
     rival:setup.mode==='guerra'&&setup.rivalNation?setup.rivalNation.name+' (IA)':setup.opp==='local'?'2 jugadores, mismo dispositivo':'Contra la IA',
     difficulty:setup.opp==='local'?'Sin IA':'IA '+ (diffs[setup.difficulty]||setup.difficulty),
-    skin:skins[setup.skinA]||setup.skinA,
+    skin:isNationWorld()?'':(skins[setup.skinA]||setup.skinA),
     squad:squad
   });
 }
@@ -508,9 +535,12 @@ export function syncMapSeg(){
   const nationHead=document.getElementById('mapNationHead');
   if(nationHead)nationHead.style.display=original?'none':'';
   document.querySelectorAll('#mapSeg button').forEach(x=>{
-    x.style.display=(original&&nacionOnly.has(x.dataset.map))?'none':'';
+    x.style.display=(original&&nacionOnly.has(x.dataset.map))||(!original&&!nacionOnly.has(x.dataset.map))?'none':'';
   });
+  const sharedHead=document.getElementById('mapSharedHead');
+  if(sharedHead)sharedHead.style.display=original?'':'none';
   if(original&&nacionOnly.has(setup.map))setup.map='almacen';
+  if(!original&&!nacionOnly.has(setup.map))setup.map='azotea01';
   document.querySelectorAll('#mapSeg button').forEach(x=>x.classList.toggle('on',x.dataset.map===setup.map));
 }
 
@@ -522,7 +552,12 @@ export function syncSkinSegs(){
   if(getWorldMode()===WORLD_ORIGINAL){
     if(setup.skinA==='nacion')setup.skinA='estandar';
     if(setup.skinB==='nacion')setup.skinB='estandar';
+  }else{
+    setup.skinA='nacion';setup.skinB='nacion';
   }
+  document.querySelectorAll('#skinSegA button, #skinSegB button').forEach(x=>{
+    x.style.display=isNationWorld()&&x.dataset.skin!=='nacion'?'none':'';
+  });
   document.querySelectorAll('#skinSegA button').forEach(x=>{x.classList.toggle('on',x.dataset.skin===setup.skinA);x.disabled=(setup.mode==='guerra');});
   document.querySelectorAll('#skinSegB button').forEach(x=>x.classList.toggle('on',x.dataset.skin===setup.skinB));
   $('#skinBWrap').style.display=setup.opp==='local'?'block':'none';

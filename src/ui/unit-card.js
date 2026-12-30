@@ -17,10 +17,12 @@ import { armaPropiaArtInfo } from '../data/armas-propias.js';
 import { isNationWeaponId, weaponDisplayName, weaponTierLabelForIndex } from '../data/nation-weapons.js';
 import { weaponProgressInfo } from '../game/weapon-progress.js';
 import { weaponFunctionTagMarkup } from './weapon-identity-ui.js';
+import { kitText } from '../data/nation-kit.js';
+import { isNationWorld } from '../data/worlds.js';
 
 const MODE_LABELS={eliminacion:'Eliminación',dominacion:'Dominación',escolta:'Escolta del dron',guerra:'Guerra de Naciones',tutorial:'Instrucción de Dave',campana:'Campaña',baliza:'Baliza'};
 const roundLabelText=g=>{const m=effMode(g);return 'R'+g.round+(m==='dominacion'?'/'+DOM_MAX_ROUNDS:m==='escolta'?'/'+ESCORT_MAX_ROUNDS:'')+' · '+g.map.name+' · '+(MODE_LABELS[m]||m)+(g.mode==='campana'?' '+(g.campaignMission+1):'');};
-const hudAbility=u=>{const a=(u.charAbilities||[]).find(x=>x.implemented&&x.action==='special')||(u.charAbilities||[]).find(x=>x.implemented)||(u.charAbilities||[])[0];return a?{n:a.n,d:a.d,icon:a.icon}:{n:ROLES[u.role].special,d:ROLES[u.role].sdesc,icon:null};};
+const hudAbility=u=>{if(isNationWorld())return {n:ROLES[u.role].special,d:kitText(ROLES[u.role].sdesc),icon:null};const a=(u.charAbilities||[]).find(x=>x.implemented&&x.action==='special')||(u.charAbilities||[]).find(x=>x.implemented)||(u.charAbilities||[])[0];return a?{n:a.n,d:a.d,icon:a.icon}:{n:ROLES[u.role].special,d:ROLES[u.role].sdesc,icon:null};};
 const unitPortrait=u=>{const skin=u.skin||'estandar',nation=u.nation;return {key:portraitKey(u.role,u,skin,nation),url:rolePortraitURL(u.role,u,skin,{nation:nation,authored:true})};};
 
 export function updateUI(){
@@ -95,7 +97,7 @@ export function updateUI(){
    '<div class="epips">'+Array.from({length:u.maxEnergy},(_,i)=>'<i class="'+(i<u.energy?'':'off')+'"></i>').join('')+'</div><div class="statline">Energía <b class="mono">'+u.energy+'/'+u.maxEnergy+'</b> · '+resBits.join(' · ')+'</div>'+
    '<div class="ab-row">'+abChip+'</div>'+
    '<div class="actions">'+
-   '<button data-act="shoot" class="'+(G.actionMode==='shoot'?'on':'')+'" '+(isTurn?'':'disabled')+' title="'+(w.real||'')+' — '+(w.note||'')+'">'+wpCover+'Disparar [1] · '+u.weapon+'<small>'+w.dmg+' daño · alcance '+w.rng+' · '+w.cost+' ⚡ — luego toca al enemigo</small></button>'+
+   '<button data-act="shoot" class="'+(G.actionMode==='shoot'?'on':'')+'" '+(isTurn?'':'disabled')+' title="'+(w.real||'')+' — '+(w.note||'')+'">'+wpCover+'Disparar [1] · '+weaponDisplayName(u.weapon)+'<small>'+w.dmg+' daño · alcance '+w.rng+' · '+w.cost+' ⚡ — luego toca al enemigo</small></button>'+
    '<button data-act="pistol" class="'+(G.actionMode==='pistol'?'on':'')+'" '+(isTurn?'':'disabled')+'>Pistola M9 [2]<small>22 daño · alcance 3 · 1 ⚡</small></button>'+
    '<button data-act="grenade" class="'+(G.actionMode==='grenade'?'on':'')+'" '+(isTurn&&u.grenades>0?'':'disabled')+'><img class="ab-ico" src="assets/ui/ability/CharAbility_14_Frag_Grenade_alpha.png" alt=""/>Granada M67 [3]<small>75 daño en área · lanza a 3 · 2 ⚡ · quedan '+u.grenades+'</small></button>'+
        (unitHasAction(u,'smoke')?'<button data-act="smoke" class="'+(G.actionMode==='smoke'?'on':'')+'" '+(isTurn&&(u.smokes||0)>0?'':'disabled')+'>Humo M18<small>Sin daño · lanza a 4 · 2 ⚡ · quedan '+(u.smokes||0)+' · tapa la visión 2 rondas en cruz (radio 1), no el movimiento</small></button>':'')+
@@ -113,7 +115,7 @@ export function updateUI(){
        (unitHasAction(u,'teleport')?'<button data-act="teleport" class="'+(G.actionMode==='teleport'?'on':'')+'" '+(isTurn&&(u.teleports||0)>0?'':'disabled')+'>Teletransporte<small>'+TELE_COST+' ⚡ · salto a '+TELE_RANGE+' casillas · quedan '+(u.teleports||0)+'</small></button>':'')+
        (unitHasAction(u,'shield')?'<button data-act="shield" class="'+(G.actionMode==='shield'?'on':'')+'" '+(isTurn&&(u.shields||0)>0?'':'disabled')+'><img class="ab-ico" src="assets/ui/ability/CharAbility_24_Juggernaut_alpha.png" alt=""/>Escudo antidisturbios<small>'+SHIELD_COST+' ⚡ · quedan '+(u.shields||0)+' · recibe un 55 % del daño el próximo turno</small></button>':'')+
        (unitHasAction(u,'arty')?'<button data-act="arty" class="'+(G.actionMode==='arty'?'on':'')+'" '+(isTurn&&(u.arty||0)>0?'':'disabled')+'><img class="ab-ico" src="assets/ui/ability/CharAbility_43_Support_Fire_alpha.png" alt=""/>Artillería<small>'+ARTY_COST+' ⚡ · lanza a '+ARTY_RANGE+' · quedan '+(u.arty||0)+' · '+ARTY_DMG+' en el centro y 35 en radio 1</small></button>':'')+
-       (unitHasAction(u,'trunk')?'<button data-act="trunk" class="'+(G.actionMode==='trunk'?'on':'')+'" '+(isTurn&&(u.trunks||0)>0?'':'disabled')+'><img class="ab-ico" src="assets/ui/ability/CharAbility_31_Melee_Specialization_alpha.png" alt=""/>Trunkquilizer<small>'+TRUNK_COST+' ⚡ · línea de 5 casillas · quedan '+(u.trunks||0)+' · '+TRUNK_DMG+' de daño a todas las unidades en la línea</small></button>':'')+
+       (!isNationWorld()&&unitHasAction(u,'trunk')?'<button data-act="trunk" class="'+(G.actionMode==='trunk'?'on':'')+'" '+(isTurn&&(u.trunks||0)>0?'':'disabled')+'><img class="ab-ico" src="assets/ui/ability/CharAbility_31_Melee_Specialization_alpha.png" alt=""/>Trunkquilizer<small>'+TRUNK_COST+' ⚡ · línea de 5 casillas · quedan '+(u.trunks||0)+' · '+TRUNK_DMG+' de daño a todas las unidades en la línea</small></button>':'')+
        (unitHasAction(u,'bees')?'<button data-act="bees" class="'+(G.actionMode==='bees'?'on':'')+'" '+(isTurn&&(u.bees||0)>0?'':'disabled')+'>Bomba de abejas<small>'+BEES_COST+' ⚡ · un enemigo a '+BEES_RANGE+' · quedan '+(u.bees||0)+' · '+BEES_DMG+' por turno durante '+BEES_TURNS+'</small></button>':'')+
        (unitHasAction(u,'tranq')?'<button data-act="tranq" class="'+(G.actionMode==='tranq'?'on':'')+'" '+(isTurn&&(u.tranqs||0)>0?'':'disabled')+'>Tranquilizante<small>'+TRANQ_COST+' ⚡ · un enemigo a '+TRANQ_RANGE+' · quedan '+(u.tranqs||0)+' · lo aturde su siguiente turno sin daño</small></button>':'')+
        (unitHasAction(u,'water')?'<button data-act="water" class="'+(G.actionMode==='water'?'on':'')+'" '+(isTurn&&(u.water||0)>0?'':'disabled')+'><img class="ab-ico" src="assets/ui/ability/CharAbility_52_WaterCannon_alpha.png" alt=""/>Cañón de agua<small>'+WATER_COST+' ⚡ · un enemigo a '+WATER_RANGE+' · quedan '+(u.water||0)+' · lo empuja hasta '+WATER_PUSH+' casillas sin daño</small></button>':'')+
@@ -127,6 +129,11 @@ export function updateUI(){
   try{card.querySelectorAll('.actions button').forEach(b=>{const t=(b.getAttribute('title')||'');const txt=b.textContent.replace(/\s+/g,' ').trim();b.title=(t?t+' — ':'')+txt;});}catch(e){}
   try{
     const bar=document.getElementById('actionBar');
+    if(isNationWorld()){
+      card.innerHTML=kitText(card.innerHTML)
+        .replace(/<img class="(?:ab-ico|class-ico|cov-ico)"[^>]*>/g,'')
+        .replace(/ style="background-image:url\('assets\/ui\/orig\/[^']*'\)"/g,'');
+    }
     const acts=card.querySelector('.actions');
     if(bar){
       bar.innerHTML='';

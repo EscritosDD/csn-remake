@@ -3,6 +3,7 @@ import { REAL } from '../render3d/index.js';
 import { undoLastMove } from '../game/index.js';
 import { CHAR_PREFS, charsForRole, loadChars, saveChars, setCHAR_PREFS } from '../game/chars.js';
 import { installHelpTips } from './help-tip.js';
+import { isNationWorld } from '../data/worlds.js';
 import { armTab, buildSquads, coinsGet, coinsSet, openBarracks, renderAbilityCatalog, rolePortraitURL, showScreen, syncPlayingViewport, toast, updateUI } from './index.js';
 
 export function wireUI(ctx){
@@ -11,9 +12,9 @@ const {TUT_TEXTS,tutShow,tutHide}=ctx;
 document.addEventListener('pointerdown',()=>{audioCtx();});
 document.getElementById('undoBtn')?.addEventListener('click',undoLastMove);
 document.getElementById('logBtn')?.addEventListener('click',()=>{const d=document.getElementById('logDrawer');if(d)d.open=!d.open;});
-document.getElementById('quickStartBtn').onclick=()=>window.quickStart('almacen');
-document.getElementById('quickSkirmishBtn').onclick=()=>window.quickStart('skirmish');
-document.getElementById('heroSkirmishBtn').onclick=()=>window.quickStart('skirmish');
+document.getElementById('quickStartBtn').onclick=()=>window.quickStart(isNationWorld()?'azotea01':'almacen');
+document.getElementById('quickSkirmishBtn').onclick=()=>window.quickStart(isNationWorld()?'sam3d01':'skirmish');
+document.getElementById('heroSkirmishBtn').onclick=()=>window.quickStart(isNationWorld()?'sam3d01':'skirmish');
 (function(){
   const ga=document.getElementById('gameArea');
   if(ga&&!document.getElementById('actionBar')){
@@ -33,11 +34,11 @@ document.addEventListener('mouseover',e=>{
   const d=document.getElementById('tutDone');if(d)d.onclick=tutHide;
 })();
 (function wireOrigMenu(){
-  const q=document.getElementById('mnuQuick');if(q)q.onclick=()=>window.quickStart('almacen');
+  const q=document.getElementById('mnuQuick');if(q)q.onclick=()=>window.quickStart(isNationWorld()?'azotea01':'almacen');
   const o=document.getElementById('mnuOnline');if(o)o.onclick=()=>toast('Sin servidor de partidas: el online del original no está disponible. Juega contra la IA o a dos jugadores en local.');
   const e=document.getElementById('mnuExpansions');if(e)e.onclick=()=>toast('Expansiones: aún no hay contenido descargable. El arte propio y las skins llegan por fases.');
   const bk=document.getElementById('mnuBarracks');if(bk)bk.onclick=openBarracks;
-  document.addEventListener('change',(e)=>{const t=e.target;if(t&&t.dataset&&t.dataset.charrole){const role=t.dataset.charrole;setCHAR_PREFS(loadChars());CHAR_PREFS[role]=t.value;saveChars(CHAR_PREFS);const opts=charsForRole(role),cur=opts.find(o=>o.name===t.value)||opts[0],card=t.closest('.barrack-card'),img=card&&card.querySelector('.barrack-portrait');if(img)img.src=rolePortraitURL(role,cur)||'assets/ui/retrato_capitan.png';if(ctx.G)updateUI();else if(typeof buildSquads==='function')buildSquads();toast('Personaje de '+role+': '+t.value+'.');}});
+  document.addEventListener('change',(e)=>{const t=e.target;if(t&&t.dataset&&t.dataset.charrole){const role=t.dataset.charrole;setCHAR_PREFS(loadChars());CHAR_PREFS[role]=t.value;saveChars(CHAR_PREFS);const opts=charsForRole(role),cur=opts.find(o=>o.name===t.value)||opts[0],card=t.closest('.barrack-card'),img=card&&card.querySelector('.barrack-portrait');if(img)img.src=rolePortraitURL(role,cur)||(isNationWorld()?'assets/ui/logo_csn.png':'assets/ui/retrato_capitan.png');if(ctx.G)updateUI();else if(typeof buildSquads==='function')buildSquads();toast('Personaje de '+role+': '+t.value+'.');}});
   const ar=document.getElementById('mnuArmory');if(ar)ar.onclick=()=>{showScreen('scr-arsenal');armTab('armas');};
   const bb=document.getElementById('barrBack');if(bb)bb.onclick=()=>showScreen('scr-play');
   coinsSet(coinsGet());

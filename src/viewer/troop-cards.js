@@ -4,6 +4,7 @@ import { CHARACTER_ABILITIES, ABILITY_OBJECTS } from '../data/cast.js';
 import { scanCardBoxes } from './card-stage.js';
 import { getWorldMode, WORLD_ORIGINAL } from '../data/worlds.js';
 import { helpTipMarkup } from '../ui/help-tip.js';
+import { weaponDisplayName } from '../data/nation-weapons.js';
 
 let tcRoster=[];
 let tcWeaponFiles=[];
@@ -37,12 +38,12 @@ function tcTroopCardHTML(entry,index){
   const skin=entry.skins&&entry.skins[skinIndex];
   const spec={kind:'roles',key:entry.key,skinIndex,weapon,file:entry.file||'',label:entry.label,inspect:true};
   return '<article class="catalog-card troop-card has-help" data-origin="'+origin+'" data-role="'+tcEsc(entry.role||'')+'" data-troop-key="'+tcEsc(entry.key)+'">'+
-    helpTipMarkup('tropa: '+entry.label,(entry.bio||'')+(entry.pattern?' Cuerpo patrón de Nación en LOD alto.':csn?' Representación genérica provisional por rol hasta el modelo definitivo de CSN.':''))+
+    helpTipMarkup('tropa: '+entry.label,(entry.bio||'')+(entry.pattern?' Cuerpo patrón de Nación en LOD alto.':csn?' Cuerpo patrón Tripo compartido en testeo, con su Antimaterial Barrett M82-Air.':''))+
     '<header><span class="tag'+(csn?'':' amber')+'">'+origin+'</span><span class="catalog-count">'+String(index+1).padStart(2,'0')+'</span></header>'+
     tcCard3dBox(spec,entry.label)+
     '<div class="card-body"><h3>'+tcEsc(entry.label)+'</h3>'+
-    '<div class="card-meta"><span class="tag">'+tcEsc(entry.role||'Sin rol')+'</span><span class="tag">'+(entry.pattern?'Cuerpo patrón':csn?'Representación provisional':tcEsc(prettySkinName(skin&&skin.key&&skin.key.indexOf('cast:')===0?skin.key.slice(5):skin&&skin.label,skinIndex)))+'</span></div>'+
-    '<p class="note sub">Arma: '+tcEsc(entry.pattern||csn?(weapon||'sin arma'):((WEAPONS_ORIGINAL[weapon]||{}).name||weapon||'sin arma'))+(entry.pattern||csn?'':' · '+(profile&&profile.actionLabel||'Sin acción'))+'.</p>'+
+    '<div class="card-meta"><span class="tag">'+tcEsc(entry.role||'Sin rol')+'</span><span class="tag">'+(entry.pattern||csn?'Cuerpo patrón Tripo':tcEsc(prettySkinName(skin&&skin.key&&skin.key.indexOf('cast:')===0?skin.key.slice(5):skin&&skin.label,skinIndex)))+'</span></div>'+
+    '<p class="note sub">Arma: '+tcEsc(entry.pattern||csn?weaponDisplayName(weapon):((WEAPONS_ORIGINAL[weapon]||{}).name||weapon||'sin arma'))+(entry.pattern||csn?'':' · '+(profile&&profile.actionLabel||'Sin acción'))+'.</p>'+
     tcAbilitiesHTML(entry)+
     '<button type="button" class="inspector-open" data-inspector-open>Ver ficha y 3D ampliado →</button></div></article>';
 }

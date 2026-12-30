@@ -1,3 +1,4 @@
+import { kitName } from '../data/nation-kit.js';
 import { CAMPAIGN_MISSIONS, TUTORIAL_MISSION, campaignStars, radioLines } from '../data/maps.js';
 import { WEAPONS } from '../data/weapons.js';
 import { cheb, dist, angleToFacing } from '../core/geometry.js';
@@ -76,7 +77,7 @@ export function throwFlash(u,x,y){
   if(typeof fx3Explosion==='function')fx3Explosion(x,y,'flash');
   const f=angleToFacing(x-u.x,y-u.y);if(f!=null)u.facing=f;
   FX.shake=Math.max(FX.shake,3);
-  fxBurst(x,y,16,'#fff3b0');fxFloat(x,y,'✸ M84','#ffe98a');
+  fxBurst(x,y,16,'#fff3b0');fxFloat(x,y,'✸ '+kitName('flash'),'#ffe98a');
   log('✸ '+u.role+' ('+u.team+') lanza una granada aturdidora M84 a ('+(x+1)+','+(y+1)+'): 170–180 dB y millones de candelas, sin daño. Todo soldado en radio 1 queda aturdido, de los dos bandos; solo se salva quien la lanza.');
   let hit=0;
   G.units.filter(t=>t.alive&&t!==u&&cheb(t,{x,y})<=1).forEach(t=>{applyStun(t);hit++;});
@@ -393,7 +394,7 @@ export function endGame(winner,reason){
     extra+='<div class="pack-reward"><b>Nivel de armas</b><p>'+
       Object.values(seen).map(r=>r.weaponName+' sube al nivel '+r.levelAfter).join('<br>')+'</p></div>';
   }
-  if(winner==='A'&&G.opp==='ia'&&G.mode!=='historia'&&!G.dailyReplay)coinsSet(coinsGet()+25);
+  if(!isNationWorld()&&winner==='A'&&G.opp==='ia'&&G.mode!=='historia'&&!G.dailyReplay)coinsSet(coinsGet()+25);
   const survivors=G.units.filter(u=>u.alive).map(u=>u.role+' ('+u.team+', '+u.hp+' PV)').join(' · ')||'Sin supervivientes.';
   const ST=G.stats||{A:{dmg:0,kills:0},B:{dmg:0,kills:0}};
   const aliveN=t=>G.units.filter(u=>u.alive&&u.team===t).length;

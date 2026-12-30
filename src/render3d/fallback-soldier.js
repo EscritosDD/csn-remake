@@ -3,11 +3,14 @@ import { roleLook } from '../data/roles.js';
 import { mat3, box3, makeContactShadow3, soldierColors3 } from './scene.js';
 import { TEAM_A_HEX, TEAM_B_HEX, SELECT_LIME_HEX } from './env.js';
 import { makeGunProp3 } from './gun.js';
+import { isNationWorld } from '../data/worlds.js';
+import { makeRoleTeamLabel } from './role-label.js';
 
 export function makeSoldier3(un){
   const c=soldierColors3(un);
   const g=new THREE.Group();
-  const lk3=roleLook(un.role);
+  const nation=isNationWorld();
+  const lk3=nation?{s:[1,1,1],silueta:'',pose:null}:roleLook(un.role);
   const bulky=lk3.s[0];
   /* disco de bando, sombra de contacto, flecha de orientación y anillo de energía */
   const contactSh=makeContactShadow3(0.42,0.008);if(contactSh)g.add(contactSh);
@@ -62,7 +65,7 @@ export function makeSoldier3(un){
   }
   const armL=makeArm(0.21*bulky), armR=makeArm(-0.21*bulky);
   /* === EL ARMA, ENORME: la misma silueta por categoría del soldado real === */
-  const gun=makeGunProp3(un);gun.position.set(0.08,0.52,0);body.add(gun);
+  const gun=makeGunProp3(nation?Object.assign({},un,{weapon:'csn_m82_barrett'}):un);gun.position.set(0.08,0.52,0);body.add(gun);
   const muzzle=gun.userData.flash;
   /* CABEZA GRANDE con casco abovedado y banda de nación */
   const head=new THREE.Group();head.position.y=0.82;body.add(head);
@@ -107,6 +110,7 @@ export function makeSoldier3(un){
     const eye=new THREE.Mesh(new THREE.SphereGeometry(0.02,8,8),new THREE.MeshBasicMaterial({color:0x1c1a17}));
     eye.position.set(0.155,0.01,z);head.add(eye);
   });
+  if(nation){const lbl=makeRoleTeamLabel(un);if(lbl){lbl.position.y=1.18;g.add(lbl);}}
   g.userData={body:body,segs:segs,selRing:selRing,contactSh:contactSh,baseChev:chev,hipL:hipL,hipR:hipR,armL:armL,armR:armR,head:head,gun:gun,muzzle:muzzle,walkPhase:Math.random()*6.28,prevX:null,prevY:null,deathK:0,aimAng:un.team==='A'?0:Math.PI};
   return g;
 }

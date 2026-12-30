@@ -1,3 +1,4 @@
+import { secondaryWeaponId } from '../data/nation-kit.js';
 import { hash2 } from '../render2d/tiles.js';
 import { cheb, dist } from '../core-and-audio.js';
 import { WEAPONS, PISTOL } from '../data/weapons.js';
@@ -355,7 +356,7 @@ export function rebuildHighlights3(){
   if(G.actionMode==='move'){
     reachable(u,u.energy).forEach((d,k)=>{const parts=k.split(',');addTile(+parts[0],+parts[1],'move',SELECT_LIME_HEX,0.34,'placement');});
   } else if(G.actionMode==='shoot'||G.actionMode==='pistol'){
-    const w=G.actionMode==='pistol'?WEAPONS[PISTOL]:WEAPONS[u.weapon];
+    const w=G.actionMode==='pistol'?WEAPONS[secondaryWeaponId()]:WEAPONS[u.weapon];
     G.units.forEach(foe=>{
       if(!foe.alive||foe.team===u.team)return;
       const p=hitChance(u,foe,w);

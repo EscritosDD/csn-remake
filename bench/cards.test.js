@@ -73,7 +73,8 @@ test('Tropas muestra tarjetas limpias y abre el inspector ampliado', async () =>
   assert.doesNotMatch(troops, /card-3d-tools/);
   assert.doesNotMatch(troops, /data-weapon-select/);
   assert.match(troops, /data-origin="'\+origin\+'"/);
-  assert.match(troops, /Representación genérica provisional por rol/);
+  assert.match(troops, /Cuerpo patrón Tripo compartido en testeo/);
+  assert.doesNotMatch(troops, /Representación genérica provisional/);
   assert.match(troops, /getWeaponFiles:\(\)=>tcWeaponFiles/);
   assert.match(cardsCss, /minmax\(260px,1fr\)/);
   assert.match(cardsCss, /gap:14px/);
@@ -161,6 +162,8 @@ test('queueThumb sustituye la tarea en cola cuando su caja anterior fue desconec
 
 test('auPlay en bucle es pausable y auWeaponFile usa el SFX exacto de las 23 armas', async () => {
   const { auPlay, auWeaponFile } = await import('../src/audio/sound.js');
+  const { setWorldMode, WORLD_ORIGINAL, WORLD_NATION } = await import('../src/data/worlds.js');
+  setWorldMode(WORLD_ORIGINAL);
   const { originalWeaponProfile, WEAPONS_ORIGINAL } = await import('../src/render3d/assets-weapons.js');
   const expected = {
     AssaultRifle: 'assaultrifle_fire.mp3', Rifle: 'semiautorifle_fire.mp3', Pistol: 'beretta_fire.mp3',
@@ -194,6 +197,7 @@ test('auPlay en bucle es pausable y auWeaponFile usa el SFX exacto de las 23 arm
     assert.deepEqual(played, Object.values(expected).map(sfx => 'assets/audio/sfx/weapons/' + sfx));
   } finally {
     globalThis.Audio = previousAudio;
+    setWorldMode(WORLD_NATION);
   }
   assert.match(soundJs, /if\(loop===true\)return playElement\(path,level,true\)/);
   assert.match(soundJs, /AUDIO_PENDING\.has\(path\)/);
@@ -205,7 +209,8 @@ test('el Inspector navega personajes, armas y desplegables con flechas', () => {
   assert.match(inspector, /async function insOpen\(spec\)\{return openInspector\(spec\);\}/);
   assert.match(inspector, /insOpen\(entries\[next\]\)/);
   assert.match(inspector, /if\(insCurrent\.kind==='weapons'\)return \(viewer\.getWeaponFiles\(\)\|\|\[\]\)\.map/);
-  assert.match(inspector, /if\(insCurrent\.kind==='props'\)return DEPLOYABLES\.map/);
+  assert.match(inspector, /if\(insCurrent\.kind==='props'\)return isNationWorld\(\)\?\[\]:DEPLOYABLES\.map/);
+  assert.match(inspector, /filter\(entry=>!isNationWorld\(\)\|\|entry\.own\)/);
   assert.match(inspector, /event\.key==='ArrowLeft'/);
   assert.match(inspector, /event\.key==='ArrowRight'/);
   assert.match(inspector, /if\(insPrev\)insPrev\.hidden=navCount<2/);
@@ -214,7 +219,7 @@ test('el Inspector navega personajes, armas y desplegables con flechas', () => {
 
 test('las 23 armas originales se pueden equipar y disparar desde cualquier personaje', () => {
   const weapons = read('src/render3d/assets-weapons.js');
-  assert.match(viewer, /const validWeapon=w=>!!w&&\(viewerWeaponFiles\.includes\(w\)\|\|!!WEAPONS_ORIGINAL\[w\]\|\|!!WEAPONS_ORIGINAL\[weaponFileForRef\(w\)\|\|''\]\|\|!!WEAPONS\[w\]\)/);
+  assert.match(viewer, /const validWeapon=w=>isNationWorld\(\)\?w===PATTERN_WEAPON_ID:!!w&&\(viewerWeaponFiles\.includes\(w\)/);
   assert.match(viewer, /if\(!viewer\.weaponTouched\|\|viewer\.weaponChar!==entry\.key\)viewer\.weapon=''/);
   assert.match(viewer, /viewer\.weapon=spec\.weapon\|\|'';viewer\.weaponTouched=true;viewer\.weaponChar=spec\.key;await selectModel\('roles',spec\.key\)/);
   assert.match(viewer, /const wanted=rawWanted\?\(weaponFileForRef\(rawWanted\)\|\|rawWanted\):''/);

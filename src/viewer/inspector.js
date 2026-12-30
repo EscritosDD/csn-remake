@@ -5,6 +5,9 @@ import { DEPLOYABLES } from '../data/deployables.js';
 import { auWeaponFile, auDeployable, auVoice } from '../core-and-audio.js';
 import { getCardStage, setCardStagePaused, setStageZoom, stageZoom, renderStage, snapshotStage, scanCardBoxes } from './card-stage.js';
 import { helpTipMarkup } from '../ui/help-tip.js';
+import { isNationWorld } from '../data/worlds.js';
+import { ROLES } from '../data/roles.js';
+import { kitText } from '../data/nation-kit.js';
 
 const insEsc=value=>String(value==null?'':value).replace(/[&<>"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[char]));
 let insRoot=null;
@@ -51,6 +54,7 @@ function insSkinLabel(skin,index){
 }
 
 function insWeaponOptions(current){
+  if(isNationWorld())return '<optgroup label="CSN patrón"><option value="csn_m82_barrett" selected>Antimaterial Barrett M82-Air · 5 estrellas · nivel 100</option></optgroup>';
   const groups=new Map();
   (insViewer()&&insViewer().getWeaponFiles()||[]).forEach(file=>{
     const cat=(WEAPONS_ORIGINAL[file]||{}).cat||'Otros';
@@ -65,7 +69,7 @@ function insWeaponOptions(current){
 function insAbilities(entry){
   const list=CHARACTER_ABILITIES[entry.name]||[];
   if(entry.pattern)return '<p class="note sub">Cuerpo patrón de Nación: sin habilidades del original.</p>';
-  if(entry.own)return '<p class="note sub">Representación genérica provisional por rol: sin habilidades del original.</p>';
+  if(entry.own)return '<p class="note sub">Cuerpo patrón Tripo compartido en testeo: sin habilidades del original.</p>';
   if(!list.length)return '<p class="note sub">Sin habilidades legibles del original.</p>';
   return list.map(ability=>{
     const obj=ability.obj?ABILITY_OBJECTS[ability.obj]:null;
@@ -83,10 +87,15 @@ function insRolePanel(spec,entry){
   const skins='<button type="button" class="inspector-skin-step" data-inspector-skin-step="-1" aria-label="Skin anterior"'+(entries.length<2?' disabled':'')+'>‹</button>'+
     '<span class="inspector-skin-name" data-inspector-skin-name="'+skinIndex+'">'+insEsc(skinName)+'</span>'+
     '<button type="button" class="inspector-skin-step" data-inspector-skin-step="1" aria-label="Skin siguiente"'+(entries.length<2?' disabled':'')+'>›</button>';
+  if(isNationWorld()){
+    const roleInfo=ROLES[entry.role]||{};
+    return '<div class="inspector-tags has-help">'+helpTipMarkup('personaje: '+(entry.label||entry.name||''),(entry.bio||'')+' Cuerpo patrón de Nación en LOD alto con la Antimaterial Barrett M82-Air.')+'<span class="tag">Nación · patrón Tripo</span><span class="tag">'+insEsc(entry.role||'Sin rol')+'</span></div>'+
+      '<h3>Arma de representación</h3><p class="note sub"><b>Antimaterial Barrett M82-Air</b> · 5 estrellas · nivel 100. En testeo las siete tropas comparten cuerpo y arma; el rol se lee por el rótulo y el color de función.</p>'+
+      '<h3>Especial del rol</h3><div class="inspector-abilities"><p class="note sub"><b>'+insEsc(kitText(roleInfo.special||''))+'</b> · '+insEsc(kitText(roleInfo.sdesc||''))+'</p></div>';
+  }
   const weaponBlock=''+
-
     '<label class="inspector-select"><span>Arma del original · '+((insViewer()&&insViewer().getWeaponFiles()||[]).length)+' disponibles</span><select data-inspector-weapon>'+insWeaponOptions(spec.weapon)+'</select></label>';
-  return '<div class="inspector-tags has-help">'+helpTipMarkup('personaje: '+(entry.label||entry.name||''),(entry.bio||'')+(entry.pattern?' Cuerpo patrón de Nación en LOD alto con la Antimaterial Barrett M82-Air.':csn?' Representación genérica provisional por rol hasta el modelo definitivo de CSN.':''))+'<span class="tag'+(csn?'':' amber')+'">'+(csn?'CSN provisional':'Archivo original')+'</span><span class="tag">'+insEsc(entry.role||'Sin rol')+'</span></div>'+
+  return '<div class="inspector-tags has-help">'+helpTipMarkup('personaje: '+(entry.label||entry.name||''),(entry.bio||'')+(entry.pattern?' Cuerpo patrón de Nación en LOD alto con la Antimaterial Barrett M82-Air.':csn?' Cuerpo patrón Tripo compartido en testeo.':''))+'<span class="tag'+(csn?'':' amber')+'">'+(csn?'Nación · patrón Tripo':'Archivo original')+'</span><span class="tag">'+insEsc(entry.role||'Sin rol')+'</span></div>'+
     '<h3>Skin</h3><div class="inspector-skins">'+skins+'</div>'+weaponBlock+
     '<h3>Habilidades del original</h3><div class="inspector-abilities">'+insAbilities(entry)+'</div>';
 }
@@ -156,6 +165,11 @@ function insUpdateFire(){
     const file=weaponFileForRef(insCurrent.weapon||'');
     const profile=file&&originalWeaponProfile(file);
     insFire.hidden=false;
+    if(isNationWorld()){
+      insFire.textContent='▶ Probar disparo patrón';
+      insFire.onclick=()=>{if(viewer&&viewer.fire){const label=insFire.textContent;insFire.textContent='▶ Reproduciendo…';setTimeout(()=>{insFire.textContent=label;},900);viewer.fire({...insCurrent,weapon:'csn_m82_barrett'});}};
+      return;
+    }
     if(!file){insFire.disabled=true;insFire.textContent='Elige un arma para probar disparo';insFire.onclick=null;return;}
     insFire.textContent='▶ '+(profile&&profile.actionLabel||'Probar disparo');
     insFire.onclick=()=>{if(viewer&&viewer.fire){const label=insFire.textContent;insFire.textContent='▶ Reproduciendo…';setTimeout(()=>{insFire.textContent=label;},900);viewer.fire(insCurrent);}};
@@ -180,14 +194,15 @@ function insUpdateFire(){
 function insNavEntries(){
   const viewer=insViewer();
   if(!viewer||!insCurrent)return [];
-  if(insCurrent.kind==='roles')return (viewer.getRoster()||[]).map(entry=>({
+  if(insCurrent.kind==='roles')return (viewer.getRoster()||[]).filter(entry=>!isNationWorld()||entry.own).map(entry=>({
     kind:'roles',key:entry.key,skinIndex:0,weapon:'',
     file:entry.file||'',label:entry.label
   }));
+  if(insCurrent.kind==='weapons'&&isNationWorld())return [{kind:'weapons',key:'csn_m82_barrett',file:'csn_m82_barrett',weapon:'csn_m82_barrett',label:'Antimaterial Barrett M82-Air',pattern:true}];
   if(insCurrent.kind==='weapons')return (viewer.getWeaponFiles()||[]).map(file=>({
     kind:'weapons',key:file,file,weapon:file,label:(WEAPONS_ORIGINAL[file]||{}).name||file
   }));
-  if(insCurrent.kind==='props')return DEPLOYABLES.map(prop=>({...prop,kind:'props',key:prop.key}));
+  if(insCurrent.kind==='props')return isNationWorld()?[]:DEPLOYABLES.map(prop=>({...prop,kind:'props',key:prop.key}));
   return [];
 }
 
@@ -267,6 +282,16 @@ function insBind(){
 
 export async function openInspector(spec){
   if(!insElements()||!spec||typeof spec!=='object'||!['roles','weapons','props','glb'].includes(spec.kind))return false;
+  if(isNationWorld()){
+    if(spec.kind==='props')return false;
+    if(spec.kind==='weapons'&&!spec.pattern&&spec.file!=='csn_m82_barrett'&&spec.key!=='csn_m82_barrett'&&!spec.csn)return false;
+    if(spec.kind==='roles'){
+      const viewer0=insViewer();
+      const entry0=viewer0&&viewer0.getEntry?viewer0.getEntry(spec.key):null;
+      if(!entry0||!entry0.own)return false;
+      spec={...spec,weapon:'csn_m82_barrett',skinIndex:0};
+    }
+  }
   insBind();
   setCardStagePaused(true);
   const viewer=insViewer();

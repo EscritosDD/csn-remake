@@ -13,7 +13,7 @@ function loadEngine() {
   const idx = code.indexOf(mark);
   assert.ok(idx > 0, 'INIT marker must exist');
   code = code.slice(0, idx);
-  code += '\n;globalThis.__api={startGame,endTurn,checkWin,coverLevel,isFlanked,hasLOS,smokeBlocksLOS,throwSmoke,placeMine,checkMines,throwFlash,damage,tryShoot,applyShotDamage,guideDrone,scoreDominationFor,domControl,screenStateFor,classicBoardMetrics,classicTileFromPoint,fitViewerDistance,viewerCenterOffset,gameplayModelPresentation,rootBonePositionForClip,validatedRigBoneInverses,sampleClipQuat,clipTrackAt,resetCamState,resetCam3D,setBoardSize,preloadNativeGrids,boardCenter,w2cx,w2cz,tileFromWorldPoint,camPanBounds,camDefaultDist,bodySpecForUnit,ensureSquadBodies,REAL,ROLES,WEAPONS,NATIONS,DOM_ZONES,DOM_TARGET,ESCORT_EXT,ESCORT_DRONE_HP,ESCORT_DRONE_MAXHP,get G(){return G;},get T3(){return T3;},set T3(v){setT3(v);},setBuild3D(fn){window.__build3D=fn;},dispatchClipEvents,get CLIP_EVENT_LOG(){return CLIP_EVENT_LOG;},fireClipFor,setTHREE(v){globalThis.THREE=v;},get setup(){return setup;},set myNation(v){myNation=v;},mkSquad(n){return DEFAULT_SQUADS[n].map(r=>({role:r,weapon:ROLES[r].weapons[0]}));}};';
+  code += '\n;globalThis.__api={startGame,endTurn,checkWin,coverLevel,isFlanked,hasLOS,smokeBlocksLOS,throwSmoke,placeMine,checkMines,throwFlash,damage,tryShoot,applyShotDamage,guideDrone,scoreDominationFor,domControl,screenStateFor,classicBoardMetrics,classicTileFromPoint,fitViewerDistance,viewerCenterOffset,gameplayModelPresentation,rootBonePositionForClip,validatedRigBoneInverses,sampleClipQuat,clipTrackAt,resetCamState,resetCam3D,setBoardSize,preloadNativeGrids,boardCenter,w2cx,w2cz,tileFromWorldPoint,camPanBounds,camDefaultDist,bodySpecForUnit,ensureSquadBodies,setWorldMode,WORLD_ORIGINAL,WORLD_NATION,REAL,ROLES,WEAPONS,NATIONS,DOM_ZONES,DOM_TARGET,ESCORT_EXT,ESCORT_DRONE_HP,ESCORT_DRONE_MAXHP,get G(){return G;},get T3(){return T3;},set T3(v){setT3(v);},setBuild3D(fn){window.__build3D=fn;},dispatchClipEvents,get CLIP_EVENT_LOG(){return CLIP_EVENT_LOG;},fireClipFor,setTHREE(v){globalThis.THREE=v;},get setup(){return setup;},set myNation(v){myNation=v;},mkSquad(n){return DEFAULT_SQUADS[n].map(r=>({role:r,weapon:ROLES[r].weapons[0]}));}};';
 
   const magic = () => {
     const f = () => {};
@@ -49,10 +49,10 @@ function loadEngine() {
   sb.window = sb; sb.self = sb; sb.globalThis = sb;
   vm.createContext(sb);
   const modules = [
-    'data/nations', 'data/weapons', 'data/armas-propias-manifest', 'data/armas-propias', 'data/nation-weapons', 'data/weapon-identity', 'data/weapons-csn', 'data/roles', 'data/cast', 'data/worlds', 'data/weapon-pose-offsets', 'data/campaign', 'data/maps', 'data/nation-maps', 'data/map-pieces', 'data/deployables', 'data/ui-copy', 'data/skin-names', 'data/catalog-competitive', 'data/story', 'data/nation-live-state', 'bridge', 'ui/arcade-hud', 'ui/campaign-tally', 'ui/campaign-ui', 'ui/setup-preview', 'ui/ui-shell', 'ui/abilities', 'ui/unit-card', 'ui/arsenal', 'ui/pack-opening', 'ui/weapon-identity-ui', 'ui/perf-panel', 'ui/barracks', 'ui/wiring', 'ui/glb-lab', 'ui/nation-theme', 'game/board', 'game/weapon-progress', 'game/story-progress', 'game/nation-live', 'game/combat', 'game/gadgets', 'game/missions', 'game/turn', 'ui/story-ui', 'ui/nation-live-ui', 'ui/first-match-ui', 'ui/save-game-ui', 'ui/daily-challenge-ui', 'ui/help-tip', 'game/ai-height', 'game/ai-escort', 'game/ai', 'game/tutorial', 'game/input', 'game/chars', 'game/demo', 'game/keyboard', 'game/quick', 'game/first-match', 'game/daily-challenge',
+    'data/nations', 'data/weapons', 'data/armas-propias-manifest', 'data/armas-propias', 'data/nation-weapons', 'data/nation-kit', 'data/weapon-identity', 'data/weapons-csn', 'data/roles', 'data/cast', 'data/worlds', 'data/weapon-pose-offsets', 'data/campaign', 'data/maps', 'data/nation-maps', 'data/map-pieces', 'data/deployables', 'data/ui-copy', 'data/skin-names', 'data/catalog-competitive', 'data/story', 'data/nation-live-state', 'bridge', 'ui/arcade-hud', 'ui/campaign-tally', 'ui/campaign-ui', 'ui/setup-preview', 'ui/ui-shell', 'ui/abilities', 'ui/unit-card', 'ui/arsenal', 'ui/pack-opening', 'ui/weapon-identity-ui', 'ui/perf-panel', 'ui/barracks', 'ui/wiring', 'ui/glb-lab', 'ui/nation-theme', 'game/board', 'game/weapon-progress', 'game/story-progress', 'game/nation-live', 'game/combat', 'game/gadgets', 'game/missions', 'game/turn', 'ui/story-ui', 'ui/nation-live-ui', 'ui/first-match-ui', 'ui/save-game-ui', 'ui/daily-challenge-ui', 'ui/help-tip', 'game/ai-height', 'game/ai-escort', 'game/ai', 'game/tutorial', 'game/input', 'game/chars', 'game/demo', 'game/keyboard', 'game/quick', 'game/first-match', 'game/daily-challenge',
     'core/storage', 'core/save-game', 'core/rng', 'core/time', 'core/geometry', 'audio/sound',
     'render2d/tiles', 'render2d/board', 'render2d/sprites', 'render2d/fx', 'render3d/runtime', 'render3d/env', 'render3d/fx-arcade',
-    'render3d/scene', 'render3d/gun', 'render3d/fallback-soldier', 'render3d/assets-real', 'render3d/assets-geo', 'render3d/assets-rig', 'render3d/assets-weapons', 'render3d/meshopt-decoder', 'render3d/assets-pattern', 'render3d/nation-gun', 'render3d/gltf-loader', 'render3d/asset-cache', 'render3d/actor-glb', 'render3d/gun-pose', 'render3d/clips', 'render3d/retarget', 'render3d/soldiers', 'render3d/real-sprites', 'render3d/world-props', 'render3d/world', 'render3d/fx3d', 'render3d/camera3d', 'viewer/body-loader', 'viewer/card-stage', 'viewer/troop-cards', 'viewer/inspector'
+    'render3d/scene', 'render3d/gun', 'render3d/fallback-soldier', 'render3d/assets-real', 'render3d/assets-geo', 'render3d/assets-rig', 'render3d/assets-weapons', 'render3d/meshopt-decoder', 'render3d/assets-pattern', 'render3d/nation-gun', 'render3d/gltf-loader', 'render3d/asset-cache', 'render3d/actor-glb', 'render3d/gun-pose', 'render3d/clips', 'render3d/retarget', 'render3d/role-label', 'render3d/soldiers', 'render3d/real-sprites', 'render3d/world-props', 'render3d/world', 'render3d/fx3d', 'render3d/camera3d', 'viewer/body-loader', 'viewer/card-stage', 'viewer/troop-cards', 'viewer/inspector'
   ];
   for (const name of modules) {
     const src = fs.readFileSync(path.join(__dirname, '..', 'src', name + '.js'), 'utf8')
@@ -358,6 +358,7 @@ test('Escolta guarded drone reduces damage to 47% and wins on extraction', () =>
 
 test('crates give cover without blocking LOS; walls and shelves do', () => {
   const api = loadEngine();
+  api.setWorldMode(api.WORLD_ORIGINAL);
   api.myNation = api.NATIONS[0];
   Object.assign(api.setup, { mode: 'eliminacion', fmt: 2, opp: 'local', map: 'almacen', difficulty: 'normal' });
   api.startGame(api.mkSquad(2), api.mkSquad(2));
@@ -551,9 +552,9 @@ test('el soldado prioriza actor GLB, cuerpo del cast y finalmente el generico', 
   const read = f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
   const src = read('render3d/soldiers.js');
   const glb = src.indexOf('if(un.glbActor&&un.glbActor.root)return makeGlbSoldier3(un);');
-  const body = src.indexOf('const bodySpec=!pattern&&!window.__forceBaseModel?bodySpecForUnit(un):null;');
+  const body = src.indexOf('const bodySpec=!nation&&!pattern&&!window.__forceBaseModel?bodySpecForUnit(un):null;');
   const record = src.indexOf('const bodyRec=bodySpec&&REAL.byBody[bodySpec.key]?REAL.byBody[bodySpec.key]:null;');
-  const model = src.indexOf('const RD=pattern||bodyRec||');
+  const model = src.indexOf('const RD=nation?pattern:(pattern||bodyRec||');
   const exact = src.indexOf('const exactTex=bodyRec&&castTex?castTex:null;');
   assert.ok(glb >= 0 && body > glb && record > body && model > record && exact > model);
   assert.match(src, /presentation\.preserveTexture\s*\?new THREE\.MeshStandardMaterial\(\{map:roleTex,roughness:0\.82,metalness:0\.02,side:materialSide\}\)/);

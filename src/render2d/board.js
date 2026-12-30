@@ -1,3 +1,4 @@
+import { secondaryWeaponId, kitText } from '../data/nation-kit.js';
 export function classicBoardMetrics(width,height){
   const S=Math.min(width/W,height/H)*0.9;
   return {S,offsetX:(width-W*S)/2,offsetY:(height-H*S)/2};
@@ -216,7 +217,7 @@ export function draw(){
     const t=unitAt(hoverTile.x,hoverTile.y);
     rr(hoverTile.x*S+2,hoverTile.y*S+2,S-4,S-4,8);ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;ctx.stroke();
     if(t&&t.team!==u.team&&(G.actionMode==='shoot'||G.actionMode==='pistol'||G.actionMode==='move'||G.actionMode==='special')){
-      const w=G.actionMode==='pistol'?WEAPONS[PISTOL]:WEAPONS[u.weapon];const p=hitChance(u,t,w);
+      const w=G.actionMode==='pistol'?WEAPONS[secondaryWeaponId()]:WEAPONS[u.weapon];const p=hitChance(u,t,w);
       /* anillo rojo de objetivo a los pies, como en el original */
       ctx.beginPath();ctx.ellipse(t.x*S+S/2,t.y*S+S*.88,S*.4,S*.15,0,0,7);ctx.strokeStyle='#ff4747';ctx.lineWidth=3.5;ctx.stroke();
       ctx.beginPath();ctx.ellipse(t.x*S+S/2,t.y*S+S*.88,S*.47,S*.19,0,0,7);ctx.strokeStyle='rgba(255,71,71,.45)';ctx.lineWidth=1.6;ctx.setLineDash([7,6]);ctx.stroke();ctx.setLineDash([]);
@@ -225,7 +226,7 @@ export function draw(){
         ctx.strokeStyle='rgba(242,178,52,.55)';ctx.lineWidth=2;ctx.setLineDash([6,6]);ctx.stroke();ctx.setLineDash([]);
       }
       const fo=falloffFactor(u,t,w),eff=Math.max(1,Math.round(w.dmg*fo));
-      const label=p>0?('Acierto '+p+'% · '+eff+' daño'+(fo<1?' · −'+Math.round((1-fo)*100)+'% dist.':'')):(t.invisible?'Invisible':(smokeBlocksLOS(u,t)?'Sin tiro · humo M18':'Sin tiro'));
+      const label=p>0?('Acierto '+p+'% · '+eff+' daño'+(fo<1?' · −'+Math.round((1-fo)*100)+'% dist.':'')):(t.invisible?'Invisible':(smokeBlocksLOS(u,t)?kitText('Sin tiro · humo M18'):'Sin tiro'));
       ctx.font='700 14px JetBrains Mono';const tw=ctx.measureText(label).width+18;
       let tx=hoverTile.x*S,ty=hoverTile.y*S-34;if(ty<0)ty=hoverTile.y*S+S+8;if(tx+tw>boardW)tx=boardW-tw;
       rr(tx,ty,tw,24,7);ctx.fillStyle='rgba(10,12,8,.9)';ctx.fill();ctx.strokeStyle=p>0?'#f2b234':'#e5484d';ctx.lineWidth=1.5;ctx.stroke();

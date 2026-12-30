@@ -10,7 +10,9 @@ import { REAL, ensureSquadBodies } from '../render3d/assets-real.js';
 import { planSpawns } from './board.js';
 import { isNationWorld } from '../data/worlds.js';
 import { weaponCreditActiveTurn, weaponProgressInfo, weaponStarBonusForUnit } from './weapon-progress.js';
-import { isNationWeaponId, weaponDisplayName } from '../data/nation-weapons.js';
+import { defaultNationWeaponForRole, isNationWeaponId, weaponDisplayName } from '../data/nation-weapons.js';
+import { kitText } from '../data/nation-kit.js';
+import { NATION_MAP_IDS } from '../data/nation-maps.js';
 import { loadNationLiveState, nationLiveAppliedEffect, nationLiveAppliesToMatch, nationLiveLogText } from './nation-live.js';
 import { STORY_RIVAL_FACTION, storyChapterById } from './story-progress.js';
 import { firstMatchIsNew, firstMatchLoad, firstMatchVeteranSignals } from './first-match.js';
@@ -77,7 +79,9 @@ export function charForKey(role,key){
 export function makeUnit(team,def,i,nation,skin,slots){
   const list=spawnsFor(team);const sp=(slots&&slots[i])||list[i%list.length]||(team==='A'?SPAWNS_A[0]:SPAWNS_B[0]);
   const origOnly=setup.mode==='campana'||setup.mode==='tutorial'||!!setup.isTutorial;
-  const ch=(def&&def.charKey?charForKey(def.role,def.charKey):null)||characterForRole(def.role,i,origOnly);
+  const nationWorld=isNationWorld()&&!origOnly;
+  const ch=nationWorld?characterForRole(def.role,i,false):((def&&def.charKey?charForKey(def.role,def.charKey):null)||characterForRole(def.role,i,origOnly));
+  if(nationWorld&&!isNationWeaponId(def.weapon))def=Object.assign({},def,{weapon:defaultNationWeaponForRole(def.role)});
   const role=ROLES[def.role];
   const body=BODIES[role.body]||BODIES.medio;
   let hp=body.hp,maxHp=body.hp,energy=body.energy,maxEnergy=body.energy,vetLevel=0;
@@ -93,7 +97,7 @@ export function makeUnit(team,def,i,nation,skin,slots){
   const liveGate={nationWorld:isNationWorld(),mode:setup.mode,isTutorial:!!setup.isTutorial,dailyChallenge:!!setup.dailyChallenge};
   const live=nationLiveAppliesToMatch(liveGate)?nationLiveAppliedEffect(loadNationLiveState(),nation&&nation.id,liveGate):null;
   if(live&&live.trait==='moral'&&live.effect){hp=Math.max(1,hp+live.effect);maxHp=Math.max(1,maxHp+live.effect);}
-  const u={id:++uid,team,role:def.role,name:ch?ch.name:def.role,charKey:characterKey(ch),charName:ch?ch.name:def.role,charBio:ch?ch.bio:'',charTexture:ch&&ch.texture?ch.texture:'',patternBody:ch&&ch.patternBody?ch.patternBody:'',charAbilities:charAbilitiesFor(ch),weapon:def.weapon,weaponStarDmg:weaponStarDmg,weaponTier:weaponTier,weaponMetal:weaponMetal,skin:skin||'nacion',x:sp.x,y:sp.y,dx:sp.x,dy:sp.y,hp:hp,maxHp:maxHp,
+  const u={id:++uid,team,role:def.role,name:ch?ch.name:def.role,charKey:characterKey(ch),charName:ch?ch.name:def.role,charBio:ch?ch.bio:'',charTexture:nationWorld?'':(ch&&ch.texture?ch.texture:''),patternBody:nationWorld?'francotirador':(ch&&ch.patternBody?ch.patternBody:''),charAbilities:nationWorld?[]:charAbilitiesFor(ch),weapon:def.weapon,weaponStarDmg:weaponStarDmg,weaponTier:weaponTier,weaponMetal:weaponMetal,skin:nationWorld?'nacion':(skin||'nacion'),x:sp.x,y:sp.y,dx:sp.x,dy:sp.y,hp:hp,maxHp:maxHp,
     energy:energy,maxEnergy:maxEnergy,alive:true,invisible:false,invisTurns:0,suppressed:false,stunned:false,stunFresh:false,vetLevel:vetLevel,slotIndex:i,
     grenades:def.role==='Comando'?2:1,flashes:def.role==='Comando'?2:0,smokes:def.role==='Espía'?2:0,mines:def.role==='Ingeniero'?2:0,covers:def.role==='Ingeniero'?2:0,gases:def.role==='Artillero'?2:0,sweeps:def.role==='Espía'?1:0,molotovs:def.role==='Artillero'?2:0,crates:def.role==='Médico'?2:0,teleports:def.role==='Espía'?1:0,shields:def.role==='Comando'?1:0,arty:def.role==='Artillero'?2:0,trunks:0,bees:def.role==='Espía'?1:0,tranqs:def.role==='Espía'?1:0,water:def.role==='Comando'?2:0,toolkits:def.role==='Ingeniero'?2:0,orbitals:def.role==='Artillero'?1:0,heals:2,revives:1,captainUsed:false,movedThisTurn:false,
     specialUsedTurn:false,onceUsed:false,nation,hasShot:false,_wpEnergyStart:energy,
@@ -106,6 +110,7 @@ export function makeUnit(team,def,i,nation,skin,slots){
 export function startGame(squadA,squadB){
   resetCam3D();
   uid=0;
+  if(isNationWorld()&&setup.mode!=='campana'&&setup.mode!=='tutorial'&&!setup.isTutorial&&!NATION_MAP_IDS.includes(setup.map))setup.map='azotea01';
   const storyChapter=setup.mode==='historia'?storyChapterById(setup.storyChapter):null;
   const protagonistNation=storyChapter?(NATIONS.find(n=>n.id===storyChapter.nations[0])||myNation):myNation;
   const rivalNation=storyChapter?Object.assign({},STORY_RIVAL_FACTION,{name:storyChapter.rivalName}):(setup.mode==='guerra'||setup.dailyChallenge?setup.rivalNation:(setup.opp==='local'?myNation:NATIONS[Math.floor(Math.random()*NATIONS.length)]));
@@ -130,7 +135,7 @@ export function startGame(squadA,squadB){
   squadB.forEach((d,i)=>G.units.push(makeUnit('B',d,i,rivalNation,setup.opp==='local'?setup.skinB:'nacion',spawnSlots.B)));
   if(typeof THREE!=='undefined'&&REAL.ready)ensureSquadBodies(G.units).then(()=>{if(window.__build3D)window.__build3D();});
   const startTheme=(MAP_DEFS[setup.map]||{}).theme;
-  if(startTheme&&skState(startTheme)){loadSkirmishTop(startTheme);loadSkirmishGeo(startTheme);}
+  if(!isNationWorld()&&startTheme&&skState(startTheme)){loadSkirmishTop(startTheme);loadSkirmishGeo(startTheme);}
   if(setup.mode==='guerra'){lsSet(LS_GAMES,+(lsGet(LS_GAMES)||0)+1);}
   $('#setupArea').style.display='none';$('#menuArea').style.display='none';$('#gameArea').style.display='block';
   $('#log').innerHTML='';
@@ -160,7 +165,7 @@ export function creditActiveNationTurn(){
   G._wpXpResults=(G._wpXpResults||[]).concat(credited.results);
   return credited;
 }
-export function log(msg){const el=$('#log');const d=document.createElement('div');const safe=String(msg).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/&lt;b&gt;/g,'<b>').replace(/&lt;\/b&gt;/g,'</b>');d.innerHTML='<span class="t">R'+(G?G.round:'–')+'</span> '+safe;el.prepend(d);}
+export function log(msg){const el=$('#log');const d=document.createElement('div');const safe=kitText(String(msg)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/&lt;b&gt;/g,'<b>').replace(/&lt;\/b&gt;/g,'</b>');d.innerHTML='<span class="t">R'+(G?G.round:'–')+'</span> '+safe;el.prepend(d);}
 
 export function teamName(t){return G.names[t];}
 

@@ -1,8 +1,6 @@
 import { GUN_MESH_CACHE, WEAPON_MESH_FILE, gunSwapWaiters, weaponFileForRef } from './assets-weapons.js';
-import { isNationWeaponId, NATION_WEAPON_MESH_FILE } from '../data/nation-weapons.js';
+import { isNationWeaponId } from '../data/nation-weapons.js';
 import { weaponFunctionForWeapon } from '../data/weapon-identity.js';
-
-Object.assign(WEAPON_MESH_FILE,NATION_WEAPON_MESH_FILE);
 
 export function nationGunFunctionAccent(un){
   if(!un||!isNationWeaponId(un.weapon))return null;

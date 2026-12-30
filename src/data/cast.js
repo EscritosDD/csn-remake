@@ -132,35 +132,22 @@ export const CHAR_ABILITY_ACTIONS={
  'CharAbility_16_Gatling_Turret_alpha':'deploy'
 };
 
-export const CHAR_VOICE={'Hipster Dave':'Hipster_Dave','Archie Fletcher':'Archie_Fletcher','Soap':'Soap','Spud':'Spud','Ivan Tkilya':'Ivan_Tkilya','Mme La Hacque':'Mme_La_Hacque','Sneaky Pete':'Sneaky_Pete','Sister Florence':'Sister_Florence','Textbook Kate':'Textbook_Kate','Riot Medic':'Riot_Medic','Big Time Taschmann':'Big_Time_Taschmann','Megan McNick':'Megan_McNick','Carlito Grosso':'Carlito_Grosso','Riot Agent':'Riot_Agent','Riot Engineer':'Riot_Engineer','Commander (M)':'Commander_M','Commander (F)':'Commander_F','Tito Tesla':'Francotirador','Tree Mendez':'Artillero','Lobo':'Generico_M','Mula':'Generico_M','Sombra':'Generico_M','Alfiler':'Generico_M','Tuerca':'Generico_M','Faro':'Generico_M','Brújula':'Generico_M','Yunque':'Generico_M','Gacela':'Generico_M','Bisturí':'Generico_M','Llave':'Generico_M','Trueno':'Generico_M','Ciclón':'Generico_M','Roca':'Generico_M','Víbora':'Generico_M','Venda':'Generico_M','Engranaje':'Generico_M','Centella':'Generico_M','Francotirador patrón':'Francotirador'};
+export const CHAR_VOICE={'Hipster Dave':'Hipster_Dave','Archie Fletcher':'Archie_Fletcher','Soap':'Soap','Spud':'Spud','Ivan Tkilya':'Ivan_Tkilya','Mme La Hacque':'Mme_La_Hacque','Sneaky Pete':'Sneaky_Pete','Sister Florence':'Sister_Florence','Textbook Kate':'Textbook_Kate','Riot Medic':'Riot_Medic','Big Time Taschmann':'Big_Time_Taschmann','Megan McNick':'Megan_McNick','Carlito Grosso':'Carlito_Grosso','Riot Agent':'Riot_Agent','Riot Engineer':'Riot_Engineer','Commander (M)':'Commander_M','Commander (F)':'Commander_F','Tito Tesla':'Francotirador','Tree Mendez':'Artillero'};
 
 
 export const PATTERN_CAST=[
- {key:'patron:francotirador',label:'Francotirador patrón',name:'Francotirador patrón',role:'Francotirador',body:'Soldier_Light',outfit:'Ghillie CSN patrón',bio:'Cuerpo patrón de Nación: modelo Tripo HD con ghillie y la Antimaterial Barrett M82-Air de 5 estrellas y nivel 100. Marca la línea visual de las tropas propias.',play:true,own:true,pattern:true,patternBody:'francotirador',animatable:true,canGrip:true,weapon:'csn_m82_barrett',defaultWeapon:'csn_m82_barrett'}
+ {key:'patron:francotirador',label:'Francotirador patrón',name:'Francotirador patrón',role:'Francotirador',body:'patron',outfit:'Ghillie CSN patrón',bio:'Cuerpo patrón de Nación: modelo Tripo HD con ghillie y la Antimaterial Barrett M82-Air de 5 estrellas y nivel 100. Marca la línea visual de las tropas propias.',play:true,own:true,pattern:true,patternBody:'francotirador',animatable:true,canGrip:true,weapon:'csn_m82_barrett',defaultWeapon:'csn_m82_barrett'},
+ {key:'patron:artillero',label:'Artillero patrón',name:'Artillero patrón',role:'Artillero',body:'patron',outfit:'Ghillie CSN patrón',bio:'El mismo cuerpo patrón Tripo y la misma Antimaterial Barrett M82-Air en testeo; el rol se lee por el rótulo y el color de función, y el bando por la base y el rótulo.',play:true,own:true,pattern:true,patternBody:'francotirador',animatable:true,canGrip:true,weapon:'csn_m82_barrett',defaultWeapon:'csn_m82_barrett'},
+ {key:'patron:espia',label:'Espía patrón',name:'Espía patrón',role:'Espía',body:'patron',outfit:'Ghillie CSN patrón',bio:'El mismo cuerpo patrón Tripo y la misma Antimaterial Barrett M82-Air en testeo; el rol se lee por el rótulo y el color de función, y el bando por la base y el rótulo.',play:true,own:true,pattern:true,patternBody:'francotirador',animatable:true,canGrip:true,weapon:'csn_m82_barrett',defaultWeapon:'csn_m82_barrett'},
+ {key:'patron:medico',label:'Médico patrón',name:'Médico patrón',role:'Médico',body:'patron',outfit:'Ghillie CSN patrón',bio:'El mismo cuerpo patrón Tripo y la misma Antimaterial Barrett M82-Air en testeo; el rol se lee por el rótulo y el color de función, y el bando por la base y el rótulo.',play:true,own:true,pattern:true,patternBody:'francotirador',animatable:true,canGrip:true,weapon:'csn_m82_barrett',defaultWeapon:'csn_m82_barrett'},
+ {key:'patron:ingeniero',label:'Ingeniero patrón',name:'Ingeniero patrón',role:'Ingeniero',body:'patron',outfit:'Ghillie CSN patrón',bio:'El mismo cuerpo patrón Tripo y la misma Antimaterial Barrett M82-Air en testeo; el rol se lee por el rótulo y el color de función, y el bando por la base y el rótulo.',play:true,own:true,pattern:true,patternBody:'francotirador',animatable:true,canGrip:true,weapon:'csn_m82_barrett',defaultWeapon:'csn_m82_barrett'},
+ {key:'patron:comando',label:'Comando patrón',name:'Comando patrón',role:'Comando',body:'patron',outfit:'Ghillie CSN patrón',bio:'El mismo cuerpo patrón Tripo y la misma Antimaterial Barrett M82-Air en testeo; el rol se lee por el rótulo y el color de función, y el bando por la base y el rótulo.',play:true,own:true,pattern:true,patternBody:'francotirador',animatable:true,canGrip:true,weapon:'csn_m82_barrett',defaultWeapon:'csn_m82_barrett'},
+ {key:'patron:capitan',label:'Capitán patrón',name:'Capitán patrón',role:'Capitán',body:'patron',outfit:'Ghillie CSN patrón',bio:'El mismo cuerpo patrón Tripo y la misma Antimaterial Barrett M82-Air en testeo; el rol se lee por el rótulo y el color de función, y el bando por la base y el rótulo.',play:true,own:true,pattern:true,patternBody:'francotirador',animatable:true,canGrip:true,weapon:'csn_m82_barrett',defaultWeapon:'csn_m82_barrett'}
 ];
 
-export function patternCastEntry(un){return un&&un.patternBody?PATTERN_CAST.find(entry=>entry.patternBody===un.patternBody)||null:null;}
+export function patternCastEntry(un){return un&&un.patternBody?PATTERN_CAST.find(entry=>entry.role===un.role)||PATTERN_CAST[0]:null;}
 
-export const OWN_CAST=[
- {name:'Lobo',body:'Soldier_Light',outfit:'Veterano de CSN',role:'Francotirador',play:true,bio:'Frío, paciente, siempre el último en disparar.',own:true,tint:'#3c4436'},
- {name:'Mula',body:'Soldier_Heavy',outfit:'Porteador de asalto',role:'Artillero',play:true,bio:'Carga con todo lo que la escuadra no quiere llevar.',own:true,tint:'#4b4235'},
- {name:'Sombra',body:'Agent_Light',outfit:'Infiltración CSN',role:'Espía',play:true,bio:'Entra donde no hay puerta.',own:true,tint:'#2b2738'},
- {name:'Alfiler',body:'Medic',outfit:'Sanitario de trinchera',role:'Médico',play:true,bio:'Cose heridas y parche egos.',own:true,tint:'#d8dcd2'},
- {name:'Tuerca',body:'Engineer',outfit:'Manitas de campaña',role:'Ingeniero',play:true,bio:'Una torreta suya vale por dos soldados.',own:true,tint:'#b8891f'},
- {name:'Faro',body:'Agent_Heavy',outfit:'Punta de lanza',role:'Comando',play:true,bio:'Abre camino a tiros y avisa a los suyos.',own:true,tint:'#3a4050'},
- {name:'Brújula',body:'Commander',outfit:'Mando de campo',role:'Capitán',play:true,bio:'Se orienta en cualquier tablero.',own:true,tint:'#2f3540'},
- {name:'Yunque',body:'Soldier_Heavy',outfit:'Asalto pesado CSN',role:'Artillero',play:true,bio:'Donde pone el pie, no se pasa.',own:true,tint:'#4d3f2f'},
- {name:'Gacela',body:'Agent_Light',outfit:'Exploradora CSN',role:'Espía',play:true,bio:'Llega antes de que el rival se gire.',own:true,tint:'#6b7a52'},
- {name:'Bisturí',body:'Medic',outfit:'Cirujana de campaña',role:'Médico',play:true,bio:'Precisión quirúrgica, dentro y fuera del quirófano.',own:true,tint:'#e2e6dc'},
- {name:'Llave',body:'Engineer',outfit:'Zapadora CSN',role:'Ingeniero',play:true,bio:'Todo lo que se rompe lo arregla; lo que no, lo desmonta.',own:true,tint:'#7a5a2e'},
- {name:'Trueno',body:'Agent_Heavy',outfit:'Asalto CSN',role:'Comando',play:true,bio:'Ruido, humo y una vía abierta.',own:true,tint:'#3f4a3a'},
- {name:'Ciclón',body:'Soldier_Light',outfit:'Tiradora de precisión',role:'Francotirador',play:true,bio:'Un tiro, un blanco.',own:true,tint:'#5a5f6b'},
- {name:'Roca',body:'Soldier_Heavy',outfit:'Ametrallador de CSN',role:'Artillero',play:true,bio:'Aguanta el fuego para que otros avancen.',own:true,tint:'#4a4034'},
- {name:'Víbora',body:'Agent_Light',outfit:'Infiltración nocturna',role:'Espía',play:true,bio:'Se cuela por la cobertura y no deja rastro.',own:true,tint:'#31402c'},
- {name:'Venda',body:'Medic',outfit:'Camillera de asalto',role:'Médico',play:true,bio:'Recoge a los caídos sin dejar de disparar.',own:true,tint:'#cfd6cc'},
- {name:'Engranaje',body:'Engineer',outfit:'Especialista en torretas',role:'Ingeniero',play:true,bio:'Convierte chatarra en defensa.',own:true,tint:'#6a5a3a'},
- {name:'Centella',body:'Agent_Heavy',outfit:'Reacción rápida',role:'Comando',play:true,bio:'Primero en entrar, último en irse.',own:true,tint:'#4a3f52'}
-];
+export const OWN_CAST=[];
 
 export const ORIG_CAST=[
   {name:'Hipster Dave',body:'Soldier_Light',outfit:'Soldier_Light_d / DeltaForce / Veteran',role:'Comando',defaultWeapon:'M4A1',bio:'Gafas verdes, pelo naranja y un fusil enorme. Cara de enfado permanente.',play:true},

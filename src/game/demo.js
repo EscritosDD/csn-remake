@@ -1,6 +1,7 @@
 import { NATIONS } from '../data/nations.js';
 import { ROLES } from '../data/roles.js';
 import { hash2, REDUCED_MOTION, FX } from '../render2d/index.js';
+import { isNationWorld } from '../data/worlds.js';
 import { isSoftwareGL3, isMobileGL3, skyTheme3, texMat3, mat3, box3, makeContactShadow3, makeSoldier3, makeRealSoldier3, REAL, CLIPLIB, driveClipSoldier, driveRealSoldier, fitLiveGun3 } from '../render3d/index.js';
 
 export let DEMO=null;
@@ -9,9 +10,11 @@ export function setDEMO(v){DEMO=v;}
 export function setDemoNation(v){demoNation=v;}
 export function demoStatus(msg){const el=document.getElementById('demoStatus');if(el)el.textContent=msg;}
 export function demoUnit(id,team,role,weapon){
-  return {id:id,team:team,role:role,weapon:weapon,skin:'nacion',nation:demoNation||NATIONS[0],x:0,y:0,dx:0,dy:0,maxEnergy:8,energy:8,maxHp:250,hp:250,alive:true,invisible:false,body:ROLES[role]?ROLES[role].body:'medio'};
+  const nation=isNationWorld();
+  return {id:id,team:team,role:role,weapon:nation?'csn_m82_barrett':weapon,skin:'nacion',nation:demoNation||NATIONS[0],x:0,y:0,dx:0,dy:0,maxEnergy:8,energy:8,maxHp:250,hp:250,alive:true,invisible:false,body:ROLES[role]?ROLES[role].body:'medio',patternBody:nation?'francotirador':'',name:nation?role+' patrón':role,charName:nation?role+' patrón':role};
 }
 export function buildDemo(){
+  if(DEMO&&DEMO.world!==isNationWorld()){rebuildDemo();return true;}
   if(DEMO)return true;
   const wrap=document.getElementById('demoWrap');if(!wrap)return false;
   if(typeof THREE==='undefined'){demoStatus('La vista 3D no ha podido cargar en este dispositivo: dentro de la partida seguirás viendo el tablero clásico, con las mismas reglas.');return false;}
@@ -101,8 +104,10 @@ export function buildDemo(){
     mesh.rotation.y=d[1]==='A'?-Math.PI/2:Math.PI/2;
     stage.add(mesh);return mesh;
   });
-  DEMO={renderer:renderer,scene:scene,camera:camera,rim:rim,stage:stage,meshes:meshes,units:units,beacon:beacon,lastW:0,lastH:0};
-  demoStatus(REAL.ready
+  DEMO={renderer:renderer,scene:scene,camera:camera,rim:rim,stage:stage,meshes:meshes,units:units,beacon:beacon,lastW:0,lastH:0,world:isNationWorld()};
+  demoStatus(isNationWorld()
+    ? 'Vista 3D activa: los cuatro soldados comparten el cuerpo patrón Tripo de Nación y su Antimaterial Barrett M82-Air; el rol y el bando se leen en el rótulo de cada uno. Pulsa «Jugar ahora en 3D» y los mueves tú.'
+    : REAL.ready
     ? 'Vista 3D activa: el soldado que gira es el del original de 2012 (su malla, su textura y su esqueleto), sobre el escenario en volumen. Pulsa «Jugar ahora en 3D» y lo mueves tú.'
     : 'Vista 3D activa: escenario en volumen y soldados sobre la cuadrícula, renderizados ahora mismo. Pulsa «Jugar ahora en 3D» y juegas en este mismo 3D.');
   return true;

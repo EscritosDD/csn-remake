@@ -1,4 +1,4 @@
-import { getWorldMode, WORLD_ORIGINAL } from '../data/worlds.js';
+import { getWorldMode, isNationWorld, WORLD_ORIGINAL } from '../data/worlds.js';
 import { CSN_WEAPONS } from '../data/weapons-csn.js';
 import { armaPropiaArtInfo } from '../data/armas-propias.js';
 import { isNationWeaponId, weaponDisplayName, weaponTierLabelForIndex } from '../data/nation-weapons.js';
@@ -36,12 +36,14 @@ export function squadCardMarkup(opts){
   const energy=(body.energy||0)+(opts.bonusEnergy||0);
   const moveCost=body.moveCost||2;
   const locked=opts.fixedDef?'disabled':'';
+  const nation=isNationWorld();
+  const charLocked=locked||(nation?'disabled':'');
   const portrait=opts.portraitURL?opts.portraitURL(role,opts.fixedDef||opts.char,opts.skin):'';
   const bits=previewWeaponBits(weapon,opts);
   const cover=bits.cover;
   return '<div class="squad-card" data-slot="'+previewEsc(opts.i)+'" data-team="'+previewEsc(opts.team)+'">'+
     '<div class="sq-card-head"><span class="slot-num">'+(opts.i+1)+'</span>'+
-    '<img class="sq-ico" src="'+previewEsc(portrait||'assets/ui/retrato_capitan.png')+'" alt=""/>'+
+    '<img class="sq-ico" src="'+previewEsc(portrait||(nation?'assets/ui/logo_csn.png':'assets/ui/retrato_capitan.png'))+'" alt=""/>'+
     '<div class="sq-id"><b class="sq-role">'+previewEsc(role)+'</b><span class="sq-char">'+previewEsc(opts.fixedDef&&opts.fixedDef.charName||(opts.char&&opts.char.name)||'')+'</span>'+
     '<small class="sq-body">'+previewEsc(body.name||'')+' · '+hp+' PV · '+energy+' ⚡</small></div></div>'+
     '<div class="sq-weapon"><img class="sq-weapon-cover'+(bits.art?' sq-weapon-art':'')+'" src="'+previewEsc(cover||'')+'" alt=""'+(cover?'':' hidden')+'/>'+
@@ -51,7 +53,7 @@ export function squadCardMarkup(opts){
     '<div><span>MOV</span><i class="sq-bar sq-bar-mv"><b style="width:'+(moveCost/3*100)+'%"></b></i><em class="sq-mv">'+moveCost+' ⚡</em></div></div>'+
     '<div class="sq-picks"><label>Rol<select data-kind="role" data-team="'+previewEsc(opts.team)+'" data-slot="'+previewEsc(opts.i)+'" '+locked+'></select></label>'+
     '<label>Arma<select data-kind="weapon" data-team="'+previewEsc(opts.team)+'" data-slot="'+previewEsc(opts.i)+'" '+locked+'></select></label>'+
-    '<label>Personaje<select data-kind="char" data-team="'+previewEsc(opts.team)+'" data-slot="'+previewEsc(opts.i)+'" aria-label="Personaje" '+locked+'></select></label></div></div>';
+    '<label>'+(nation?'Personaje patrón':'Personaje')+'<select data-kind="char" data-team="'+previewEsc(opts.team)+'" data-slot="'+previewEsc(opts.i)+'" aria-label="Personaje" '+charLocked+'></select></label></div></div>';
 }
 
 export function fillSquadSelects(row,opts){
@@ -95,7 +97,7 @@ export function updateSquadCard(row,opts){
   const set=(sel,value)=>{const el=row.querySelector(sel);if(el)el.textContent=value;};
   set('.sq-role',role);
   set('.sq-char',opts.fixedDef&&opts.fixedDef.charName||(char&&char.name)||'');
-  set('.sq-body',(body.name||'')+' · '+hp+' PV · '+energy+' ⚡');
+  set('.sq-body',(body.name||'')+(isNationWorld()?' · cuerpo patrón Tripo':'')+' · '+hp+' PV · '+energy+' ⚡');
   const bits=previewWeaponBits(weapon,opts);
   set('.sq-weapon-name',bits.name);
   const fnEl=row.querySelector('.sq-weapon-fn');if(fnEl)fnEl.innerHTML=bits.fnTag||'';
@@ -104,7 +106,7 @@ export function updateSquadCard(row,opts){
   set('.sq-en',energy);
   set('.sq-mv',(body.moveCost||2)+' ⚡');
   const portrait=row.querySelector('.sq-ico');
-  if(portrait)portrait.src=opts.portraitURL?opts.portraitURL(role,char||opts.fixedDef,opts.skin)||'assets/ui/retrato_capitan.png':'assets/ui/retrato_capitan.png';
+  if(portrait)portrait.src=(opts.portraitURL?opts.portraitURL(role,char||opts.fixedDef,opts.skin):'')||(isNationWorld()?'assets/ui/logo_csn.png':'assets/ui/retrato_capitan.png');
   const cover=row.querySelector('.sq-weapon-cover');
   if(cover){cover.src=bits.cover||'';cover.hidden=!bits.cover;cover.classList.toggle('sq-weapon-art',!!bits.art);}
   const hpBar=row.querySelector('.sq-bar-hp b'),enBar=row.querySelector('.sq-bar-en b'),mvBar=row.querySelector('.sq-bar-mv b');

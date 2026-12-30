@@ -24,37 +24,10 @@ export function weaponDisplayName(weapon){
   return (entry&&entry.name)||weapon||'';
 }
 
-function nationMeshFileFor(weapon){
-  if(weapon.id==='csn_tac50_sniper')return 'CSN-SR-07';
-  if(weapon.id==='csn_vulcan_minigun')return 'Minigun';
-  const name=weapon.name.toLowerCase();
-  switch(weapon.cat){
-    case 'Francotirador':return weapon.dmg>=68?'M95':'SniperRifle_weapon';
-    case 'Ametralladoras':return 'LightMachineGun';
-    case 'Subfusiles':return name.includes('p90')?'Uzi':'MP5K';
-    case 'Fusiles de asalto':return /^(ak|galil|fal|hk417|scar-h)/.test(name)?'Rifle':'AssaultRifle';
-    case 'Escopetas':return /spas|aa-12|origin|vepr/.test(name)?'RiotShotgun':'Shotgun';
-    case 'Lanzacohetes':return 'RPG';
-    case 'Lanzagranadas':return 'RPG';
-    case 'Pistolas':return /revolver|1911|desert eagle/.test(name)?'Revolver':'Pistol';
-    case 'Cuerpo a cuerpo':
-      if(/katana|saber/.test(name))return 'Katana';
-      if(/sledgehammer/.test(name))return 'SledgeHammer';
-      if(/tomahawk|axe/.test(name))return 'WoodAxe';
-      if(/baton/.test(name))return 'SpikedClub_weapon';
-      return 'Knife';
-    case 'Herramientas':return 'SpikedClub_weapon';
-    case 'Equipo médico':return /baton/.test(name)?'SpikedClub_weapon':'Knife';
-    default:return 'AssaultRifle';
-  }
-}
+export const nationPatternWeaponId='csn_m82_barrett';
 
-export const NATION_WEAPON_MESH_FILE=Object.fromEntries(
-  ARMAS_PROPIAS.map(weapon=>[weapon.id,nationMeshFileFor(weapon)])
-);
-
-export function nationWeaponMeshFile(id){
-  return NATION_WEAPON_MESH_FILE[id]||null;
+export function nationWeaponVisualId(id){
+  return isNationWeaponId(id)?nationPatternWeaponId:null;
 }
 
 export const NATION_WEAPON_GRIP_OFFSETS={

@@ -1,3 +1,4 @@
+import { secondaryWeaponId, kitName, kitText } from '../data/nation-kit.js';
 import { tileWorldY, falloffFactor } from '../game/board.js';
 import { cheb } from '../core-and-audio.js';
 import { WEAPONS, PISTOL } from '../data/weapons.js';
@@ -114,7 +115,7 @@ export function updateHover3D(w,h){
       const bar=barrelAt(hx,hy),ob=obAt(hx,hy);
       const isAimTarget=(foe&&foe.team!==sel.team&&(G.actionMode==='shoot'||G.actionMode==='pistol'||G.actionMode==='move'||G.actionMode==='special'))||((bar||(ob&&ob.type==='crate'))&&(G.actionMode==='shoot'||G.actionMode==='pistol'));
       if(isAimTarget){
-        const w2=G.actionMode==='pistol'?WEAPONS[PISTOL]:WEAPONS[sel.weapon];
+        const w2=G.actionMode==='pistol'?WEAPONS[secondaryWeaponId()]:WEAPONS[sel.weapon];
         const okLOS=foe?hitChance(sel,foe,w2)>0:(cheb(sel,hoverTile)<=w2.rng&&hasLOS(sel,hoverTile)&&!smokeBlocksLOS(sel,hoverTile));
         const pts=[new THREE.Vector3(w2cx(sel.x),tileWorldY(sel.x,sel.y)+0.72,w2cz(sel.y)),new THREE.Vector3(w2cx(hx),tileWorldY(hx,hy)+0.64,w2cz(hy))];
         const lg=new THREE.BufferGeometry().setFromPoints(pts);
@@ -133,7 +134,7 @@ export function updateHover3D(w,h){
     const bar=barrelAt(hx,hy),ob=obAt(hx,hy);
     wx=w2cx(hx);wz=w2cz(hy);wy+=tileWorldY(hx,hy);
     if(foe&&foe.team!==sel.team&&(G.actionMode==='shoot'||G.actionMode==='pistol'||G.actionMode==='move'||G.actionMode==='special')){
-      const w2=G.actionMode==='pistol'?WEAPONS[PISTOL]:WEAPONS[sel.weapon];
+      const w2=G.actionMode==='pistol'?WEAPONS[secondaryWeaponId()]:WEAPONS[sel.weapon];
       const p=hitChance(sel,foe,w2);
       if(p>0){
         const flk=foe.role&&isFlanked(sel,foe),covLvl=coverLevel(foe,sel);
@@ -141,24 +142,24 @@ export function updateHover3D(w,h){
         txt='Acierto '+p+'% · '+eff+' daño'+(fo<1?' · −'+Math.round((1-fo)*100)+'% distancia':'')+(flk?' · ⚡ Flanqueo':covLvl>0?' · Cobertura '+covLvl+' (−'+[0,12,25,40][covLvl]+'%)':'');
         cls=covLvl>0?'cov':'';
       } else {
-        txt=foe.invisible?'Invisible':(smokeBlocksLOS(sel,foe)?'Sin tiro · humo M18':'Sin tiro · fuera de alcance/VDV');
+        txt=foe.invisible?'Invisible':(smokeBlocksLOS(sel,foe)?kitText('Sin tiro · humo M18'):'Sin tiro · fuera de alcance/VDV');
         cls='bad';
       }
       wy=1.82;show=true;
     } else if(bar&&(G.actionMode==='shoot'||G.actionMode==='pistol')){
-      const w2=G.actionMode==='pistol'?WEAPONS[PISTOL]:WEAPONS[sel.weapon];
+      const w2=G.actionMode==='pistol'?WEAPONS[secondaryWeaponId()]:WEAPONS[sel.weapon];
       const ok=cheb(sel,bar)<=w2.rng&&hasLOS(sel,bar)&&!smokeBlocksLOS(sel,bar);
       txt=ok?'Barril · 70 daño en área':'Sin tiro al barril';cls=ok?'':'bad';wy=1.25;show=true;
     } else if(ob&&ob.type==='crate'&&(G.actionMode==='shoot'||G.actionMode==='pistol')){
-      const w2=G.actionMode==='pistol'?WEAPONS[PISTOL]:WEAPONS[sel.weapon];
+      const w2=G.actionMode==='pistol'?WEAPONS[secondaryWeaponId()]:WEAPONS[sel.weapon];
       const ok=cheb(sel,ob)<=w2.rng&&hasLOS(sel,ob)&&!smokeBlocksLOS(sel,ob);
       txt=ok?('Caja · '+ob.hp+'/'+ob.maxHp+' PV'):'Sin tiro a la caja';cls=ok?'':'bad';wy=1.1;show=true;
     } else if(G.actionMode==='grenade'&&cheb(sel,hoverTile)<=3&&cheb(sel,hoverTile)>0){
-      txt='Granada M67 · 75 daño área';wy=0.95;show=true;
+      txt=kitName('grenade')+' · 75 daño área';wy=0.95;show=true;
     } else if(G.actionMode==='smoke'&&cheb(sel,hoverTile)<=4&&cheb(sel,hoverTile)>0){
-      txt='Cortina M18 · 2 rondas';wy=0.95;show=true;
+      txt=kitName('smoke')+' · 2 rondas';wy=0.95;show=true;
     } else if(G.actionMode==='flash'&&cheb(sel,hoverTile)<=4){
-      txt='✸ Aturdidora M84 · −6⚡ / −25%';wy=0.95;show=true;
+      txt='✸ '+kitName('flash')+' · −6⚡ / −25%';wy=0.95;show=true;
     } else if(G.actionMode==='move'&&reachable(sel,sel.energy).has(hx+','+hy)){
       const cost=reachable(sel,sel.energy).get(hx+','+hy);moveCost=cost;
       const hasC=[[1,0],[-1,0],[0,1],[0,-1]].some(dd=>!!obAt(hx+dd[0],hy+dd[1]));

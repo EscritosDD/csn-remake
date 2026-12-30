@@ -81,13 +81,13 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'marea-baja', title: 'Marea baja', era: 'segunda-guerra-mundial', nations: ['us'],
-    mode: 'baliza', map: 'skirmish02', mechanic: 'Despliegues: asegurar la cabeza de playa.',
+    mode: 'baliza', map: 'puerto01', mechanic: 'Despliegues: asegurar la cabeza de playa.',
     note: 'Los desembarcos de Normandía en 1944 abrieron el frente occidental a costa de miles de vidas en unas horas. La marea decidía dónde podían pisar los hombres y dónde quedaban los obstáculos. Se estudia el avance desde la orilla, con respeto por lo que costó.',
     music: 'Big band sobria, sin euforia; el motivo estadounidense en trompetas contenidas.'
   },
   {
     id: 'el-puente', title: 'El puente', era: 'segunda-guerra-mundial', nations: ['gb'],
-    mode: 'dominacion', map: 'skirmish10', mechanic: 'Torretas y control de un paso obligado.',
+    mode: 'dominacion', map: 'sam3d01', mechanic: 'Torretas y control de un paso obligado.',
     note: 'Los puentes fueron objetivos constantes porque un río sin paso detiene a un ejército entero. Tomarlos intactos exigía llegar antes que el demolicionista rival. La simulación estudia dominar el cruce y aguantar hasta que llegue el grueso.',
     music: 'Swing de salón de baile lejano; el motivo británico en clarinete solista.'
   },
@@ -99,13 +99,13 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'isla-verde', title: 'Isla verde', era: 'segunda-guerra-mundial', nations: ['au'],
-    mode: 'eliminacion', map: 'skirmish04', mechanic: 'Emboscada y visión corta en selva.',
+    mode: 'eliminacion', map: 'selva01', mechanic: 'Emboscada y visión corta en selva.',
     note: 'En el Pacífico, las tropas australianas pelearon en selvas donde la visibilidad era de unos metros y la enfermedad hería tanto como el fuego. La paciencia y el silencio valían más que la velocidad. La simulación estudia moverse sin ser visto.',
     music: 'Percusión suave y vientos de madera; el motivo australiano en flauta grave.'
   },
   {
     id: 'el-invierno', title: 'El invierno', era: 'segunda-guerra-mundial', nations: ['ru'],
-    mode: 'eliminacion', map: 'almacen', mechanic: 'Defensa y aguante con recursos escasos.',
+    mode: 'eliminacion', map: 'azotea01', mechanic: 'Defensa y aguante con recursos escasos.',
     note: 'El frente oriental fue el teatro más mortífero de la guerra y su coste humano se cuenta en millones. Este capítulo no recrea batallas de aniquilación: estudia la defensa, el frío y el aguante de quienes resistieron. La nota es el centro; la partida, solo el estudio.',
     music: 'Cuerdas sobrias y un piano solo; el motivo ruso entra sin fanfarria.'
   },
@@ -117,31 +117,31 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'la-isla-en-silencio', title: 'La isla en silencio', era: 'segunda-guerra-mundial', nations: ['jp'],
-    mode: 'eliminacion', map: 'skirmish11', mechanic: 'Estudio defensivo: posiciones preparadas y disciplina.',
+    mode: 'eliminacion', map: 'nieve01', mechanic: 'Estudio defensivo: posiciones preparadas y disciplina.',
     note: 'La guerra del Pacífico dejó islas enteras marcadas y a sus guarniciones y civiles pagando un precio terrible. Este capítulo estudia la defensa preparada desde el análisis, sin celebrar nada: entender cómo se sostenía una posición y lo que costaba tomarla. La memoria manda sobre el espectáculo.',
     music: 'Percusión y vientos contenidos, sin tópicos; el motivo japonés en cuerda pulsada sobria.'
   },
   {
     id: 'la-patrulla', title: 'La patrulla', era: 'guerra-fria', nations: ['us'],
-    mode: 'escolta', map: 'skirmish04', mechanic: 'Patrulla y escolta en terreno de selva.',
+    mode: 'escolta', map: 'selva01', mechanic: 'Patrulla y escolta en terreno de selva.',
     note: 'En Vietnam la guerra se peleó en patrullas pequeñas, con la selva cerrando la vista y la radio como cordón umbilical. Se estudia la táctica de patrulla sin convertirla en espectáculo. Acompañar y volver enteros era ya una victoria pequeña.',
     music: 'Rock temprano y radio de campaña; el motivo estadounidense en guitarra limpia.'
   },
   {
     id: 'niebla', title: 'Niebla', era: 'guerra-fria', nations: ['gb'],
-    mode: 'eliminacion', map: 'almacen', mechanic: 'Humo y visión: pelear sin ver.',
+    mode: 'eliminacion', map: 'azotea01', mechanic: 'Humo y visión: pelear sin ver.',
     note: 'La Guerra Fría se libró también en la niebla: vigilancia, humo y decisiones con información incompleta. Las unidades británicas hicieron del reconocimiento paciente una especialidad. La simulación estudia avanzar a ciegas con método.',
     music: 'Jazz de combo con escobillas; el motivo británico en saxo tenor.'
   },
   {
     id: 'el-rio', title: 'El río', era: 'guerra-fria', nations: ['fr'],
-    mode: 'dominacion', map: 'skirmish02', mechanic: 'Control de orillas y pasos fluviales.',
+    mode: 'dominacion', map: 'puerto01', mechanic: 'Control de orillas y pasos fluviales.',
     note: 'En Indochina los ríos eran carreteras y fronteras a la vez, y controlar un paso era controlar la región. Aquella guerra enseñó, a un coste alto, los límites de pelear lejos de casa. El capítulo estudia el dominio paciente de una orilla.',
     music: 'Jazz de combo y acordeón discreto; el motivo francés en clarinete.'
   },
   {
     id: 'la-escucha', title: 'La escucha', era: 'guerra-fria', nations: ['de'],
-    mode: 'dominacion', map: 'skirmish08', mechanic: 'Información y vigilancia: el Espía en su era.',
+    mode: 'dominacion', map: 'desierto01', mechanic: 'Información y vigilancia: el Espía en su era.',
     note: 'Alemania partida en dos fue el centro de la escucha y el espionaje de la Guerra Fría, con una frontera que cruzaba familias enteras. Saber antes que el rival era media batalla. La simulación estudia ganar información sin disparar primero.',
     music: 'Jazz frío y electrónica primitiva; el motivo alemán en piano y contrabajo.'
   },
@@ -153,25 +153,25 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'desierto-abierto', title: 'Desierto abierto', era: 'guerras-de-coalicion', nations: ['us', 'gb'],
-    mode: 'eliminacion', map: 'patio', mechanic: 'Escuadras mixtas: dos naciones, un mando.',
+    mode: 'eliminacion', map: 'azotea01', mechanic: 'Escuadras mixtas: dos naciones, un mando.',
     note: 'En el Golfo, las coaliciones pelearon por primera vez con escuadras de varias banderas bajo un mismo plan. El desierto abierto no ofrecía cobertura y la coordinación lo era todo. La simulación estudia mandar y obedecer entre aliados.',
     music: 'Sintetizadores tempranos y radio digital; los motivos estadounidense y británico se responden.'
   },
   {
     id: 'el-puerto', title: 'El puerto', era: 'guerras-de-coalicion', nations: ['fr', 'ca'],
-    mode: 'dominacion', map: 'skirmish02', mechanic: 'Orden de mando del Capitán en escuadra mixta.',
+    mode: 'dominacion', map: 'puerto01', mechanic: 'Orden de mando del Capitán en escuadra mixta.',
     note: 'Los puertos fueron la puerta de entrada de las operaciones conjuntas y su punto más frágil. Asegurarlos entre varias naciones exigía un idioma común de órdenes. El capítulo estudia esa coordinación en un espacio cerrado y vital.',
     music: 'Electrónica temprana contenida; los motivos francés y canadiense alternan frases.'
   },
   {
     id: 'zona-segura', title: 'Zona segura', era: 'guerras-de-coalicion', nations: ['it'],
-    mode: 'eliminacion', map: 'skirmish01', mechanic: 'Defensa de un perímetro de protección.',
+    mode: 'eliminacion', map: 'sam3d01', mechanic: 'Defensa de un perímetro de protección.',
     note: 'En los Balcanes, las fuerzas internacionales intentaron proteger a la población civil en medio de una guerra que no era la suya, con éxitos y fracasos que aún pesan. Este capítulo no recrea hechos concretos: estudia defender un perímetro de protección. La lección es el límite de lo que un perímetro puede hacer.',
     music: 'Cuerdas sobre pulso electrónico suave; el motivo italiano en violín solo.'
   },
   {
     id: 'la-ruta-de-la-ayuda', title: 'La ruta de la ayuda', era: 'guerras-de-coalicion', nations: ['es'],
-    mode: 'escolta', map: 'skirmish10', mechanic: 'Escolta de convoy humanitario en coalición.',
+    mode: 'escolta', map: 'sam3d01', mechanic: 'Escolta de convoy humanitario en coalición.',
     note: 'Las tropas españolas escoltaron convoyes de ayuda en Bosnia durante años, en carreteras de montaña y con la población esperando al final de cada ruta. Era una misión de protección, no de conquista. La simulación estudia llegar con la carga intacta.',
     music: 'Electrónica temprana y guitarra sobria; el motivo español entra sin tópico.'
   },
@@ -183,19 +183,19 @@ export const STORY_CHAPTERS = [
   },
   {
     id: 'el-mercado', title: 'El mercado', era: 'siglo-xxi', nations: ['ca'],
-    mode: 'dominacion', map: 'skirmish07', mechanic: 'Dominación urbana entre puestos y callejones.',
+    mode: 'dominacion', map: 'sam3d01', mechanic: 'Dominación urbana entre puestos y callejones.',
     note: 'Las tropas canadienses patrullaron ciudades donde el mercado era el centro de la vida y también el lugar más expuesto. Controlar un espacio así sin convertirlo en campo de batalla era el verdadero examen. La simulación estudia presencia y contención.',
     music: 'Producción sobria con piano; el motivo canadiense en cuerdas cálidas.'
   },
   {
     id: 'convoy', title: 'Convoy', era: 'siglo-xxi', nations: ['au'],
-    mode: 'escolta', map: 'skirmish10', mechanic: 'Protección de convoyes en ruta urbana.',
+    mode: 'escolta', map: 'sam3d01', mechanic: 'Protección de convoyes en ruta urbana.',
     note: 'Proteger convoyes fue la tarea diaria de muchas unidades en las guerras de este siglo, y la más expuesta a emboscadas. Las tropas australianas hicieron de la escolta metódica una firma. El capítulo estudia avanzar sin perder a nadie por el camino.',
     music: 'Electrónica contenida y percusión seca; el motivo australiano en sintetizador grave.'
   },
   {
     id: 'el-perimetro', title: 'El perímetro', era: 'siglo-xxi', nations: ['de'],
-    mode: 'baliza', map: 'patio', mechanic: 'Baliza y defensa de base avanzada.',
+    mode: 'baliza', map: 'azotea01', mechanic: 'Baliza y defensa de base avanzada.',
     note: 'Las bases avanzadas de este siglo eran islas de orden en territorio hostil, y su perímetro se defendía cada noche. Las unidades alemanas sostuvieron posiciones así durante años lejos de casa. Se estudia aguantar el anillo hasta que amanece.',
     music: 'Cuerdas tensas sobre pulso mínimo; el motivo alemán en electrónica sobria.'
   },

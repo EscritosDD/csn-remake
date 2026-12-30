@@ -4,7 +4,8 @@ import { auWeaponFile, auDeployable, auNationWeapon } from '../audio/sound.js';
 import { DEPLOYABLES } from '../data/deployables.js';
 import { scanCardBoxes } from '../viewer/card-stage.js';
 import { $, rolePortraitURL, toast } from './ui-shell.js';
-import { getWorldMode, WORLD_ORIGINAL } from '../data/worlds.js';
+import { getWorldMode, isNationWorld, WORLD_ORIGINAL } from '../data/worlds.js';
+import { kitName, kitText } from '../data/nation-kit.js';
 import { CSN_WEAPONS } from '../data/weapons-csn.js';
 import { weaponCollectionSummary, weaponProgressInfo } from '../game/weapon-progress.js';
 import { openPackFlow, packPanelMarkup, resumePackFlow } from './pack-opening.js';
@@ -187,18 +188,42 @@ export function buildArsenal(){
     }
     arBindCards(grid);
   }
-  buildDeployables();arSetSection(arsSection);arScan();
+  if(isNationWorld()){
+    const grid=document.getElementById('deployableGrid');if(grid)grid.innerHTML='';
+    buildNationKitPanel();
+  }else{
+    buildDeployables();
+    const kitPanel=document.getElementById('nationKitPanel');if(kitPanel)kitPanel.innerHTML='';
+  }
+  arSetSection(arsSection);arScan();
   const rt=$('#rolesTable');
   if(rt)rt.innerHTML=ROLE_NAMES.map(role=>{
     const body=BODIES[ROLES[role].body];
     const weapons=original
       ?ROLES[role].weapons.filter(name=>!CSN_WEAPONS[name]).join(', ')
       :armasPropiasForRole(role).map(weapon=>weapon.name).join(', ');
-    return '<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap;align-items:center"><span class="role-dot" style="background:'+ROLES[role].color+';margin-top:5px"></span>'+(rolePortraitURL(role)?'<img class="role-thumb" src="'+rolePortraitURL(role)+'" alt="Retrato del '+role+'"/>':'')+'<b style="min-width:120px">'+role+'</b><span class="mono" style="font-size:18px">'+body.name+' · '+roleLook(role).silueta+' · '+body.hp+' PV · '+body.energy+' ⚡ · mover '+body.moveCost+' ⚡/casilla</span><span style="flex:1;min-width:220px" class="sub">Armas: '+arEsc(weapons)+'.</span>'+helpTipMarkup('rol: '+role,ROLES[role].desc,{inline:true})+'</div>';
+    return '<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap;align-items:center"><span class="role-dot" style="background:'+ROLES[role].color+';margin-top:5px"></span>'+(rolePortraitURL(role)?'<img class="role-thumb" src="'+rolePortraitURL(role)+'" alt="Retrato del '+role+'"/>':'')+'<b style="min-width:120px">'+role+'</b><span class="mono" style="font-size:18px">'+body.name+' · '+roleLook(role).silueta+' · '+body.hp+' PV · '+body.energy+' ⚡ · mover '+body.moveCost+' ⚡/casilla</span><span style="flex:1;min-width:220px" class="sub">Armas: '+arEsc(weapons)+'.</span>'+helpTipMarkup('rol: '+role,kitText(ROLES[role].desc),{inline:true})+'</div>';
   }).join('');
 }
 
+export function buildNationKitPanel(){
+  const panel=document.getElementById('nationKitPanel');if(!panel)return;
+  const rows=[
+    [kitName('grenade'),'75 de daño en área · lanza a 3 · 2 ⚡'],
+    [kitName('smoke'),'Cortina en cruz 2 rondas · lanza a 4 · 2 ⚡'],
+    [kitName('flash'),'Aturde radio 1: −6 ⚡ y −25 de puntería · lanza a 4 · 2 ⚡'],
+    [kitName('turret'),'Desplegable de 120 PV · casilla adyacente · 5 ⚡'],
+    [kitName('heavyTurret'),'Desplegable pesado de 150 PV · casilla adyacente · 6 ⚡'],
+    [kitName('mine'),'Oculta al enemigo · 60 de daño al pisarla · 2 ⚡'],
+    [kitName('medkit'),'Cura 80 PV a un aliado adyacente'],
+    [kitName('secondary'),'22 de daño · alcance 3 · 1 ⚡']
+  ];
+  panel.innerHTML='<h3 style="margin-top:0">Equipo de Nación</h3><p class="sub">Kit de academia compartido por la escuadra. En partida cada soldado lleva el cuerpo patrón Tripo y la Antimaterial Barrett M82-Air; el arma equipada manda en daño, alcance y coste.</p>'+
+    rows.map(row=>'<div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap"><b style="min-width:220px">'+row[0]+'</b><span class="sub">'+row[1]+'</span></div>').join('');
+}
+
 export function openDeployable3D(key){
+  if(isNationWorld())return false;
   const prop=DEPLOYABLES.find(item=>item.key===key);
   if(!prop)return false;
   arOpen({kind:'props',key:prop.key,file:prop.file,label:prop.label,inspect:true});

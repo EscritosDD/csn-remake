@@ -8,6 +8,9 @@ import { REAL, bodySpecForUnit } from './assets-real.js';
 import { PATTERN_MODELS, PATTERN_WEAPON_ID, attachPatternGun } from './assets-pattern.js';
 import { validatedRigBoneInverses, sameRigBoneOrder } from './assets-rig.js';
 import { worldRotationsFromLocal } from './clips.js';
+import { isNationWorld } from '../data/worlds.js';
+import { makeRoleTeamLabel } from './role-label.js';
+import { makeSoldier3 } from './fallback-soldier.js';
 
 export function makeGlbSoldier3(un){
   const actor=un.glbActor;
@@ -31,6 +34,7 @@ export function makeGlbSoldier3(un){
   const selRing=new THREE.Mesh(new THREE.TorusGeometry(0.5,0.016,8,40),new THREE.MeshBasicMaterial({color:SELECT_LIME_HEX}));
   selRing.rotation.x=Math.PI/2;selRing.position.y=0.03;selRing.visible=false;g.add(selRing);
   const spin=new THREE.Group();spin.rotation.y=Math.PI/2;g.add(spin);spin.add(actor.root);
+  if(isNationWorld()){const lbl=makeRoleTeamLabel(un);if(lbl)g.add(lbl);}
   g.userData.hpArc=hpArc;g.userData.segs=segs;g.userData.selRing=selRing;g.userData.baseChev=chev;
   g.userData.real=true;g.userData.glbActor=actor;g.userData.glbState='idle';
   return g;
@@ -38,6 +42,8 @@ export function makeGlbSoldier3(un){
 
 export function makeRealSoldier3(un){
   if(un.glbActor&&un.glbActor.root)return makeGlbSoldier3(un);
+  const nation=isNationWorld();
+  if(nation&&!PATTERN_MODELS['francotirador-partida'])return makeSoldier3(un);
   const c=soldierColors3(un);
   const g=new THREE.Group();
   g.scale.setScalar(1.15); /* soldados un poco mas grandes que una casilla, como el original */
@@ -69,17 +75,17 @@ export function makeRealSoldier3(un){
      las mallas propias ya traen su proporcion. */
   const lk=roleLook(un.role);
   const tilt=new THREE.Group();spin.add(tilt);
-  const pattern=!window.__forceBaseModel&&un.patternBody?PATTERN_MODELS['francotirador-partida']||null:null;
-  const bodySpec=!pattern&&!window.__forceBaseModel?bodySpecForUnit(un):null;
+  const pattern=nation?PATTERN_MODELS['francotirador-partida']||null:(!window.__forceBaseModel&&un.patternBody?PATTERN_MODELS['francotirador-partida']||null:null);
+  const bodySpec=!nation&&!pattern&&!window.__forceBaseModel?bodySpecForUnit(un):null;
   const bodyRec=bodySpec&&REAL.byBody[bodySpec.key]?REAL.byBody[bodySpec.key]:null;
   tilt.rotation.x=-Math.PI/2;
-  const castTex=(un.charTexture&&REAL.castTex)?REAL.castTex[un.charTexture]:null;
-  const RD=pattern||bodyRec||((!window.__forceBaseModel&&REAL.byRole&&REAL.byRole[un.role])||REAL);
+  const castTex=!nation&&un.charTexture&&REAL.castTex?REAL.castTex[un.charTexture]:null;
+  const RD=nation?pattern:(pattern||bodyRec||((!window.__forceBaseModel&&REAL.byRole&&REAL.byRole[un.role])||REAL));
   const authored=!!pattern||!!bodyRec||RD!==REAL;
   const presentation=gameplayModelPresentation(un.role,authored);
   spin.scale.set(presentation.scale[0],presentation.scale[1],presentation.scale[2]);
   const exactTex=bodyRec&&castTex?castTex:null;
-  const roleTex=exactTex||RD.tex||(REAL.texByRole&&REAL.texByRole[un.role])||REAL.tex;
+  const roleTex=nation?RD.tex:(exactTex||RD.tex||(REAL.texByRole&&REAL.texByRole[un.role])||REAL.tex);
   const roleNormal=pattern?pattern.normalTex:null;
   const data=RD.data;
   const bones=data.bones.map(b=>{
@@ -111,12 +117,12 @@ export function makeRealSoldier3(un){
   }
   /* Equipo enemigo: el uniforme se tine calido para que no se confunda con
      el tuyo ni de espaldas. El bando A conserva el color natural. */
-  if(un.skin==='camuflaje'){try{const ct=camoTexture();if(ct){mat.map=ct;mat.color.set(0xffffff);}}catch(e){}}
-  if(un.skin==='estandar'&&!castTex&&!presentation.preserveTexture){
-    try{const cn=un.name||charNameFor(un.role);const ce=OWN_CAST.concat(ORIG_CAST).find(c=>c.name===cn);if(ce&&ce.tint)mat.color.copy(new THREE.Color(ce.tint)).lerp(new THREE.Color('#ffffff'),0.42);}catch(e){}
+  if(!nation&&un.skin==='camuflaje'){try{const ct=camoTexture();if(ct){mat.map=ct;mat.color.set(0xffffff);}}catch(e){}}
+  if(!nation&&un.skin==='estandar'&&!castTex&&!presentation.preserveTexture){
+    try{const cn=un.name||charNameFor(un.role);const ce=ORIG_CAST.find(c=>c.name===cn);if(ce&&ce.tint)mat.color.copy(new THREE.Color(ce.tint)).lerp(new THREE.Color('#ffffff'),0.42);}catch(e){}
   }
-  if(un.skin==='clase'&&ROLES[un.role]){mat.color.copy(new THREE.Color(ROLES[un.role].color)).lerp(new THREE.Color('#ffffff'),0.30);}
-  if(un.team==='B'&&!presentation.preserveTexture){mat.color.lerp(new THREE.Color(TEAM_B),0.22);}
+  if(!nation&&un.skin==='clase'&&ROLES[un.role]){mat.color.copy(new THREE.Color(ROLES[un.role].color)).lerp(new THREE.Color('#ffffff'),0.30);}
+  if(!nation&&un.team==='B'&&!presentation.preserveTexture){mat.color.lerp(new THREE.Color(TEAM_B),0.22);}
   if(presentation.emissiveIntensity>0){
     mat.emissiveMap=mat.map;
     mat.emissive.copy(mat.color);
@@ -134,7 +140,8 @@ export function makeRealSoldier3(un){
   if(mesh.isSkinnedMesh)mesh.bind(skeleton,new THREE.Matrix4());
   tilt.add(mesh);
   const gun=makeGunAnchor(un);gun.position.set(0.14,0.62,-0.02);g.add(gun);
-  if(un.weapon===PATTERN_WEAPON_ID)attachPatternGun(un,gun,'partida');else{attachRealGun(un,gun);attachNationGunTint(un,gun);}
+  if(nation||un.weapon===PATTERN_WEAPON_ID)attachPatternGun(un,gun,'partida');else{attachRealGun(un,gun);attachNationGunTint(un,gun);}
+  if(nation){const lbl=makeRoleTeamLabel(un);if(lbl)g.add(lbl);}
   /* Mochila de rol, construida en código a la espalda (el frente del grupo
      es +X, por donde sale el arma): es lo que distingue a cada rol de un
      vistazo sobre la misma malla del IPA, igual que el arma de su rol. */

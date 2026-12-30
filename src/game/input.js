@@ -1,3 +1,4 @@
+import { secondaryWeaponId, kitText } from '../data/nation-kit.js';
 import { PISTOL, WEAPONS } from '../data/weapons.js';
 import { angleToFacing, cheb } from '../core/geometry.js';
 import { sfx } from '../core-and-audio.js';
@@ -60,14 +61,14 @@ export function boardTileClick(t){
      } else {
        if(!u||u.team!==G.turn){toast('Selecciona primero a uno de tus soldados.');return;}
        if(G.actionMode==='special'&&canSnipeSpecial(u)){useSpecial(u,clickedUnit);tutorialEvent('shoot',{ok:true,target:clickedUnit});return;}
-       if(G.actionMode==='pistol'){const ok=tryShoot(u,clickedUnit,PISTOL,null);tutorialEvent('shoot',{ok:ok!==false,target:clickedUnit});return;}
+       if(G.actionMode==='pistol'){const ok=tryShoot(u,clickedUnit,secondaryWeaponId(),null);tutorialEvent('shoot',{ok:ok!==false,target:clickedUnit});return;}
        const ok=tryShoot(u,clickedUnit,u.weapon,null);tutorialEvent('shoot',{ok:ok!==false,target:clickedUnit});return;
     }
   }
   if(clickedDeployed&&u){
     if(clickedDeployed.team!==G.turn){
       const w=WEAPONS[u.weapon];if(u.energy>=w.cost&&cheb(u,clickedDeployed)<=w.rng&&hasLOS(u,clickedDeployed)&&!smokeBlocksLOS(u,clickedDeployed)){spendEnergy(u,w.cost);clickedDeployed.hp-=w.dmg;log(u.role+' dispara a la torreta desplegada: −'+w.dmg+' PV.');if(clickedDeployed.hp<=0){clickedDeployed.alive=false;log('Torreta desplegada destruida.');}updateUI();draw();}
-      else toast(smokeBlocksLOS(u,clickedDeployed)?'Sin tiro: el humo M18 corta la línea de visión hasta la torreta.':'Torreta fuera de alcance o sin línea de visión.');
+      else toast(smokeBlocksLOS(u,clickedDeployed)?kitText('Sin tiro: el humo M18 corta la línea de visión hasta la torreta.'):'Torreta fuera de alcance o sin línea de visión.');
       return;
     }
   }
@@ -83,25 +84,25 @@ export function boardTileClick(t){
         : 'Tu dron averiado: '+dAt.hp+'/'+dAt.maxHp+' PV · le quedan '+dAt.movesLeft+' guiados esta ronda. Pega un soldado a él y pulsa «Guiar dron»; el Médico lo repara con su especial.');
       return;
     }
-    if(G.actionMode==='pistol'){tryShoot(u,dAt,PISTOL,null);return;}
+    if(G.actionMode==='pistol'){tryShoot(u,dAt,secondaryWeaponId(),null);return;}
     if(G.actionMode==='shoot'){tryShoot(u,dAt,u.weapon,null);return;}
     toast('Ese es el dron que escolta el rival ('+dAt.hp+' PV): pulsa «Disparar» y luego tócalo para intentar destruirlo. Si pisa la extracción del este, pierdes.');
     return;
   }
   const b=barrelAt(t.x,t.y);
   if(b&&u&&G.actionMode!=='move'){
-    const w=G.actionMode==='pistol'?WEAPONS[PISTOL]:WEAPONS[u.weapon];
+    const w=G.actionMode==='pistol'?WEAPONS[secondaryWeaponId()]:WEAPONS[u.weapon];
     if(u.energy>=w.cost&&cheb(u,t)<=w.rng&&hasLOS(u,t)&&!smokeBlocksLOS(u,t)){spendEnergy(u,w.cost);explodeBarrel(b,u.role);updateUI();draw();}
-    else toast(smokeBlocksLOS(u,t)?'Sin tiro: el humo M18 corta la línea de visión hasta el barril.':'Barril fuera de alcance de tu arma.');
+    else toast(smokeBlocksLOS(u,t)?kitText('Sin tiro: el humo M18 corta la línea de visión hasta el barril.'):'Barril fuera de alcance de tu arma.');
     return;
   }
   if(b&&u&&G.actionMode==='move'){toast('Para explotar el barril: pulsa «Disparar» y luego toca el barril. Hará 70 de daño en las casillas adyacentes.');return;}
   const obClicked=obAt(t.x,t.y);
   if(obClicked&&u&&u.team===G.turn&&(G.actionMode==='shoot'||G.actionMode==='pistol')){
     if(obClicked.type!=='crate'){toast('Esa cobertura no se puede destruir: es un muro o una estantería.');return;}
-    const w=G.actionMode==='pistol'?WEAPONS[PISTOL]:WEAPONS[u.weapon];
+    const w=G.actionMode==='pistol'?WEAPONS[secondaryWeaponId()]:WEAPONS[u.weapon];
     if(u.energy<w.cost){toast('Energía insuficiente para disparar.');return;}
-    if(smokeBlocksLOS(u,t)){toast('Sin tiro: el humo M18 corta la línea de visión hasta la caja.');return;}
+    if(smokeBlocksLOS(u,t)){toast(kitText('Sin tiro: el humo M18 corta la línea de visión hasta la caja.'));return;}
     if(cheb(u,t)>w.rng||!hasLOS(u,t)){toast('Caja fuera de alcance o sin línea de visión.');return;}
     spendEnergy(u,w.cost);obClicked.hp-=w.dmg;log(u.role+' dispara a la caja de ('+(t.x+1)+','+(t.y+1)+'): −'+w.dmg+' PV de cobertura.');
     if(obClicked.hp<=0){G.map.obstacles=G.map.obstacles.filter(o=>o!==obClicked);log('La caja queda destruida: esa cobertura ya no protege a nadie.');}

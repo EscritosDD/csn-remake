@@ -1,3 +1,7 @@
+import { ROLES } from '../data/roles.js';
+import { isNationWorld } from '../data/worlds.js';
+import { roleTeamShortLabel } from '../data/nation-kit.js';
+
 export const ROLE_SVG_ID={'Francotirador':'francotirador','Artillero':'artillero','Espía':'espia','Médico':'medico','Ingeniero':'ingeniero','Comando':'comando','Capitán':'capitan'};
 
 export let ARGON_DEFS='', ARGON_SYMBOLS={}, ARGON_READY=false;
@@ -34,6 +38,7 @@ export function buildSpriteSVG(svgId,skin,nation){
 export function spriteDataURI(svgId,skin,nation){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(buildSpriteSVG(svgId,skin,nation));}
 
 export function getSpriteImage(un){
+  if(isNationWorld())return null;
   if(!ARGON_READY)return null;
   const svgId=ROLE_SVG_ID[un.role];if(!svgId)return null;
   const key=un.role+'|'+un.skin+'|'+(un.skin==='nacion'&&un.nation?un.nation.id:'std');
@@ -54,12 +59,29 @@ export function buildSpriteStrip(){
      assets/ui/retrato_*.png: son archivos, así que la tira se dibuja
      al momento, sin esperar a que cargue el modelo 3D ni los SVG. */
   strip.innerHTML=ROLE_NAMES.map(r=>{
-    const cap='<figcaption><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+ROLES[r].color+';margin-right:5px"></span>'+r+'<small>'+roleLook(r).silueta+' · cuerpo '+BODIES[ROLES[r].body].name.toLowerCase()+'</small></figcaption>';
-    return '<figure class="sprite-cell"><img src="'+rolePortraitURL(r)+'" alt="Retrato del '+r+' ('+roleLook(r).silueta.toLowerCase()+')"/>'+cap+'</figure>';
+    const cap='<figcaption><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+ROLES[r].color+';margin-right:5px"></span>'+r+(isNationWorld()?'<small>cuerpo patrón Tripo · Antimaterial Barrett M82-Air</small>':'<small>'+roleLook(r).silueta+' · cuerpo '+BODIES[ROLES[r].body].name.toLowerCase()+'</small>')+'</figcaption>';
+    return '<figure class="sprite-cell"><img src="'+rolePortraitURL(r)+'" alt="Retrato del '+r+(isNationWorld()?' patrón':' ('+roleLook(r).silueta.toLowerCase()+')')+'"/>'+cap+'</figure>';
   }).join('');
 }
 
 export const SKIN_TONES=['#f6cfa0','#eebd8d','#dda06a','#b97e46','#8a5a30'];
+
+export function drawRoleTeamPill(un,cx,cy,S){
+  const label=roleTeamShortLabel(un.role,un.team);
+  const teamColor=un.team==='A'?'#4fdc6e':'#4f8fe0';
+  const roleColor=(ROLES[un.role]&&ROLES[un.role].color)||'#e8e4d8';
+  ctx.save();
+  ctx.font='800 '+Math.max(9,S*0.17)+'px Barlow, sans-serif';
+  const w=ctx.measureText(label).width+S*0.22,h=Math.max(13,S*0.26);
+  const x=cx-w/2,y=cy+S*0.34;
+  ctx.fillStyle='rgba(12,14,10,0.85)';
+  ctx.beginPath();ctx.roundRect(x,y,w,h,h/2);ctx.fill();
+  ctx.lineWidth=2;ctx.strokeStyle=teamColor;ctx.stroke();
+  ctx.fillStyle=roleColor;ctx.fillRect(x,y+2,4,h-4);
+  ctx.fillStyle='#f4f1e6';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(label,cx,y+h/2+0.5);
+  ctx.restore();
+}
 
 export function drawSoldier(un,S){
   const rx=un.alive&&un.dx!=null?un.dx:un.x, ry=un.alive&&un.dy!=null?un.dy:un.y;
@@ -81,7 +103,7 @@ export function drawSoldier(un,S){
   const nc=un.nation.colors, roleCol=ROLES[un.role].color, skin=SKIN_TONES[un.id%SKIN_TONES.length];
   const isNat=un.skin==='nacion';
   const uniCol=isNat?nc[0]:SKINS.estandar.uniform, helmetCol=isNat?nc[2]:SKINS.estandar.helmet, bandCol=isNat?nc[1]:'#3e4630';
-  const lk2=roleLook(un.role);
+  const lk2=isNationWorld()?{s:[1,1,1]}:roleLook(un.role);
   const bulky=1; /* el ancho de cada rol lo da la escala de silueta de abajo, no una constante por pieza */
   ctx.save();
   if(un.invisible)ctx.globalAlpha=.45;
@@ -134,6 +156,7 @@ export function drawSoldier(un,S){
       rr(cx-26,feetY+8,52,15,7);ctx.fillStyle='rgba(10,10,8,.66)';ctx.fill();
       ctx.fillStyle='#fff';ctx.font='700 10.5px Barlow';ctx.textAlign='center';ctx.fillText('SIN ⚡',cx,feetY+19);ctx.textAlign='left';
     }
+    if(isNationWorld())drawRoleTeamPill(un,cx,cy,S);
     return;
   }
   const sprImg=getSpriteImage(un);
@@ -227,7 +250,7 @@ export function drawSoldier(un,S){
   ctx.beginPath();ctx.arc(cx+S*.3*bulky,cy+S*.13,S*.085,0,7);ctx.stroke();
   /* arma con volumen, apuntando al enemigo más cercano */
   ctx.save();ctx.translate(cx,cy+S*.17);ctx.rotate(ang);
-  const wcat=WEAPONS[un.weapon].cat;
+  const wcat=isNationWorld()?'Francotirador':WEAPONS[un.weapon].cat;
   const gl=wcat==='Francotirador'?S*.5:(wcat==='Ametralladoras'||wcat==='Lanzacohetes')?S*.44:(wcat==='Escopetas')?S*.34:S*.37;
   if(wcat==='Lanzacohetes'){
     rr(S*.02,-S*.075,gl*1.08,S*.15,5);ctx.fillStyle=lg(0,-S*.075,0,S*.075,[[0,'#6d8140'],[.5,'#4a5d23'],[1,'#33431a']]);ctx.fill();
@@ -353,4 +376,5 @@ export function drawSoldier(un,S){
     rr(cx-26,feetY+8,52,15,7);ctx.fillStyle='rgba(10,10,8,.66)';ctx.fill();
     ctx.fillStyle='#fff';ctx.font='700 10.5px Barlow';ctx.textAlign='center';ctx.fillText('SIN ⚡',cx,feetY+19);ctx.textAlign='left';
   }
+  if(isNationWorld())drawRoleTeamPill(un,cx,cy,S);
 }

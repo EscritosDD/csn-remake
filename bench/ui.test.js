@@ -65,7 +65,7 @@ test('la primera partida usa un HUD guiado y el registro es compacto', () => {
 test('el retrato usa la piel y el personaje reales, y se actualiza tras el recorte', () => {
   assert.match(html, /export function portraitKey\(role,char,skin,nation\)/);
   assert.match(html, /rolePortraitURL\(u\.role,u,skin,\{nation:nation,authored:true\}\)/);
-  assert.match(html, /renderRealSprite\(u,\{authored:!!o\.authored\}\)/);
+  assert.match(html, /renderRealSprite\(u,\{authored:isNationWorld\(\)\|\|!!o\.authored\}\)/);
   assert.match(html, /charTexture\|\|char\.texture/);
   assert.doesNotMatch(html, /charMesh/);
   assert.match(html, /el\.dataset\.portraitKey!==pkey\)return/);
@@ -299,7 +299,7 @@ test('los retratos 2D del original están en assets/ui/portraits y se usan antes
   for (const [, name, file] of entries) {
     assert.ok(fs.existsSync(path.join(root, 'assets', 'ui', file)), 'falta el retrato de ' + name + ': assets/ui/' + file);
   }
-  assert.match(shell, /if\(cname&&CHAR_PORTRAIT\[cname\]\)/);
+  assert.match(shell, /if\(!isNationWorld\(\)&&cname&&CHAR_PORTRAIT\[cname\]\)/);
   assert.ok(shell.indexOf('CHAR_PORTRAIT[cname]') < shell.indexOf('REAL.ready'), 'el retrato 2D debe comprobarse antes del render 3D');
 });
 

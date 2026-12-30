@@ -6,6 +6,7 @@ import { makeRealSoldier3 } from './soldiers.js';
 import { CLIPLIB, sampleClipQuat, driveClipSoldier } from './clips.js';
 import { driveRealSoldier } from './retarget.js';
 import { fitSpriteGun } from './gun-pose.js';
+import { isNationWorld } from '../data/worlds.js';
 
 export const REAL_SPRITES={renderer:null,scene:null,camera:null,failed:false,cache:{}};
 
@@ -17,7 +18,7 @@ export function realSpriteUnit(role,weapon,skin,nation,char){
   const r=ROLES[role];if(!r)return null;
   const body=BODIES[r.body]||BODIES.medio;
   const tex=(char&&(char.charTexture||char.texture))||'';
-  return {id:700+ROLE_NAMES.indexOf(role),team:'A',role:role,weapon:weapon||r.weapons[0],skin:skin||'nacion',nation:nation||NATIONS[0],x:0,y:0,dx:0,dy:0,hp:body.hp,maxHp:body.hp,energy:body.energy,maxEnergy:body.energy,alive:true,invisible:false,body:r.body,facing:0,charKey:characterKey(char),charName:char?char.name:role,charTexture:tex,patternBody:(char&&char.patternBody)||''};
+  return {id:700+ROLE_NAMES.indexOf(role),team:'A',role:role,weapon:isNationWorld()?'csn_m82_barrett':(weapon||r.weapons[0]),skin:skin||'nacion',nation:nation||NATIONS[0],x:0,y:0,dx:0,dy:0,hp:body.hp,maxHp:body.hp,energy:body.energy,maxEnergy:body.energy,alive:true,invisible:false,body:r.body,facing:0,charKey:characterKey(char),charName:char?char.name:role,charTexture:isNationWorld()?'':tex,patternBody:isNationWorld()?'francotirador':((char&&char.patternBody)||'')};
 }
 
 export function initRealSpriteRenderer(){
@@ -93,7 +94,7 @@ export function renderRealSprite(un,opts){
   if(!REAL.ready||!initRealSpriteRenderer())return null;
   let grp=null;
   try{
-    if(opts.authored)grp=makeRealSoldier3(un);
+    if(opts.authored||isNationWorld()||un.patternBody)grp=makeRealSoldier3(un);
     else{
       const _fb=window.__forceBaseModel;window.__forceBaseModel=true;
       try{grp=makeRealSoldier3(un);}finally{window.__forceBaseModel=_fb;}
@@ -101,7 +102,7 @@ export function renderRealSprite(un,opts){
     /* Fuera el disco de bando, el anillo de energía y el anillo de
        selección: en la vista clásica los dibuja el propio tablero bajo
        los pies del sprite, igual que hacía con los de Argon. */
-    const hideDisc=()=>{const ud=grp.userData;if(ud.baseMesh)ud.baseMesh.visible=false;if(ud.contactSh)ud.contactSh.visible=false;if(ud.baseChev)ud.baseChev.visible=false;if(ud.segs)ud.segs.forEach(s=>{s.visible=false;});if(ud.selRing)ud.selRing.visible=false;};
+    const hideDisc=()=>{grp.traverse(o=>{if(o.userData&&o.userData.isRoleTeamLabel)o.visible=false;});const ud=grp.userData;if(ud.baseMesh)ud.baseMesh.visible=false;if(ud.contactSh)ud.contactSh.visible=false;if(ud.baseChev)ud.baseChev.visible=false;if(ud.segs)ud.segs.forEach(s=>{s.visible=false;});if(ud.selRing)ud.selRing.visible=false;};
     hideDisc();
     /* Postura de la foto: el fotograma de apunte del clip de su arma,
        con el arma encajada en las manos de esa postura. Si los clips

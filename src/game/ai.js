@@ -1,3 +1,4 @@
+import { secondaryWeaponId } from '../data/nation-kit.js';
 import { WEAPONS, PISTOL } from '../data/weapons.js';
 import { cheb, dist, angleToFacing } from '../core/geometry.js';
 import { rng } from '../core/rng.js';
@@ -318,7 +319,7 @@ export function aiUnitAct(u){
       let shots=0;
       const maxShots=(G.round===1&&w.rng>=8)?1:3;
       while(target&&u.energy>=w.cost&&shots<maxShots){if(!tryShoot(u,target,u.weapon,null))break;shots++;if(!target.alive)target=pickShootTarget();}
-      if(u.energy>=1&&target&&cheb(u,target)<=3&&u.energy<w.cost)tryShoot(u,target,PISTOL,null);
+      if(u.energy>=1&&target&&cheb(u,target)<=3&&u.energy<w.cost)tryShoot(u,target,secondaryWeaponId(),null);
       if(u.alive&&u.energy>=3&&shots===0&&!u.overwatch&&!u.stunned&&!lateStall&&rng()<(G.round===1?0.5:0.75)){u.energy-=3;u.overwatch=true;log('IA: '+u.role+' se queda en vigilancia.');}
       res();
     },420);

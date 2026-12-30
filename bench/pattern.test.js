@@ -82,11 +82,14 @@ test('catálogo de Nación con cuerpo patrón y arma equipable por rol', async (
   const { PATTERN_CAST, OWN_CAST } = await import('../src/data/cast.js');
   const { ROLES } = await import('../src/data/roles.js');
   const { CSN_WEAPONS, CSN_WEAPON_MESH_FILE } = await import('../src/data/weapons-csn.js');
-  assert.equal(PATTERN_CAST.length, 1);
-  assert.equal(PATTERN_CAST[0].role, 'Francotirador');
-  assert.equal(PATTERN_CAST[0].patternBody, 'francotirador');
-  assert.equal(PATTERN_CAST[0].weapon, 'csn_m82_barrett');
-  assert.equal(OWN_CAST.length, 18, 'la provisional del resto de roles se conserva');
+  assert.equal(PATTERN_CAST.length, 7, 'una tropa patrón por rol');
+  assert.deepEqual(PATTERN_CAST.map(c => c.role).sort(), Object.keys(ROLES).sort());
+  for (const entry of PATTERN_CAST) {
+    assert.equal(entry.patternBody, 'francotirador', entry.name);
+    assert.equal(entry.weapon, 'csn_m82_barrett', entry.name);
+    assert.equal(entry.defaultWeapon, 'csn_m82_barrett', entry.name);
+  }
+  assert.equal(OWN_CAST.length, 0, 'sin genéricos sobre cuerpos IPA en Nación');
   assert.equal(CSN_WEAPON_MESH_FILE['csn_m82_barrett'], 'csn_m82_barrett');
   const { ARMAS_PROPIAS_BY_ID } = await import('../src/data/armas-propias.js');
   assert.equal(ARMAS_PROPIAS_BY_ID['csn_m82_barrett'].name, 'Antimaterial Barrett M82-Air');

@@ -41,7 +41,7 @@ function cargarPreferencias(raw) {
     LS_CHARS: 'csn_chars_v1',
     lsGet: () => raw,
     charsForRole: role => role === 'Francotirador'
-      ? [{ name: 'Lobo', key: 'own:Lobo' }]
+      ? [{ name: 'Francotirador patrón', key: 'patron:francotirador' }]
       : [],
     JSON
   };
@@ -55,7 +55,8 @@ function capturarLog(msg) {
   const ctx = {
     G: { round: 3 },
     $: () => ({ prepend: d => { salida = d.innerHTML; } }),
-    document: { createElement: () => ({ innerHTML: '' }) }
+    document: { createElement: () => ({ innerHTML: '' }) },
+    kitText: msg => String(msg)
   };
   vm.createContext(ctx);
   vm.runInContext(fnLog + '\nthis.log = log;', ctx);
@@ -68,8 +69,9 @@ test('loadChars descarta nombres inyectados en localStorage', () => {
 });
 
 test('loadChars conserva solo nombres y claves del catalogo', () => {
-  assert.deepEqual(cargarPreferencias('{"Francotirador":"Lobo","Espia":"Sombra"}'), { Francotirador: 'Lobo' });
-  assert.deepEqual(cargarPreferencias('{"Francotirador":"own:Lobo"}'), { Francotirador: 'own:Lobo' });
+  assert.deepEqual(cargarPreferencias('{"Francotirador":"Francotirador patrón","Espia":"Sombra"}'), { Francotirador: 'Francotirador patrón' });
+  assert.deepEqual(cargarPreferencias('{"Francotirador":"patron:francotirador"}'), { Francotirador: 'patron:francotirador' });
+  assert.deepEqual(cargarPreferencias('{"Francotirador":"Lobo"}'), {}, 'preferencias del reparto genérico retirado se descartan');
 });
 
 test('loadChars ignora JSON que no sea un objeto', () => {
