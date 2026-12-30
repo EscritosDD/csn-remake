@@ -12,6 +12,7 @@ import { STEP_META, AUX_LABELS, AUX_HINTS } from '../data/ui-copy.js';
 import { lsGet, lsSet } from '../core/storage.js';
 import { LS_WORLD, WORLD_ORIGINAL, WORLD_NATION, getWorldMode, setWorldMode, isNationWorld } from '../data/worlds.js';
 import { loadNationLiveState, nationLiveChipText } from '../game/nation-live.js';
+import { hideNationLiveView } from './nation-live-ui.js';
 import { nationAiWeaponForRole, nationLoadoutSet, nationLoadoutWeapon, nationWeaponsForRole } from '../data/nation-weapons.js';
 import { weaponProgressInfo } from '../game/weapon-progress.js';
 import { REAL } from '../render3d/assets-real.js';
@@ -219,6 +220,7 @@ export function enterWorld(mode){
   if(menuArea)menuArea.style.display='block';
   hideCampaignView();
   hideStoryView();
+  hideNationLiveView();
   if(typeof buildArsenal==='function')buildArsenal();
   if(typeof renderBarracks==='function')renderBarracks();
   if(typeof window!=='undefined'&&window.__csnTroopCards&&window.__csnTroopCards.render)window.__csnTroopCards.render();
@@ -273,8 +275,10 @@ export function renderNationChip(){
   const chip=$('#nationChip');
   if(!myNation){chip.style.display='none';return;}
   const wins=+(lsGet(LS_WINS)||0);
-  const liveTxt=isNationWorld()?nationLiveChipText(loadNationLiveState(),myNation.id):'';
-  const liveHtml=liveTxt?'<span style="color:var(--muted);font-size:12px" title="Estado diario de tu nación (prototipo simulado)">· '+liveTxt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</span>':'';
+  const liveState=isNationWorld()?loadNationLiveState():null;
+  const liveTxt=liveState?nationLiveChipText(liveState,myNation.id):'';
+  const liveTitle=liveState?(liveState.simulated===false?'Parte diario de naciones vivas: temperatura de las capitales, fuente Open-Meteo':'Parte diario de naciones vivas: respaldo simulado, sin datos reales hoy'):'';
+  const liveHtml=liveTxt?'<span style="color:var(--ink);font-size:14px" title="'+liveTitle+'">· '+liveTxt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</span>':'';
   chip.style.display='flex';
   chip.innerHTML=flagArtHTML(myNation,true)+emblemHTML(myNation)+'<span title="'+(myNation.pers?myNation.pers.name+': '+myNation.pers.desc:'')+'">'+myNation.name+'</span><span class="mono" style="color:var(--amber);font-size:13px" title="Victorias en Guerra de Naciones">★ '+wins+'</span><span class="mono" style="color:var(--ink);font-size:13px" title="Monedas de CSN">🪙 '+coinsGet()+'</span>'+liveHtml;
 }
@@ -317,7 +321,7 @@ export function showScreen(id){
   if(typeof buildDemo==='function')buildDemo();
   document.querySelectorAll('#mainTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===id.replace('scr-','')));
   if(id!=='scr-play'||$('#setupArea')?.style.display!=='block')hideCampaignView();
-  if(id!=='scr-play')hideStoryView();
+  if(id!=='scr-play'){hideStoryView();hideNationLiveView();}
   if(id==='scr-world'){applyNationTheme(null);setStep('world');}
   else if(id==='scr-nation')setStep('nation');
   else if(id==='scr-play')setStep($('#setupArea')?.style.display==='block'?'squad':(G&&!G.over?'battle':'mode'));
@@ -369,6 +373,7 @@ export function renderCampaignPanel(){
 function menuSiblings(){return Array.prototype.slice.call(document.querySelectorAll('#menuArea > .grid3, #menuArea > .panel, #menuArea > .menu-dossier, #origMenu, #demoSlotPlay'));}
 
 export function showCampaignView(){
+  hideNationLiveView();
   const hub=document.getElementById('campaignHub');if(!hub)return;
   menuSiblings().forEach(el=>{el.dataset.csnPrevDisplay=el.style.display;el.style.display='none';});
   hub.style.display='block';
@@ -386,6 +391,7 @@ export function hideCampaignView(){
 }
 
 export function showStoryView(){
+  hideNationLiveView();
   const hub=document.getElementById('storyHub');if(!hub)return;
   menuSiblings().forEach(el=>{el.dataset.csnPrevDisplay=el.style.display;el.style.display='none';});
   hub.style.display='block';
@@ -437,6 +443,7 @@ export function openSetup(mode,missionIdx){
   if(mode==='dominacion'){/* mapa y formato libres, objetivo fijo */}
   hideCampaignView();
   hideStoryView();
+  hideNationLiveView();
   $('#menuArea').style.display='none';$('#gameArea').style.display='none';$('#setupArea').style.display='block';
   document.body.dataset.state='setup';
   const titles={eliminacion:'Eliminación',baliza:'Captura de baliza',guerra:'Guerra de Naciones',dominacion:'Dominación',campana:'Campaña · Operación Londres',tutorial:'Instrucción de Dave',escolta:'Escolta del dron'};

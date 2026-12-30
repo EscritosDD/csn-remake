@@ -170,6 +170,11 @@
             <p>La Gran Guerra en cinco simulaciones de estudio: nota histórica, dirección musical y paquetes al cerrar capítulos y era.</p>
             <div class="mode-meta">6 eras · primera era completa · progreso guardado</div><button class="btn olive" id="storyOpenBtn" type="button">Entrar en la academia</button>
           </div>
+          <div class="mode-card nation-live-entry" data-modecard="naciones-vivas" data-world-nation-only>
+            <span class="tag">Parte diario · capitales</span><h3>Naciones vivas</h3>
+            <p>El tiempo de hoy en las doce capitales mueve un poco la moral, la puntería o el daño de cada nación. Consulta el parte del día, su efecto y su fuente.</p>
+            <div class="mode-meta">12 naciones · efecto pequeño y simétrico</div><button class="btn olive" id="nationLiveOpenBtn" type="button">Ver el parte de hoy</button>
+          </div>
         <div class="guerra-banner mode-card" id="guerraCard" data-world-nation-only>
           <div><span class="tag" id="guerraTag">Evento · Sáb y Dom</span><h3>Guerra de Naciones</h3><p id="guerraDesc">Captura de baliza por tu nación contra una nación rival controlada por la IA.</p><div id="guerraScore" class="statline"></div></div>
           <div class="guerra-actions"><div id="guerraLock" style="display:none"><p class="sub">Abre el sábado a las 00:00</p><div class="countdown" id="guerraCountdown">—</div></div><button class="btn olive" id="guerraBtn" data-start="guerra">Luchar por mi nación</button></div>
@@ -211,6 +216,7 @@
         <div class="campaign-list" id="campaignList"></div>
       </div>
       <div class="story-hub" id="storyHub" data-world-nation-only style="display:none"></div>
+      <div class="nation-live-hub" id="nationLiveHub" data-world-nation-only style="display:none"></div>
     </div>
 
     <!-- SETUP -->

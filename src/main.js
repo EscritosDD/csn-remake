@@ -22,6 +22,7 @@ import { TUTORIAL_MISSION, TUTORIAL_STEPS, radioLines, campaignStars, missionByI
 import { activeOriginalMission } from './ui/ui-shell.js';
 import { wireCampaignUI, renderTutorialStep, hideTutorialStep, tutorialHint, renderCampaignRadio, showMissionBriefing } from './ui/campaign-ui.js';
 import { showStoryHub, wireStoryUI } from './ui/story-ui.js';
+import { showNationLivePanel, wireNationLiveUI } from './ui/nation-live-ui.js';
 import { openPackFlow } from './ui/pack-opening.js';
 import { storyCanPlay, storyChapterById } from './game/story-progress.js';
 import { configureTutorial, startTutorial as startTutorialFlow, skipTutorial, replayTutorial, tutorialAdvance, tutorialEvent, tutorialCheck, isTutorialActive, tutorialStep, tutorialIndex, LS_TUTORIAL } from './game/tutorial.js';
@@ -358,6 +359,8 @@ wireUI({get G(){return G;},TUT_TEXTS,tutShow,tutHide});
 loadWorldMode();buildNationGrid();buildArsenal();
 wireCampaignUI({getMission:()=>activeOriginalMission()||TUTORIAL_MISSION,getProgress:loadCampaign,saveCampaign,renderCampaignPanel,showCampaignView,hideCampaignView,showModal,closeModal,deployMission:deployCampaignMission,audio:auVoice,toast,startTutorial,skipTutorial,replayTutorial:startTutorial,tutorialAdvance});
 wireStoryUI({deployChapter:deployStoryChapter});
+wireNationLiveUI({getMyNation:()=>myNation,onState:()=>renderNationChip()});
+window.__csnNationLivePanel=showNationLivePanel;
 window.__csnStoryDeploy=deployStoryChapter;
 window.__csnStoryHub=showStoryHub;
 window.__csnStoryOpenPack=type=>{openPackFlow(type,()=>{backToMenu();showStoryHub();});};
