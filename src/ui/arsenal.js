@@ -61,6 +61,7 @@ function arOwnWeaponCardHTML(weapon){
   return '<article class="catalog-card own-weapon-card metal-'+arEsc(info.metal)+'" data-weapon-id="'+arEsc(weapon.id)+'">'+
     '<header><span class="tag own-weapon-role">'+arEsc(weapon.role)+'</span><span class="catalog-count">'+arEsc(weapon.slot)+' · '+arEsc(weapon.cat)+'</span></header>'+
     '<figure class="own-weapon-art"><img src="'+arEsc(art.thumbPath)+'" width="480" height="359" alt="Arte de '+arEsc(weapon.name)+'" loading="lazy" decoding="async"/><figcaption><span>'+arEsc(artBadge)+'</span><b>'+arEsc(tierName)+'</b></figcaption></figure>'+
+    (weapon.id==='csn_m82_barrett'?arCard3dBox({kind:'weapons',key:weapon.id,file:weapon.id,label:'Antimaterial Barrett M82-Air · 5 estrellas · nivel 100',pattern:true,inspect:true},weapon.id)+'<p class="note sub">Modelo 3D patrón en LOD alto: Antimaterial Barrett M82-Air al máximo, 5 estrellas y nivel 100. El arte 2D del peldaño suprema se conserva en la colección.</p>':'')+
     '<div class="card-body"><div class="own-weapon-title"><h3>'+arEsc(weapon.name)+'</h3><span class="own-weapon-stars" aria-label="'+info.stars+' estrellas">'+stars+'</span></div>'+
     '<p class="own-weapon-desc">'+arEsc(weapon.desc)+'</p>'+
     '<div class="wstats own-weapon-stats"><div><b>'+weapon.dmg+'</b><span>Daño</span></div><div><b>'+weapon.rng+'</b><span>Alcance</span></div><div><b>'+weapon.cost+' ⚡</b><span>Coste</span></div><div><b>+'+Math.round(info.bonus*100)+' %</b><span>Bonus</span></div></div>'+

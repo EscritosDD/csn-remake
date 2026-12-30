@@ -1,7 +1,7 @@
 import { ARMAS_PROPIAS_ART } from './armas-propias-manifest.js';
 
 const ROWS=[
-['csn_m82_barrett','M82 Barrett','Francotirador','Principal','Francotirador',100,10,5,'Antimaterial de un solo golpe que castiga cualquier asomo lejano, a cambio de devorar energía.'],
+['csn_m82_barrett','Antimaterial Barrett M82-Air','Francotirador','Principal','Francotirador',100,10,5,'Antimaterial de un solo golpe que castiga cualquier asomo lejano, a cambio de devorar energía.'],
 ['csn_awm_charger','AWM Charger','Francotirador','Principal','Francotirador',72,10,4,'Cerrojo clásico para cerrar pasillos largos con un disparo medido y sin prisas.'],
 ['csn_vss_vintorez','VSS Vintorez','Francotirador','Principal','Francotirador',54,8,3,'Semiautomático contenido para enlazar tiros de apoyo desde la segunda línea.'],
 ['csn_m200_intervention','M200 Intervention','Francotirador','Principal','Francotirador',70,10,4,'Precisión de largo alcance pensada para decidir duelos de francotiradores.'],

@@ -1,5 +1,5 @@
 import { lsGet, lsSet } from '../core-and-audio.js';
-import { CAST_TEXTURE_FILE, OWN_CAST, ORIG_CAST } from '../data/cast.js';
+import { CAST_TEXTURE_FILE, OWN_CAST, ORIG_CAST, PATTERN_CAST } from '../data/cast.js';
 import { isOriginalWorld, isNationWorld } from '../data/worlds.js';
 
 export const LS_CHARS='csn_chars_v1';
@@ -21,7 +21,7 @@ export const ROLE_BODY={'Francotirador':'Soldier_Light','Artillero':'Soldier_Hea
 export function charsForRole(role,origOnly){
   const orig=ORIG_CAST.filter(c=>c.play&&c.role===role).map(c=>Object.assign({},c,{texture:CAST_TEXTURE_FILE[c.name]||''}));
   if(origOnly||isOriginalWorld())return orig;
-  if(isNationWorld())return OWN_CAST.filter(c=>c.role===role);
+  if(isNationWorld())return PATTERN_CAST.filter(c=>c.play&&c.role===role).concat(OWN_CAST.filter(c=>c.role===role));
   return orig;
 }
 
@@ -29,7 +29,9 @@ export function characterForRole(role,slot,origOnly){
   const opts=charsForRole(role,origOnly);if(!opts.length)return null;
   const prefs=(typeof CHAR_PREFS!=='undefined'&&CHAR_PREFS)?CHAR_PREFS:{};
   const chosen=opts.find(c=>c.name===prefs[role]||c.key===prefs[role]);
-  return chosen||opts[slot%opts.length];
+  if(chosen)return chosen;
+  if(opts[0]&&opts[0].pattern)return opts[0];
+  return opts[slot%opts.length];
 }
 
 export function characterKey(ch){return ch?(ch.key||((ch.own?'own:':'original:')+ch.name)):'';}

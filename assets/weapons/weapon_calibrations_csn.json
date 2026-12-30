@@ -50,5 +50,57 @@
    -0.062295
   ],
   "muzzleSource": "meshBoundsMaxX"
+ },
+ "csn_m82_barrett": {
+  "scale": 0.72,
+  "targetLength": 0.72,
+  "meshPivot": [
+   0,
+   0,
+   0
+  ],
+  "gripOffset": [
+   0,
+   0,
+   -0.06
+  ],
+  "supportOffset": [
+   0.3,
+   0,
+   -0.03
+  ],
+  "sourceBounds": {
+   "min": [
+    -0.25,
+    -0.108,
+    -0.198
+   ],
+   "max": [
+    0.75,
+    0.108,
+    0.114
+   ]
+  },
+  "sourceDims": [
+   1.0,
+   0.216,
+   0.312
+  ],
+  "forwardAxis": [
+   1,
+   0,
+   0
+  ],
+  "muzzleDir": [
+   1,
+   0,
+   0
+  ],
+  "muzzlePos": [
+   0.75,
+   0,
+   0
+  ],
+  "muzzleSource": "meshBoundsMaxX"
  }
 }

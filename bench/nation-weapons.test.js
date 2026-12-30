@@ -177,7 +177,7 @@ test('configurador: tarjeta y selector con las 15 armas, arte y peldaño', () =>
     BODIES: { ligero: { name: 'Ligero', hp: 200, energy: 12, moveCost: 1 } },
     WEAPONS, portraitURL: () => 'assets/ui/retrato_francotirador.png', weaponURL: () => null
   });
-  assert.match(card, /M82 Barrett/);
+  assert.match(card, /Antimaterial Barrett M82-Air/);
   assert.match(card, /assets\/armas-propias-mini\/csn_m82_barrett\/(star1-bronce|estandar)\.webp/);
   assert.match(card, /1★ Bronce/);
   assert.doesNotMatch(card, /csn_m82_barrett</);

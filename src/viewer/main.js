@@ -9,6 +9,7 @@ import { openInspector } from './inspector.js';
 import { originalWeaponProfile, WEAPONS_ORIGINAL, weaponFileForRef, positionGunFlash } from '../render3d/assets-weapons.js';
 import { DEPLOYABLES } from '../data/deployables.js';
 import { auWeaponFile, auVoice } from '../core-and-audio.js';
+import { PATTERN_CAST } from '../data/cast.js'; import { loadPatternModel, makePatternGunHolder, attachPatternViewerGun, PATTERN_WEAPON_ID } from '../render3d/assets-pattern.js';
 import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_OVERRIDE, VIEWER_BODY_ROLE, VIEWER_CARD_PRESENTATION, createBodyLoader } from './body-loader.js';
 (function(){ const stage=document.getElementById('viewerCanvas'); if(!stage||typeof THREE==='undefined')return;
   const status=document.getElementById('viewerStatus'); const zoomControl=document.getElementById('viewerZoom'); const texturePreview=document.getElementById('viewerTexture');
@@ -24,20 +25,21 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
         rigPose:!!character.rigPose||!!bodyRole||(!bodyFile&&!bodyRole),
         canGrip:!!character.rigPose||!!bodyRole||!!bodyFile||(!bodyFile&&!bodyRole),
         outfit:VIEWER_CAST_TEXTURE[character.name]||'', file:bodyFile||(bodyRole?ROLE_MODEL_FILES[bodyRole]+'.obj':'soldier.obj') }; }),
+    ...PATTERN_CAST.map(character=>({ key:character.key,label:character.label,name:character.name,role:character.role,bio:character.bio||'',own:true,pattern:true,patternBody:character.patternBody,body:character.body,bodyFile:'',bodyRole:'',rigPose:true,canGrip:true, outfit:'',weapon:character.weapon,defaultWeapon:character.defaultWeapon,file:'assets/patron/francotirador-alto.csnm' })),
     ...OWN_CAST.map(character=>{ const body=character.body; const bodyFile=VIEWER_BODY_FILE[body]||''; const bodyRole=VIEWER_BODY_ROLE[body]||''; return {
         key:'own:'+character.name, label:character.name,name:character.name,role:character.role,bio:character.bio||'', own:true,
         body,bodyFile,bodyRole, rigPose:!!bodyRole, canGrip:true, outfit:'',
         file:bodyFile||(bodyRole?ROLE_MODEL_FILES[bodyRole]+'.obj':'soldier.obj') }; }) ]; viewerCharacters.forEach(entry=>{
     const variants=VIEWER_BODY_SKINS[entry.body]||[]; const ordered=entry.outfit
       ?[entry.outfit,...variants.filter(file=>file!==entry.outfit)] :variants; entry.skins=ordered.map((file,index)=>({
-      key:'cast:'+file,label:'Skin '+String(index+1).padStart(2,'0')+' · '+file })); });   const viewerWeaponFiles=[
+      key:'cast:'+file,label:'Skin '+String(index+1).padStart(2,'0')+' · '+file })); if(entry.pattern)entry.skins=[{key:'patron',label:'Ghillie patrón'}]; });   const viewerWeaponFiles=[
     'AssaultRifle','Rifle','Pistol','SniperRifle_weapon','Shotgun','RPG','Crossbow', 'SledgeHammer','Uzi','Revolver','RiotShotgun','M95','LightMachineGun','Molotov',
     'Knife','Katana','WoodAxe','MP5K','Chainsaw','Minigun','BaseballBat_SOURCE', 'SpikedClub_weapon','FragGrenade' ]; const viewerPropFiles=DEPLOYABLES; function abilityCardHTML(ability){
     const obj=ability.obj?ABILITY_OBJECTS[ability.obj]:null; const objLine=obj ?'<br><span class="sub">Objeto: '+obj.name+'. '+(obj.model
         ?'<button type="button" data-viewer-prop="'+obj.model+'" style="text-decoration:underline;cursor:pointer">Ver en 3D</button> · '+obj.note :obj.note)+'</span>' :'';
     return '<div class="ab-card on" style="display:flex;gap:8px;align-items:center;text-align:left"><img src="assets/ui/ability/'+ability.icon+'.png" alt="" style="width:34px;height:34px;flex:none"/><span><b>'+ability.n+'</b><br><small>'+ability.d+objLine+'</small></span></div>';
   }; function renderViewerAbilities(entry){ const box=document.getElementById('viewerAbilities'); if(!box)return;
-    if(entry&&entry.own){box.innerHTML='<p class="sub" style="margin:0">Representación genérica provisional por rol: sin habilidades del original.</p>';return;}
+    if(entry&&entry.pattern){box.innerHTML='<p class="sub" style="margin:0">Cuerpo patrón de Nación con su Antimaterial Barrett M82-Air: sin habilidades del original.</p>';return;} if(entry&&entry.own){box.innerHTML='<p class="sub" style="margin:0">Representación genérica provisional por rol: sin habilidades del original.</p>';return;}
     if(!entry||!entry.name){box.innerHTML='';return;}; const list=CHARACTER_ABILITIES[entry.name]; if(list===undefined){box.innerHTML='';return;}; if(!list.length){
       box.innerHTML='<p class="sub" style="margin:0"><b>Habilidades:</b> el Capitán tenía una selección aparte de habilidades de comandante; las concretas no están en el material legible del original.</p>';
       return; }; box.innerHTML='<p class="sub" style="margin:0 0 6px"><b>Habilidades del original:</b></p>'+list.map(abilityCardHTML).join('');
@@ -144,11 +146,12 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
     if(list){list.innerHTML='';entries.forEach(entry=>{const button=document.createElement('button');button.type='button';button.textContent=entry.label;button.classList.toggle('on',viewer.name===entry.key);button.onclick=()=>selectModel(viewer.kind,entry.key);list.appendChild(button);});}
   }; function showModelInfo(kind,key){
     const entry=kind==='roles'?viewerCharacters.find(item=>item.key===key):kind==='props'?viewerPropFiles.find(item=>item.key===key)
+      :key===PATTERN_WEAPON_ID?{label:'Antimaterial Barrett M82-Air · 5 estrellas · nivel 100',name:'Antimaterial Barrett M82-Air',file:key,orig:null,pattern:true}
       :viewerWeaponFiles.includes(key)?{label:(WEAPONS_ORIGINAL[key]||{}).name||key,name:(WEAPONS_ORIGINAL[key]||{}).name||key,file:key,orig:WEAPONS_ORIGINAL[key]||null}:null;
     if(!entry)throw new Error('El modelo seleccionado no pertenece al catálogo del visor.');
     const nameEl=document.getElementById('viewerName'),descEl=document.getElementById('viewerDescription'),assetEl=document.getElementById('viewerAssetInfo');
     if(nameEl)nameEl.textContent=entry.name||entry.label;
-    if(descEl)descEl.textContent=kind==='roles'?('Rol: '+(entry.role||'—')+'. '+(entry.bio||'')+(entry.own?' Representación genérica provisional por rol hasta el modelo definitivo de CSN.':''))
+    if(descEl)descEl.textContent=kind==='roles'?('Rol: '+(entry.role||'—')+'. '+(entry.bio||'')+(entry.pattern?' Cuerpo patrón de Nación.':entry.own?' Representación genérica provisional por rol hasta el modelo definitivo de CSN.':''))
       :kind==='props'?(entry.note||'Objeto del original extraído de sus assetbundles.')
       :entry.orig?(entry.orig.cat+' · Roles: '+entry.orig.roles+' · '+entry.orig.dims[0]+' × '+entry.orig.dims[1]+' × '+entry.orig.dims[2]+(entry.orig.uses.length?(' · Usada por: '+entry.orig.uses.join(', ')):''))
       :'Malla y textura del arsenal · '+entry.file+'.obj';
@@ -221,7 +224,13 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
     spin.rotation.y=Math.PI/2; model.add(spin); const tilt=new THREE.Group(); tilt.rotation.x=-Math.PI/2; spin.add(tilt);
     mesh.scale.setScalar(0.95); tilt.add(mesh); poseViewerRest(model,idleForWeapon(viewer.weapon||''),0);
     model.userData.gripUnit={role:entry.role,weapon:viewer.weapon||''}; return model; }
-  async function makeViewerOriginal(entry,skin){ let source=null,bodyGeo=null; if(entry.bodyFile){ bodyGeo=await loadViewerBody(entry.bodyFile); }else if(entry.bodyRole){
+  async function makeViewerOriginal(entry,skin){
+    if(entry.pattern){ const model=await loadPatternModel('francotirador-alto',REAL);
+      if(!model)throw new Error('El cuerpo patrón todavía no está disponible.');
+      const actor=await makeRiggedViewerActor(model.geo.clone(),model.data,model.tex,entry); const mesh=actor.userData.mesh3;
+      if(mesh&&mesh.material&&model.normalTex){mesh.material.normalMap=model.normalTex;mesh.material.normalScale=new THREE.Vector2(0.85,0.85);mesh.material.needsUpdate=true;}
+      return actor; }
+    let source=null,bodyGeo=null; if(entry.bodyFile){ bodyGeo=await loadViewerBody(entry.bodyFile); }else if(entry.bodyRole){
 
       source=REAL.byRole[entry.bodyRole]; if(!source)throw new Error('El modelo de clase '+entry.bodyRole+' todavía no está disponible.'); }else{ source=REAL; }; let texture=null;
     if(skin.key&&skin.key.indexOf('cast:')===0){ const texturePath='assets/soldier/cast/'+skin.key.slice(5); if(viewer.textures[texturePath])texture=viewer.textures[texturePath];
@@ -242,6 +251,7 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
     if(current===wanted)return;
     if(model.userData&&model.userData.viewerGun){ model.remove(model.userData.viewerGun); if(model.userData.gun===model.userData.viewerGun)model.userData.gun=null;
       model.userData.viewerGun=null; model.userData.viewerGunWeapon=''; model.userData._viewerPoseOff=null; }; if(!wanted)return; const meshFile=weaponFileForRef(wanted); if(!meshFile)return;
+    if(wanted===PATTERN_WEAPON_ID){ await attachPatternViewerGun(model,entry,makeGunAnchor,fitViewerGun); return; }
     if(!GUN_MESH_CACHE[meshFile])makeRealGun3(meshFile); if(!GUN_MESH_CACHE[meshFile]){ const started=Date.now(); while(GUN_MESH_CACHE[meshFile]===null&&Date.now()-started<10000){
         if(token!==viewer.selection)return; await wait(100); }; if(!GUN_MESH_CACHE[meshFile])throw new Error('No se pudo cargar la malla de esta arma.'); }
     const sourceGun=GUN_MESH_CACHE[meshFile]; if(sourceGun.userData&&sourceGun.userData.texReady)await sourceGun.userData.texReady; if(token!==viewer.selection)return;
@@ -270,7 +280,9 @@ import { VIEWER_BODY_SKINS, VIEWER_ROLE_FALLBACK, VIEWER_BODY_FILE, VIEWER_BODY_
         const mesh=new THREE.Mesh(geo.clone(),new THREE.MeshStandardMaterial({map:texture,roughness:0.85,metalness:0.02,transparent:false,opacity:1,depthWrite:true,side:THREE.DoubleSide}));
         mesh.castShadow=true;model=new THREE.Group();model.scale.setScalar(1.15);const spin=new THREE.Group();spin.rotation.y=Math.PI/2;model.add(spin);
         const tilt=new THREE.Group();tilt.rotation.x=-Math.PI/2;spin.add(tilt);mesh.scale.setScalar(0.95);tilt.add(mesh);model.userData.staticRole=true;viewer.models.props[name]=model;
-      }else if(!model){
+      }else if(!model&&name===PATTERN_WEAPON_ID){
+        const patternModel=await loadPatternModel('arma-alto',REAL); if(!patternModel)throw new Error('El arma patrón todavía no está disponible.');
+        model=makePatternGunHolder(patternModel); viewer.models.weapons[name]=model; }else if(!model){
         const meshFile=entry.file; if(!GUN_MESH_CACHE[meshFile])makeRealGun3(meshFile);
         if(!GUN_MESH_CACHE[meshFile]){const started=Date.now();while(GUN_MESH_CACHE[meshFile]===null&&Date.now()-started<10000){if(token!==viewer.selection)return;await wait(100);}
           if(!GUN_MESH_CACHE[meshFile])throw new Error('No se pudo cargar la malla de esta arma.');}

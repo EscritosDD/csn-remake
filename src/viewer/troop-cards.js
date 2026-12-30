@@ -28,7 +28,7 @@ function tcAbilitiesHTML(entry){
 function tcTroopCardHTML(entry,index){
   const csn=!!entry.own;
   const saved=tcCardState(entry);
-  const origin=csn?'CSN':'Juego original';
+  const origin=entry.pattern?'CSN patrón':csn?'CSN':'Juego original';
   const weapon=saved.weapon||entry.defaultWeapon||entry.weapon||'';
   const weaponFile=weaponFileForRef(weapon);
   const profile=originalWeaponProfile(weaponFile);
@@ -39,9 +39,10 @@ function tcTroopCardHTML(entry,index){
     '<header><span class="tag'+(csn?'':' amber')+'">'+origin+'</span><span class="catalog-count">'+String(index+1).padStart(2,'0')+'</span></header>'+
     tcCard3dBox(spec,entry.label)+
     '<div class="card-body"><h3>'+tcEsc(entry.label)+'</h3>'+
-    '<div class="card-meta"><span class="tag">'+tcEsc(entry.role||'Sin rol')+'</span><span class="tag">'+(csn?'Representación provisional':tcEsc(prettySkinName(skin&&skin.key&&skin.key.indexOf('cast:')===0?skin.key.slice(5):skin&&skin.label,skinIndex)))+'</span></div>'+
+    '<div class="card-meta"><span class="tag">'+tcEsc(entry.role||'Sin rol')+'</span><span class="tag">'+(entry.pattern?'Cuerpo patrón':csn?'Representación provisional':tcEsc(prettySkinName(skin&&skin.key&&skin.key.indexOf('cast:')===0?skin.key.slice(5):skin&&skin.label,skinIndex)))+'</span></div>'+
     '<p class="note sub">'+tcEsc(entry.bio||'')+'</p>'+
-    (csn?'<p class="note">Representación genérica provisional por rol hasta el modelo definitivo de CSN. Arma: '+tcEsc(weapon||'sin arma')+'.</p>'
+    (entry.pattern?'<p class="note">Cuerpo patrón de Nación en LOD alto. Arma: '+tcEsc(weapon||'sin arma')+'.</p>'
+      :csn?'<p class="note">Representación genérica provisional por rol hasta el modelo definitivo de CSN. Arma: '+tcEsc(weapon||'sin arma')+'.</p>'
       :'<p class="note sub">Arma: '+tcEsc((WEAPONS_ORIGINAL[weapon]||{}).name||weapon||'sin arma')+' · '+(profile&&profile.actionLabel||'Sin acción')+'.</p>')+
     tcAbilitiesHTML(entry)+
     '<button type="button" class="inspector-open" data-inspector-open>Ver ficha y 3D ampliado →</button></div></article>';

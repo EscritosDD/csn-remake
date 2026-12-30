@@ -11,13 +11,13 @@ export const REAL_SPRITES={renderer:null,scene:null,camera:null,failed:false,cac
 
 export const REAL_SPRITE_FEET=0.77;
 
-export function realSpriteKey(un){return un.role+'|'+un.weapon+'|'+(un.weaponTier==null?'':un.weaponTier)+'|'+un.skin+'|'+(un.skin==='nacion'&&un.nation?un.nation.id:'std')+'|'+(un.charKey||un.name||'')+'|'+(un.charTexture||'');}
+export function realSpriteKey(un){return un.role+'|'+un.weapon+'|'+(un.weaponTier==null?'':un.weaponTier)+'|'+un.skin+'|'+(un.skin==='nacion'&&un.nation?un.nation.id:'std')+'|'+(un.charKey||un.name||'')+'|'+(un.charTexture||'')+'|'+(un.patternBody||'');}
 
 export function realSpriteUnit(role,weapon,skin,nation,char){
   const r=ROLES[role];if(!r)return null;
   const body=BODIES[r.body]||BODIES.medio;
   const tex=(char&&(char.charTexture||char.texture))||'';
-  return {id:700+ROLE_NAMES.indexOf(role),team:'A',role:role,weapon:weapon||r.weapons[0],skin:skin||'nacion',nation:nation||NATIONS[0],x:0,y:0,dx:0,dy:0,hp:body.hp,maxHp:body.hp,energy:body.energy,maxEnergy:body.energy,alive:true,invisible:false,body:r.body,facing:0,charKey:characterKey(char),charName:char?char.name:role,charTexture:tex};
+  return {id:700+ROLE_NAMES.indexOf(role),team:'A',role:role,weapon:weapon||r.weapons[0],skin:skin||'nacion',nation:nation||NATIONS[0],x:0,y:0,dx:0,dy:0,hp:body.hp,maxHp:body.hp,energy:body.energy,maxEnergy:body.energy,alive:true,invisible:false,body:r.body,facing:0,charKey:characterKey(char),charName:char?char.name:role,charTexture:tex,patternBody:(char&&char.patternBody)||''};
 }
 
 export function initRealSpriteRenderer(){

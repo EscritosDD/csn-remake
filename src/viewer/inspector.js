@@ -56,12 +56,14 @@ function insWeaponOptions(current){
     if(!groups.has(cat))groups.set(cat,[]);
     groups.get(cat).push(file);
   });
-  return '<option value="">Sin arma (solo personaje)</option>'+[...groups.entries()].map(([cat,files])=>
+  const patternOption='<optgroup label="CSN patrón"><option value="csn_m82_barrett"'+(current==='csn_m82_barrett'?' selected':'')+'>Antimaterial Barrett M82-Air · 5 estrellas · nivel 100</option></optgroup>';
+  return '<option value="">Sin arma (solo personaje)</option>'+patternOption+[...groups.entries()].map(([cat,files])=>
     '<optgroup label="'+insEsc(cat)+'">'+files.map(file=>'<option value="'+insEsc(file)+'"'+(file===current?' selected':'')+'>'+insEsc((WEAPONS_ORIGINAL[file]||{}).name||file)+'</option>').join('')+'</optgroup>').join('');
 }
 
 function insAbilities(entry){
   const list=CHARACTER_ABILITIES[entry.name]||[];
+  if(entry.pattern)return '<p class="note sub">Cuerpo patrón de Nación: sin habilidades del original.</p>';
   if(entry.own)return '<p class="note sub">Representación genérica provisional por rol: sin habilidades del original.</p>';
   if(!list.length)return '<p class="note sub">Sin habilidades legibles del original.</p>';
   return list.map(ability=>{
@@ -80,7 +82,7 @@ function insRolePanel(spec,entry){
   const skins='<button type="button" class="inspector-skin-step" data-inspector-skin-step="-1" aria-label="Skin anterior"'+(entries.length<2?' disabled':'')+'>‹</button>'+
     '<span class="inspector-skin-name" data-inspector-skin-name="'+skinIndex+'">'+insEsc(skinName)+'</span>'+
     '<button type="button" class="inspector-skin-step" data-inspector-skin-step="1" aria-label="Skin siguiente"'+(entries.length<2?' disabled':'')+'>›</button>';
-  const weaponBlock=(csn?'<p class="note sub">Representación genérica provisional por rol hasta el modelo definitivo de CSN.</p>':'')+
+  const weaponBlock=(entry.pattern?'<p class="note sub">Cuerpo patrón de Nación en LOD alto con la Antimaterial Barrett M82-Air.</p>':csn?'<p class="note sub">Representación genérica provisional por rol hasta el modelo definitivo de CSN.</p>':'')+
     '<label class="inspector-select"><span>Arma del original · '+((insViewer()&&insViewer().getWeaponFiles()||[]).length)+' disponibles</span><select data-inspector-weapon>'+insWeaponOptions(spec.weapon)+'</select></label>';
   return '<div class="inspector-tags"><span class="tag'+(csn?'':' amber')+'">'+(csn?'CSN provisional':'Juego original')+'</span><span class="tag">'+insEsc(entry.role||'Sin rol')+'</span></div>'+
     '<p class="inspector-bio">'+insEsc(entry.bio||'')+'</p>'+
@@ -93,13 +95,13 @@ function insWeaponPanel(spec){
   const csn=spec.csn||null;
   const profile=originalWeaponProfile(spec.file)||{};
   const stats=csn?'<div class="wstats"><div><b>'+insEsc(csn.dmg)+'</b><span>Daño</span></div><div><b>'+insEsc(csn.rng)+'</b><span>Casillas</span></div><div><b>'+insEsc(csn.cost)+' ⚡</b><span>Coste</span></div></div>':'';
-  const data=csn?'<p class="note"><b>Ficha real:</b> '+insEsc(csn.real||'')+'</p>'+
+  const data=spec.pattern?'<p class="note sub">Arma patrón de Nación en LOD alto: rifle de precisión con bípode y óptica. Daño 100 · Alcance 10 · Coste 5 ⚡ · 5 estrellas · nivel 100.</p>':csn?'<p class="note"><b>Ficha real:</b> '+insEsc(csn.real||'')+'</p>'+
       '<p class="note sub"><b>Roles:</b> '+insEsc(csn.roles||'')+'</p>'+
       '<p class="note sub">Modelo 3D CSN pendiente · '+insEsc(csn.note||'')+'</p>'+stats:
     '<p class="note sub">'+insEsc(info.cat||'Arma')+' · '+insEsc(info.roles||'Sin asignación específica')+'</p>'+
     '<p class="note sub">'+insEsc((info.dims||[]).join(' × '))+' m · '+insEsc(info.verts||'?')+' vértices · '+insEsc(info.uses&&info.uses.join(', ')||'Sin equivalente CSN')+'</p>'+
     '<p class="note sub">Presentación 3D del arma de referencia'+(profile.actionLabel?' · '+insEsc(profile.actionLabel):'')+'.</p>';
-  return '<div class="inspector-tags"><span class="tag'+(csn?'':' amber')+'">'+(csn?'CSN':'Juego original')+'</span><span class="tag">'+insEsc(info.cat||(csn&&csn.cat)||'Arma')+'</span></div>'+
+  return '<div class="inspector-tags"><span class="tag'+(csn||spec.pattern?'':' amber')+'">'+(spec.pattern?'CSN patrón':csn?'CSN':'Juego original')+'</span><span class="tag">'+insEsc(info.cat||(csn&&csn.cat)||'Francotirador')+'</span></div>'+
     '<p class="inspector-bio">'+insEsc(info.note||csn&&csn.real||info.name||spec.label||'')+'</p>'+data;
 }
 
@@ -168,7 +170,7 @@ function insUpdateFire(){
     return;
   }
   if(insCurrent.kind==='weapons'){
-    if(insCurrent.csn){insFire.hidden=true;return;}
+    if(insCurrent.csn||insCurrent.pattern){insFire.hidden=true;return;}
     insFire.hidden=false;insFire.textContent='🔊 Escuchar sonido original';
     insFire.onclick=()=>auWeaponFile(weaponFileForRef(insCurrent.weapon||insCurrent.file)||insCurrent.file);
     return;

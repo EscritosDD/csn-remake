@@ -108,7 +108,8 @@ test('las armas tienen calibracion por bounds reales (23 originales + CSN)', () 
   const files = fs.readdirSync(path.join(ROOT, 'assets', 'weapons')).filter(f => f.endsWith('.obj'));
   assert.equal(Object.keys(calOriginal).length, 23);
   assert.equal(files.length, 24);
-  assert.equal(Object.keys(cal).length, 24);
+  assert.equal(Object.keys(cal).length, 25, '23 originales + CSN-SR-07 + Barrett patrón');
+  assert.ok(cal['csn_m82_barrett'] && cal['csn_m82_barrett'].muzzlePos[0] > 0, 'calibración del arma patrón');
   for (const file of files) {
     const key = file.slice(0, -4);
     const entry = cal[key];
@@ -327,7 +328,7 @@ test('los 6 cuerpos propios están borrados y no queda rastro en catálogo ni as
   assert.doesNotMatch(html, /personajes_propios|MESHY_CAST|loadMeshyModel|Diseño Meshy/);
   const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   assert.doesNotMatch(indexHtml, /Meshy|Francotirador de España/);
-  assert.match(indexHtml, /Escuadra genérica provisional por rol/);
+  assert.match(indexHtml, /Francotirador patrón propio y resto provisional por rol/);
 });
 
 test('sin alphaTest especular y sin parches por nombre de personaje', () => {
@@ -335,12 +336,14 @@ test('sin alphaTest especular y sin parches por nombre de personaje', () => {
   assert.doesNotMatch(html, /if\s*\(\s*entry\.name\s*===/);
 });
 
-test('Nación usa representación genérica provisional por rol en visor, tarjetas y Cuartel', () => {
+test('Nación usa cuerpo patrón en Francotirador y representación provisional en el resto', () => {
   assert.match(html, /OWN_CAST\.map\(character=>\{ const body=character\.body;/);
   assert.match(html, /key:'own:'\+character\.name/);
   assert.match(html, /worldCharacters=\(\)=>viewerCharacters\.filter\(entry=>getWorldMode\(\)===WORLD_ORIGINAL\?!entry\.own:!!entry\.own\)/);
   assert.match(html, /Representación genérica provisional por rol hasta el modelo definitivo de CSN/);
-  assert.match(html, /if\(isNationWorld\(\)\)return OWN_CAST\.filter\(c=>c\.role===role\);/);
+  assert.match(html, /PATTERN_CAST\.filter\(c=>c\.play&&c\.role===role\)\.concat\(OWN_CAST\.filter\(c=>c\.role===role\)\)/);
+  assert.match(html, /francotirador-alto/);
+  assert.match(html, /arma-alto/);
 });
 
 test('el visor usa el cargador de armas compartido sin alias temporales', () => {
@@ -374,14 +377,15 @@ test('los originales del visor arrancan sin arma y pueden equipar las 23 armas o
   const troops = fs.readFileSync(path.join(ROOT, 'src', 'viewer', 'troop-cards.js'), 'utf8');
   const cast = fs.readFileSync(path.join(ROOT, 'src', 'data', 'cast.js'), 'utf8');
   const defaults = Object.fromEntries([...cast.matchAll(/name:'([^']+)'[^\n]*?defaultWeapon:'([^']+)'/g)].map(m => [m[1], m[2]]));
-  assert.equal(Object.keys(defaults).length, 19);
+  assert.equal(Object.keys(defaults).length, 20, '19 originales + francotirador patrón');
+  assert.equal(defaults['Francotirador patrón'], 'csn_m82_barrett');
   const esperado = {
     'Hipster Dave': 'M4A1', 'Archie Fletcher': 'M249 SAW', 'Soap': 'M240B', 'Spud': 'RPG-7',
     'Ivan Tkilya': 'M249 SAW', 'Mme La Hacque': 'MP7', 'Sneaky Pete': 'M40',
     'Sister Florence': 'M4A1', 'Riot Medic': 'M4A1', 'Textbook Kate': 'M4A1',
     'Big Time Taschmann': 'Remington 870', 'Megan McNick': 'Benelli M4', 'Carlito Grosso': 'M203',
     'Riot Agent': 'MP5', 'Riot Engineer': 'M4A1', 'Commander (M)': 'M4A1', 'Commander (F)': 'Desert Eagle',
-    'Tito Tesla': 'Electri-Fryer', 'Tree Mendez': 'Lumber Numberer'
+    'Tito Tesla': 'Electri-Fryer', 'Tree Mendez': 'Lumber Numberer', 'Francotirador patrón': 'csn_m82_barrett'
   };
   assert.deepEqual(defaults, esperado);
   assert.match(viewer, /viewerWeaponFiles=\[/);

@@ -3,7 +3,7 @@ import { CSN_WEAPONS } from '../data/weapons-csn.js';
 import { ARMAS_PROPIAS, armasPropiasForRole } from '../data/armas-propias.js';
 import { BODIES, ROLES } from '../data/roles.js';
 import { WEAPONS } from '../data/weapons.js';
-import { ORIG_CAST, OWN_CAST } from '../data/cast.js';
+import { ORIG_CAST, OWN_CAST, PATTERN_CAST } from '../data/cast.js';
 import { lsGet, lsSet } from '../core-and-audio.js';
 import { CAST_BODIES, CHAR_PREFS, charsForRole, loadChars, setCHAR_PREFS } from '../game/chars.js';
 import { rolePortraitURL, showScreen } from './ui-shell.js';
@@ -30,7 +30,7 @@ export function renderBarracks(){
   if(nt)nt.innerHTML=myNation?('<b>'+myNation.name+'</b>'+(myNation.pers?' · '+myNation.pers.name:'')+' · Monedas: '+coinsGet()+' · skins: Estándar, Camuflaje, Clase y Nación'):('Sin nación elegida · Monedas: '+coinsGet());
   const roles=Object.keys(ROLES);
   const original=getWorldMode()===WORLD_ORIGINAL;
-  const castCount=original?ORIG_CAST.filter(c=>c.play).length:OWN_CAST.length;
+  const castCount=original?ORIG_CAST.filter(c=>c.play).length:(OWN_CAST.length+PATTERN_CAST.length);
   const weaponEntries=Object.entries(WEAPONS).filter(([name])=>!CSN_WEAPONS[name]);
   const catOrder=[];const byCat={};
   if(original){
@@ -61,7 +61,7 @@ export function renderBarracks(){
     return '<div class="panel barrack-card"><img class="barrack-portrait" src="'+(rolePortraitURL(r,current)||'assets/ui/retrato_capitan.png')+'" alt="Retrato de '+r+'"/><div class="barrack-info"><h3>'+r+'</h3><p class="sub" style="margin:0">'+body.name+' · '+(original?ROLES[r].weapons.filter(name=>!CSN_WEAPONS[name]).length:armasPropiasForRole(r).length)+' armas</p>'+sel+'<p class="sub tiny">'+ROLES[r].special+'</p></div></div>';
   }).join('');
   const cast=CAST_BODIES().map(body=>{
-    const source=original?ORIG_CAST:OWN_CAST;
+    const source=original?ORIG_CAST:PATTERN_CAST.concat(OWN_CAST);
     const list=source.filter(c=>c.body===body);
     if(!list.length)return '';
     return '<h3 style="margin:12px 0 4px;font-size:18px">'+(CLASS_LABEL[body]||body)+' <span class="sub" style="font-size:18px">· '+list.length+'</span></h3><div class="grid3">'+
@@ -70,7 +70,7 @@ export function renderBarracks(){
   }).join('');
   el.innerHTML=
     heroHTML+
-    '<div class="panel" style="margin-top:12px"><h2>Tus tropas</h2><p class="sub" style="margin:0 0 6px">Un personaje por rol. El retrato es el modelo del juego con su uniforme.</p>'+(original?'':'<p class="sub" style="margin:0 0 6px">Representación genérica provisional por rol hasta el modelo definitivo de CSN.</p>')+'<div class="barrack-grid">'+troops+'</div></div>'+
+    '<div class="panel" style="margin-top:12px"><h2>Tus tropas</h2><p class="sub" style="margin:0 0 6px">Un personaje por rol. El retrato es el modelo del juego con su uniforme.</p>'+(original?'':'<p class="sub" style="margin:0 0 6px">El francotirador ya tiene cuerpo patrón propio; el resto de roles usa representación genérica provisional hasta su modelo definitivo.</p>')+'<div class="barrack-grid">'+troops+'</div></div>'+
     '<details class="more" style="margin-top:12px"><summary>Reparto completo · '+castCount+' personajes</summary>'+cast+'</details>'+
     '<details class="more" style="margin-top:12px"><summary>Arsenal · '+weaponCount+' armas '+(original?'por categoría':'propias por rol')+'</summary>'+
       catOrder.map(c=>'<p class="sub" style="margin:6px 0 0"><b>'+c+'</b>: '+byCat[c].join(' · ')+'</p>').join('')+

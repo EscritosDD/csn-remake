@@ -2,6 +2,8 @@ import { CLIPLIB } from './clips.js';
 import { CAST_TEXTURE_FILE, ORIG_CAST } from '../data/cast.js';
 import { buildSpriteStrip } from '../render2d/sprites.js';
 import { VIEWER_BODY_FILE, VIEWER_BODY_OVERRIDE, VIEWER_BODY_ROLE, scaleRigForGeometry } from '../viewer/body-loader.js';
+import { loadPatternModel, PATTERN_WEAPON_ID } from './assets-pattern.js';
+import { isNationWorld } from '../data/worlds.js';
 
 export const REAL={ready:false,data:null,geo:null,tex:null,castTex:{},byBody:{},bodyLoading:{}};
 
@@ -86,6 +88,9 @@ async function loadBodyRecord(spec){
 
 export function ensureSquadBodies(units){
   if(typeof THREE==='undefined')return Promise.resolve();
+  const patternJobs=[];
+  if((units||[]).some(un=>un&&un.patternBody))patternJobs.push(loadPatternModel('francotirador-partida',REAL));
+  if((units||[]).some(un=>un&&un.weapon===PATTERN_WEAPON_ID))patternJobs.push(loadPatternModel('arma-partida',REAL));
   const specs=(units||[]).map(bodySpecForUnit).filter(Boolean);
   const todo=[];
   for(const spec of specs){
@@ -93,7 +98,7 @@ export function ensureSquadBodies(units){
     REAL.bodyLoading[spec.key]=loadBodyRecord(spec).catch(()=>null).then(rec=>{delete REAL.bodyLoading[spec.key];return rec;});
     todo.push(REAL.bodyLoading[spec.key]);
   }
-  return Promise.all(todo);
+  return Promise.all(todo.concat(patternJobs));
 }
 
 export function loadRealSoldier(ctx={}){
@@ -134,7 +139,7 @@ export function loadRealSoldier(ctx={}){
     return Promise.all(Object.values(CAST_TEXTURE_FILE).map(file=>texLoad('assets/soldier/cast/'+file).then(t=>[file,t]))).then(casts=>{
       (casts||[]).forEach(([file,t])=>{if(t)REAL.castTex[file]=t;});
     });
-  }).then(()=>ensureSquadBodies(ctx.G&&ctx.G.units)).then(()=>{
+  }).then(()=>isNationWorld()?Promise.all([loadPatternModel('francotirador-partida',REAL),loadPatternModel('arma-partida',REAL)]):null).then(()=>ensureSquadBodies(ctx.G&&ctx.G.units)).then(()=>{
     if(PORTRAIT_CACHE)Object.keys(PORTRAIT_CACHE).forEach(k=>delete PORTRAIT_CACHE[k]);
     if(REAL_SPRITES){REAL_SPRITES.cache={};REAL_SPRITES.failed=false;}
     buildSpriteStrip();

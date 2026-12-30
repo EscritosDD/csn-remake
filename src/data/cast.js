@@ -132,8 +132,14 @@ export const CHAR_ABILITY_ACTIONS={
  'CharAbility_16_Gatling_Turret_alpha':'deploy'
 };
 
-export const CHAR_VOICE={'Hipster Dave':'Hipster_Dave','Archie Fletcher':'Archie_Fletcher','Soap':'Soap','Spud':'Spud','Ivan Tkilya':'Ivan_Tkilya','Mme La Hacque':'Mme_La_Hacque','Sneaky Pete':'Sneaky_Pete','Sister Florence':'Sister_Florence','Textbook Kate':'Textbook_Kate','Riot Medic':'Riot_Medic','Big Time Taschmann':'Big_Time_Taschmann','Megan McNick':'Megan_McNick','Carlito Grosso':'Carlito_Grosso','Riot Agent':'Riot_Agent','Riot Engineer':'Riot_Engineer','Commander (M)':'Commander_M','Commander (F)':'Commander_F','Tito Tesla':'Francotirador','Tree Mendez':'Artillero','Lobo':'Generico_M','Mula':'Generico_M','Sombra':'Generico_M','Alfiler':'Generico_M','Tuerca':'Generico_M','Faro':'Generico_M','Brújula':'Generico_M','Yunque':'Generico_M','Gacela':'Generico_M','Bisturí':'Generico_M','Llave':'Generico_M','Trueno':'Generico_M','Ciclón':'Generico_M','Roca':'Generico_M','Víbora':'Generico_M','Venda':'Generico_M','Engranaje':'Generico_M','Centella':'Generico_M'};
+export const CHAR_VOICE={'Hipster Dave':'Hipster_Dave','Archie Fletcher':'Archie_Fletcher','Soap':'Soap','Spud':'Spud','Ivan Tkilya':'Ivan_Tkilya','Mme La Hacque':'Mme_La_Hacque','Sneaky Pete':'Sneaky_Pete','Sister Florence':'Sister_Florence','Textbook Kate':'Textbook_Kate','Riot Medic':'Riot_Medic','Big Time Taschmann':'Big_Time_Taschmann','Megan McNick':'Megan_McNick','Carlito Grosso':'Carlito_Grosso','Riot Agent':'Riot_Agent','Riot Engineer':'Riot_Engineer','Commander (M)':'Commander_M','Commander (F)':'Commander_F','Tito Tesla':'Francotirador','Tree Mendez':'Artillero','Lobo':'Generico_M','Mula':'Generico_M','Sombra':'Generico_M','Alfiler':'Generico_M','Tuerca':'Generico_M','Faro':'Generico_M','Brújula':'Generico_M','Yunque':'Generico_M','Gacela':'Generico_M','Bisturí':'Generico_M','Llave':'Generico_M','Trueno':'Generico_M','Ciclón':'Generico_M','Roca':'Generico_M','Víbora':'Generico_M','Venda':'Generico_M','Engranaje':'Generico_M','Centella':'Generico_M','Francotirador patrón':'Francotirador'};
 
+
+export const PATTERN_CAST=[
+ {key:'patron:francotirador',label:'Francotirador patrón',name:'Francotirador patrón',role:'Francotirador',body:'Soldier_Light',outfit:'Ghillie CSN patrón',bio:'Cuerpo patrón de Nación: modelo Tripo HD con ghillie y la Antimaterial Barrett M82-Air de 5 estrellas y nivel 100. Marca la línea visual de las tropas propias.',play:true,own:true,pattern:true,patternBody:'francotirador',animatable:true,canGrip:true,weapon:'csn_m82_barrett',defaultWeapon:'csn_m82_barrett'}
+];
+
+export function patternCastEntry(un){return un&&un.patternBody?PATTERN_CAST.find(entry=>entry.patternBody===un.patternBody)||null:null;}
 
 export const OWN_CAST=[
  {name:'Lobo',body:'Soldier_Light',outfit:'Veterano de CSN',role:'Francotirador',play:true,bio:'Frío, paciente, siempre el último en disparar.',own:true,tint:'#3c4436'},
