@@ -28,28 +28,28 @@
     <button data-tab="viewer">Tropas</button>
     <button data-tab="how">Cómo se juega</button>
   </nav>
-  <button type="button" class="btn ghost" id="worldSwitchBtn" style="display:none">Cambiar de mundo</button>
+  <button type="button" class="btn ghost" id="worldSwitchBtn" style="display:none" title="Volver al selector: Archivo original o Nación">Cambiar de mundo</button>
 </div></div>
 
 <div class="wrap">
 
   <!-- ============ WORLD SELECT ============ -->
   <section class="screen" id="scr-world">
-    <div class="hero"><h1>Elige tu <em>mundo</em></h1><p class="sub">Dos vías dentro del mismo juego: Operación Londres y el universo propio de CSN.</p></div>
-    <div class="guide-note"><b>Paso 1 de 5.</b> Elige primero qué contenido quieres jugar.</div>
+    <div class="hero"><h1>Elige tu <em>mundo</em></h1><p class="sub">Dos mundos con promesas distintas: el Archivo original recrea RAD Soldiers tal como era, y Nación es el juego propio de Dani. Ninguno esconde al otro.</p></div>
+    <div class="guide-note"><b>Paso 1 de 5.</b> Elige primero qué mundo quieres jugar: recreación fiel del original o juego propio de Dani.</div>
     <div class="world-choice-grid">
       <article class="panel world-choice world-choice-original" data-world-choice="original">
-        <span class="tag amber">Modo Historia · IPA</span>
-        <h2>Juego original</h2>
-        <p>Los 19 personajes originales, las 23 armas RAD, Operación Londres con 109 misiones y los mapas del original.</p>
-        <ul class="reg-list"><li>Los 17 personajes IPA + Tito Tesla y Tree Mendez</li><li>Tutorial de Hipster Dave</li><li>Campaña completa y mapas originales</li></ul>
-        <button class="btn primary big" type="button" data-enter-world="original">▶ Entrar al Juego original</button>
+        <span class="tag amber">Archivo original · recreación fiel</span>
+        <h2>Archivo original</h2>
+        <p>La recreación fiel de RAD Soldiers: sus personajes, sus armas y Operación Londres, tal como eran. Aquí no hay naciones, paquetes ni arsenal propio de CSN.</p>
+        <ul class="reg-list"><li>Los 19 personajes originales y las 23 armas RAD</li><li>Tutorial de Hipster Dave</li><li>Operación Londres: 109 misiones y mapas del original</li></ul>
+        <button class="btn primary big" type="button" data-enter-world="original">▶ Entrar al Archivo original</button>
       </article>
       <article class="panel world-choice world-choice-nation" data-world-choice="nation">
-        <span class="tag">Modo Competitivo · CSN</span>
+        <span class="tag">Nación · juego propio de Dani</span>
         <h2>Nación</h2>
-        <p>Las 12 naciones, Guerra de Naciones y los mapas nuevos como SAM 3D.</p>
-        <ul class="reg-list"><li>Francotirador patrón propio y resto provisional por rol</li><li>Modos competitivos, CSN-SR-07 y Antimaterial Barrett M82-Air</li><li>Mapas SAM 3D y futuros catálogos .glb</li></ul>
+        <p>El juego propio de Dani dentro de CSN: doce naciones, un arsenal que crece contigo y modos competitivos. No es la campaña del original ni promete sus personajes.</p>
+        <ul class="reg-list"><li>Primera partida guiada y desafío diario</li><li>Francotirador patrón de Tripo con su Antimaterial Barrett M82-Air; el resto de roles, representación provisional</li><li>105 armas propias, paquetes y Guerra de Naciones</li></ul>
         <button class="btn olive big" type="button" data-enter-world="nation">▶ Entrar a Nación</button>
       </article>
     </div>
@@ -91,21 +91,21 @@
       <div class="heroVelo"></div>
       <div class="heroContenido arcade-hero-grid">
         <div class="arcade-hero-copy" data-world-nation-only>
-          <span class="kicker">Ejercicio Nación · Liga de naciones</span>
+          <span class="kicker">Nación · juego propio de Dani</span>
           <h1>Doce naciones, <em>un tablero</em></h1>
-          <p>Tu escuadra, tu bandera y un arsenal propio que crece contigo: nivel con tiempo de juego y estrellas con los duplicados de tus paquetes.</p>
+          <p>Tu escuadra, tu bandera y un arsenal propio que crece contigo: nivel con tiempo de juego y estrellas con los duplicados de tus paquetes. El francotirador patrón de Tripo ya patrulla este mundo.</p>
           <div class="arcade-hero-chips"><span>12 naciones</span><span>105 armas propias</span><span>1.360 skins</span></div>
         </div>
         <div class="arcade-hero-copy" data-world-original-only>
-          <span class="kicker">Táctica por turnos · Operación Londres</span>
+          <span class="kicker">Archivo original · recreación fiel de RAD Soldiers</span>
           <h1>Táctica de barrio, <em>color a tope</em></h1>
-          <p>Dos escuadras, cobertura direccional y armas reales sobre un tablero que se mueve. Entra en 3D al instante o sigue la operación.</p>
+          <p>El original tal como era: dos escuadras, cobertura direccional y Operación Londres con sus tropas y mapas. Sin naciones ni arsenal propio: eso vive en Nación.</p>
           <div class="arcade-hero-chips"><span>13 tableros</span><span>109 misiones</span><span>40 clips IPA</span></div>
         </div>
         <article class="arcade-campaign-card" id="heroCampaignCard" data-world-original-only>
           <img src="assets/maps/skirmish03_top.jpg" alt="Skirmish_03 · Londres"/>
           <div class="arcade-campaign-body">
-            <span class="tag amber">Modo Historia · IPA</span>
+            <span class="tag amber">Archivo original · Operación Londres</span>
             <h2>Operación Londres</h2>
             <p class="sub" id="campaignHubSummary"></p>
             <div id="campaignProgress" class="statline"></div>

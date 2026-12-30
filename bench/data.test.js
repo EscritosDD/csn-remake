@@ -328,7 +328,7 @@ test('los 6 cuerpos propios están borrados y no queda rastro en catálogo ni as
   assert.doesNotMatch(html, /personajes_propios|MESHY_CAST|loadMeshyModel|Diseño Meshy/);
   const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   assert.doesNotMatch(indexHtml, /Meshy|Francotirador de España/);
-  assert.match(indexHtml, /Francotirador patrón propio y resto provisional por rol/);
+  assert.match(indexHtml, /Francotirador patrón de Tripo con su Antimaterial Barrett M82-Air; el resto de roles, representación provisional/);
 });
 
 test('sin alphaTest especular y sin parches por nombre de personaje', () => {

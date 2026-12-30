@@ -1,5 +1,5 @@
 export const STEP_META={
-  world:{n:1,label:'Mundo',hint:'Elige Juego original o Nación'},
+  world:{n:1,label:'Mundo',hint:'Elige Archivo original o Nación'},
   nation:{n:2,label:'Nación',hint:'Elige y confirma tu nación'},
   mode:{n:3,label:'Modo',hint:'Elige qué quieres jugar'},
   squad:{n:4,label:'Escuadra',hint:'Ajusta mapa, rival y tropas'},

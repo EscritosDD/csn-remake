@@ -15,6 +15,6 @@ export function isOriginalWorld(){return activeWorld===WORLD_ORIGINAL;}
 export function isNationWorld(){return activeWorld===WORLD_NATION;}
 
 export const WORLD_META={
-  original:{id:WORLD_ORIGINAL,label:'Juego original',subtitle:'RAD Soldiers',tag:'Modo Historia · IPA'},
-  nation:{id:WORLD_NATION,label:'Nación',subtitle:'CSN propio',tag:'Modo competitivo'}
+  original:{id:WORLD_ORIGINAL,label:'Archivo original',subtitle:'Recreación fiel de RAD Soldiers',tag:'Archivo original · recreación fiel'},
+  nation:{id:WORLD_NATION,label:'Nación',subtitle:'Juego propio de Dani',tag:'Nación · juego propio de Dani'}
 };

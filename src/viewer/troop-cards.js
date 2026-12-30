@@ -28,7 +28,7 @@ function tcAbilitiesHTML(entry){
 function tcTroopCardHTML(entry,index){
   const csn=!!entry.own;
   const saved=tcCardState(entry);
-  const origin=entry.pattern?'CSN patrón':csn?'CSN':'Juego original';
+  const origin=entry.pattern?'CSN patrón':csn?'CSN':'Archivo original';
   const weapon=saved.weapon||entry.defaultWeapon||entry.weapon||'';
   const weaponFile=weaponFileForRef(weapon);
   const profile=originalWeaponProfile(weaponFile);

@@ -15,7 +15,7 @@ import { closeModal, showModal } from '../game/turn.js';
 import { weaponFunctionLegendMarkup, weaponFunctionTagMarkup } from './weapon-identity-ui.js';
 
 export const CATS=['Todas','Fusiles de asalto','Subfusiles','Ametralladoras','Francotirador','Escopetas','Lanzacohetes','Lanzagranadas','Pistolas','Cuerpo a cuerpo','Consumible'];
-export const ORIGINS=['Todas','Juego original','CSN'];
+export const ORIGINS=['Todas','Archivo original','CSN'];
 export let arsFilter='Todas';
 export let arsOrigin='Todas';
 export let arsSection='weapons';
@@ -38,7 +38,7 @@ function arCard3dBox(spec,label){
 function arOriginalCardHTML(file){
   const info=WEAPONS_ORIGINAL[file]||{};
   const spec={kind:'weapons',key:file,file,label:info.name||file,inspect:true};
-  return '<article class="catalog-card weapon-original"><header><span class="tag amber">Juego original</span><span class="catalog-count">'+arEsc(info.cat||'Arma')+'</span></header>'+
+  return '<article class="catalog-card weapon-original"><header><span class="tag amber">Archivo original</span><span class="catalog-count">'+arEsc(info.cat||'Arma')+'</span></header>'+
     arCard3dBox(spec,info.name||file)+
     '<div class="card-body"><h3>'+arEsc(info.name||file)+'</h3><p class="real">'+arEsc((info.uses||[]).join(' · ')||'Sin equivalente CSN')+'</p>'+
     '<div class="wstats"><div><b>'+arEsc(info.verts||'?')+'</b><span>Vértices</span></div><div><b>'+arEsc((info.texSize||[]).join('×'))+'</b><span>Textura</span></div><div><b>'+arEsc((info.dims||[]).join(' × '))+'</b><span>Medidas</span></div></div>'+
@@ -107,7 +107,7 @@ export function ownWeaponDetailMarkup(weapon){
 
 function arDeployableCardHTML(prop){
   const spec={kind:'props',key:prop.key,file:prop.file,label:prop.label,inspect:true};
-  return '<article class="catalog-card"><header><span class="tag amber">Juego original</span><span class="catalog-count">'+arEsc(prop.key)+'</span></header>'+
+  return '<article class="catalog-card"><header><span class="tag amber">Archivo original</span><span class="catalog-count">'+arEsc(prop.key)+'</span></header>'+
     arCard3dBox(spec,prop.label)+
     '<div class="card-body"><h3>'+arEsc(prop.label)+'</h3><p class="note">'+arEsc(prop.note)+'</p><p class="note sub">Malla '+arEsc(prop.file)+' · Textura '+arEsc(prop.tex)+'</p><button type="button" class="btn ghost" data-au-deployable="'+arEsc(prop.key)+'">Escuchar sonido</button> <button type="button" class="inspector-open" data-inspector-open>Ver en 3D ampliado →</button></div></article>';
 }

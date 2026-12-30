@@ -57,7 +57,7 @@ test('el visor usa el motor de tarjetas sin controles de piezas', () => {
 });
 
 test('Armería separa origen, armas propias y desplegables', () => {
-  assert.match(arsenal, /export const ORIGINS=\['Todas','Juego original','CSN'\]/);
+  assert.match(arsenal, /export const ORIGINS=\['Todas','Archivo original','CSN'\]/);
   assert.match(arsenal, /own-weapon-card/);
   assert.match(arsenal, /Armas propias/);
   assert.match(arsenal, /export function buildDeployables\(\)/);

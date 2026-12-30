@@ -235,7 +235,7 @@ export function enterWorld(mode){
     renderCampaignPanel();
     if(typeof buildSpriteStrip==='function')buildSpriteStrip();
     refreshGuerra();
-    toast('Juego original: Operación Londres, tropas RAD y mapas originales.');
+    toast('Archivo original: recreación fiel de RAD Soldiers, con Operación Londres y sus tropas y mapas.');
     return;
   }
   if(foundNation){enterApp();return;}

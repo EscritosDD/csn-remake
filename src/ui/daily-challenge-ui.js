@@ -49,7 +49,7 @@ export function dailyLinkWorldNoticeMarkup(linkState){
   return '<section class="daily-link" aria-label="Reto diferido de Nación">'+
     '<span class="daily-kicker">Reto diferido · mundo Nación</span>'+
     '<h3>Este reto es del mundo Nación</h3>'+
-    '<p>Estás en el Juego original. Cambia al mundo Nación desde el botón de cambio de mundo y el reto te esperará en el menú, con su marca a batir de '+
+    '<p>Estás en el Archivo original. Cambia al mundo Nación desde el botón de cambio de mundo y el reto te esperará en el menú, con su marca a batir de '+
     dcEsc(dailyNumberText(linkState.mark.score))+' puntos. El enlace no se ha perdido: sigue en la dirección de esta página.</p></section>';
 }
 

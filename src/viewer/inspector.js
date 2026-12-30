@@ -84,7 +84,7 @@ function insRolePanel(spec,entry){
     '<button type="button" class="inspector-skin-step" data-inspector-skin-step="1" aria-label="Skin siguiente"'+(entries.length<2?' disabled':'')+'>›</button>';
   const weaponBlock=(entry.pattern?'<p class="note sub">Cuerpo patrón de Nación en LOD alto con la Antimaterial Barrett M82-Air.</p>':csn?'<p class="note sub">Representación genérica provisional por rol hasta el modelo definitivo de CSN.</p>':'')+
     '<label class="inspector-select"><span>Arma del original · '+((insViewer()&&insViewer().getWeaponFiles()||[]).length)+' disponibles</span><select data-inspector-weapon>'+insWeaponOptions(spec.weapon)+'</select></label>';
-  return '<div class="inspector-tags"><span class="tag'+(csn?'':' amber')+'">'+(csn?'CSN provisional':'Juego original')+'</span><span class="tag">'+insEsc(entry.role||'Sin rol')+'</span></div>'+
+  return '<div class="inspector-tags"><span class="tag'+(csn?'':' amber')+'">'+(csn?'CSN provisional':'Archivo original')+'</span><span class="tag">'+insEsc(entry.role||'Sin rol')+'</span></div>'+
     '<p class="inspector-bio">'+insEsc(entry.bio||'')+'</p>'+
     '<h3>Skin</h3><div class="inspector-skins">'+skins+'</div>'+weaponBlock+
     '<h3>Habilidades del original</h3><div class="inspector-abilities">'+insAbilities(entry)+'</div>';
@@ -101,7 +101,7 @@ function insWeaponPanel(spec){
     '<p class="note sub">'+insEsc(info.cat||'Arma')+' · '+insEsc(info.roles||'Sin asignación específica')+'</p>'+
     '<p class="note sub">'+insEsc((info.dims||[]).join(' × '))+' m · '+insEsc(info.verts||'?')+' vértices · '+insEsc(info.uses&&info.uses.join(', ')||'Sin equivalente CSN')+'</p>'+
     '<p class="note sub">Presentación 3D del arma de referencia'+(profile.actionLabel?' · '+insEsc(profile.actionLabel):'')+'.</p>';
-  return '<div class="inspector-tags"><span class="tag'+(csn||spec.pattern?'':' amber')+'">'+(spec.pattern?'CSN patrón':csn?'CSN':'Juego original')+'</span><span class="tag">'+insEsc(info.cat||(csn&&csn.cat)||'Francotirador')+'</span></div>'+
+  return '<div class="inspector-tags"><span class="tag'+(csn||spec.pattern?'':' amber')+'">'+(spec.pattern?'CSN patrón':csn?'CSN':'Archivo original')+'</span><span class="tag">'+insEsc(info.cat||(csn&&csn.cat)||'Francotirador')+'</span></div>'+
     '<p class="inspector-bio">'+insEsc(info.note||csn&&csn.real||info.name||spec.label||'')+'</p>'+data;
 }
 
@@ -113,7 +113,7 @@ function insGlbPanel(spec){
 
 function insPropPanel(spec){
   const prop=DEPLOYABLES.find(item=>item.key===spec.key)||{};
-  return '<div class="inspector-tags"><span class="tag amber">Juego original</span><span class="tag">Objeto desplegable</span></div>'+
+  return '<div class="inspector-tags"><span class="tag amber">Archivo original</span><span class="tag">Objeto desplegable</span></div>'+
     '<p class="inspector-bio">'+insEsc(prop.note||prop.label||spec.label||'')+'</p>'+
     '<p class="note sub">Malla '+insEsc(prop.file||'')+' · Textura '+insEsc(prop.tex||'')+'.</p>';
 }
