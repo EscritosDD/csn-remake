@@ -186,10 +186,11 @@ export function effSetupMode(){
   if(!setup)return 'eliminacion';
   const m=activeOriginalMission();
   if(m)return m.objective;
+  if(setup.mode==='historia')return setup.storyObjective||'eliminacion';
   return setup.mode;
 }
 
-export function effMode(g){if(!g)return 'eliminacion';if(g.mode==='tutorial'||g.isTutorial||g.mode==='campana')return g.campaignObjective||'eliminacion';if(g.mode==='guerra')return 'baliza';return g.mode;}
+export function effMode(g){if(!g)return 'eliminacion';if(g.mode==='tutorial'||g.isTutorial||g.mode==='campana')return g.campaignObjective||'eliminacion';if(g.mode==='historia')return g.storyObjective||'eliminacion';if(g.mode==='guerra')return 'baliza';return g.mode;}
 
 export function inDomZone(x,y,zone){return zone.tiles.some(t=>t.x===x&&t.y===y);}
 
@@ -217,6 +218,7 @@ export function enterWorld(mode){
   if(gameArea)gameArea.style.display='none';
   if(menuArea)menuArea.style.display='block';
   hideCampaignView();
+  hideStoryView();
   if(typeof buildArsenal==='function')buildArsenal();
   if(typeof renderBarracks==='function')renderBarracks();
   if(typeof window!=='undefined'&&window.__csnTroopCards&&window.__csnTroopCards.render)window.__csnTroopCards.render();
@@ -315,6 +317,7 @@ export function showScreen(id){
   if(typeof buildDemo==='function')buildDemo();
   document.querySelectorAll('#mainTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===id.replace('scr-','')));
   if(id!=='scr-play'||$('#setupArea')?.style.display!=='block')hideCampaignView();
+  if(id!=='scr-play')hideStoryView();
   if(id==='scr-world'){applyNationTheme(null);setStep('world');}
   else if(id==='scr-nation')setStep('nation');
   else if(id==='scr-play')setStep($('#setupArea')?.style.display==='block'?'squad':(G&&!G.over?'battle':'mode'));
@@ -377,8 +380,25 @@ export function showCampaignView(){
 export function hideCampaignView(){
   const hub=document.getElementById('campaignHub');if(!hub)return;
   hub.style.display='none';
-  menuSiblings().forEach(el=>{el.style.display=el.dataset.csnPrevDisplay||'';});
+  const storyHub=document.getElementById('storyHub');
+  if(!storyHub||storyHub.style.display!=='block')menuSiblings().forEach(el=>{el.style.display=el.dataset.csnPrevDisplay||'';});
   document.body.classList.remove('campaign-mode');
+}
+
+export function showStoryView(){
+  const hub=document.getElementById('storyHub');if(!hub)return;
+  menuSiblings().forEach(el=>{el.dataset.csnPrevDisplay=el.style.display;el.style.display='none';});
+  hub.style.display='block';
+  document.body.classList.add('story-mode');
+  hub.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+export function hideStoryView(){
+  const hub=document.getElementById('storyHub');if(!hub)return;
+  const wasOpen=hub.style.display==='block';
+  hub.style.display='none';
+  if(wasOpen)menuSiblings().forEach(el=>{el.style.display=el.dataset.csnPrevDisplay||'';});
+  document.body.classList.remove('story-mode');
 }
 
 export function refreshSetupPreview(){
@@ -416,6 +436,7 @@ export function openSetup(mode,missionIdx){
   else if(mode!=='campana'&&mode!=='tutorial') setup.rivalNation=null;
   if(mode==='dominacion'){/* mapa y formato libres, objetivo fijo */}
   hideCampaignView();
+  hideStoryView();
   $('#menuArea').style.display='none';$('#gameArea').style.display='none';$('#setupArea').style.display='block';
   document.body.dataset.state='setup';
   const titles={eliminacion:'Eliminación',baliza:'Captura de baliza',guerra:'Guerra de Naciones',dominacion:'Dominación',campana:'Campaña · Operación Londres',tutorial:'Instrucción de Dave',escolta:'Escolta del dron'};
