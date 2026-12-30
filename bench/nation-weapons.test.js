@@ -178,7 +178,7 @@ test('configurador: tarjeta y selector con las 15 armas, arte y peldaño', () =>
     WEAPONS, portraitURL: () => 'assets/ui/retrato_francotirador.png', weaponURL: () => null
   });
   assert.match(card, /M82 Barrett/);
-  assert.match(card, /assets\/armas-propias\/csn_m82_barrett\/(star1-bronce|estandar)\.jpg/);
+  assert.match(card, /assets\/armas-propias-mini\/csn_m82_barrett\/(star1-bronce|estandar)\.webp/);
   assert.match(card, /1★ Bronce/);
   assert.doesNotMatch(card, /csn_m82_barrett</);
 
@@ -215,6 +215,6 @@ test('configurador: tarjeta y selector con las 15 armas, arte y peldaño', () =>
     WEAPONS, portraitURL: () => 'assets/ui/retrato_espia.png', weaponURL: () => null
   });
   assert.equal(fields['.sq-weapon-name'].textContent, 'Katana');
-  assert.match(fields.cover.src, /assets\/armas-propias\/csn_katana_spy_alt\//);
+  assert.match(fields.cover.src, /assets\/armas-propias-mini\/csn_katana_spy_alt\//);
   assert.equal(row.dataset.weapon, 'csn_katana_spy_alt');
 });

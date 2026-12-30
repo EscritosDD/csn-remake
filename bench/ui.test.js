@@ -203,7 +203,7 @@ test('Configurar partida muestra mapa y tarjetas visuales sin otro renderer', as
   assert.equal(mapPreviewURL('skirmish04',MAP_DEFS,SKIRMISH_GEO),SKIRMISH_GEO.skirmish04.top);
   assert.equal(mapPreviewURL('inexistente',MAP_DEFS,SKIRMISH_GEO),'assets/ui/modo_eliminacion.png');
   const card=squadCardMarkup({team:'A',i:0,role:'Comando',weapon:'M4A1',ROLES:{Comando:{weapons:['M4A1']}},BODIES:{},WEAPONS:{M4A1:{cost:3,dmg:28,rng:6}},ROLE_NAMES:['Comando'],portraitURL:()=> 'assets/ui/portrait.png',weaponURL:()=> 'assets/weapons/covers/m4a1.png'});
-  for (const token of ['class="squad-card"','class="sq-ico"','class="sq-weapon-cover"','sq-bar-hp','data-kind="role"','data-kind="weapon"','data-kind="char"','⚡ 3 · 💥 28 · 🎯 6']) assert.match(card,new RegExp(token.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')),token);
+  for (const token of ['class="squad-card"','class="sq-ico"','class="sq-weapon-cover"','sq-bar-hp','data-kind="role"','data-kind="weapon"','data-kind="char"','Coste 3 ⚡ · Daño 28 · Alcance 6']) assert.match(card,new RegExp(token.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')),token);
   assert.match(html,/updateSquadCard\(row,\{/);
   assert.match(css,/\.setup-map-preview/);
   assert.match(css,/\.squad-card/);
