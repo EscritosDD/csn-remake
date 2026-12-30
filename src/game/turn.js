@@ -1,6 +1,6 @@
 import { cheb } from '../core/geometry.js';
 import { auMusicStop, auStopAmbient, sfx, setTurnSeed } from '../core-and-audio.js';
-import { effMode, refreshGuerra, renderCampaignPanel, renderNationChip, showScreen, syncPlayingViewport } from '../ui/ui-shell.js';
+import { effMode, refreshGuerra, renderCampaignPanel, renderNationChip, showScreen, syncPlayingViewport, ESCORT_GUIDES_PER_ROUND } from '../ui/ui-shell.js';
 import { checkBeaconAtTurnEnd, checkWin, scoreDominationFor, turretFire } from './missions.js';
 import { creditActiveNationTurn, damage, log, maybeDropLoot, teamName } from './combat.js';
 

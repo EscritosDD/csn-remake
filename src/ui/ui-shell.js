@@ -141,7 +141,7 @@ export const ESCORT_START={x:1,y:5};
 
 export const ESCORT_EXT=[{x:10,y:5},{x:11,y:5},{x:10,y:6},{x:11,y:6}];
 
-export const ESCORT_MAX_ROUNDS=15, ESCORT_DRONE_MAXHP=240, ESCORT_DRONE_HP=240, ESCORT_GUIDES_PER_ROUND=2;
+export const ESCORT_MAX_ROUNDS=15, ESCORT_DRONE_MAXHP=240, ESCORT_DRONE_HP=240, ESCORT_DRONE_HP_NATION=360, ESCORT_GUIDES_PER_ROUND=2;
 
 export function isExtraction(x,y){return escortExt().some(t=>t.x===x&&t.y===y);}
 

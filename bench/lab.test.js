@@ -45,8 +45,20 @@ test('laboratorio: detección de armas estrictamente dominadas', async () => {
   ];
   assert.deepEqual(dominatedWeapons(fake).map(w => w.id), ['a']);
   const dominated = dominatedWeapons(ARMAS_PROPIAS);
-  assert.ok(dominated.length <= 41,
+  assert.ok(dominated.length <= 39,
     'dominadas ' + dominated.length + ' > 39 tras el ajuste del laboratorio (41 medidas): ' + dominated.map(w => w.name).join(', '));
+});
+
+test('laboratorio: dron de Escolta reforzado solo en Nación e imports reales', () => {
+  const root = path.join(__dirname, '..');
+  const shell = fs.readFileSync(path.join(root, 'src/ui/ui-shell.js'), 'utf8');
+  const combat = fs.readFileSync(path.join(root, 'src/game/combat.js'), 'utf8');
+  const turn = fs.readFileSync(path.join(root, 'src/game/turn.js'), 'utf8');
+  assert.match(shell, /ESCORT_DRONE_HP=240/);
+  assert.match(shell, /ESCORT_DRONE_HP_NATION=360/);
+  assert.match(combat, /import \{[^}]*ESCORT_DRONE_HP_NATION[^}]*\} from '\.\.\/ui\/ui-shell\.js'/);
+  assert.match(combat, /isNationWorld\(\)\?ESCORT_DRONE_HP_NATION:ESCORT_DRONE_HP/);
+  assert.match(turn, /ESCORT_GUIDES_PER_ROUND \} from '\.\.\/ui\/ui-shell\.js'/);
 });
 
 test('laboratorio: resultados fijados con muestra y umbrales declarados', () => {
