@@ -80,7 +80,7 @@ export function renderFirstMatchNationIntro(){
     const live=loadNationLiveState();
     featured=firstMatchFeaturedNations(NATIONS,live&&live.date,3).map(nation=>{
       const entry=live&&live.nations?live.nations[nation.id]:null;
-      return {nation:nation,effectLabel:entry?nationLiveEffectLabel(live.trait,entry.effect||0):''};
+      return {nation:nation,effectLabel:entry?nationLiveEffectLabel(live.trait,entry.effect||0)+(live.simulated!==false?' (respaldo simulado, sin datos reales hoy)':''):''};
     });
   }catch(e){
     featured=firstMatchFeaturedNations(NATIONS,'',3).map(nation=>({nation:nation,effectLabel:''}));
