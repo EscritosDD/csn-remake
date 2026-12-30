@@ -9,7 +9,7 @@ import { CLIPLIB } from '../render3d/clips.js';
 import { REAL, ensureSquadBodies } from '../render3d/assets-real.js';
 import { planSpawns } from './board.js';
 import { isNationWorld } from '../data/worlds.js';
-import { weaponProgressInfo, weaponStarBonusForUnit } from './weapon-progress.js';
+import { weaponCreditActiveTurn, weaponProgressInfo, weaponStarBonusForUnit } from './weapon-progress.js';
 import { isNationWeaponId, weaponDisplayName } from '../data/nation-weapons.js';
 import { loadNationLiveState, nationLiveAppliedEffect, nationLiveAppliesToMatch, nationLiveLogText } from './nation-live.js';
 
@@ -92,7 +92,7 @@ export function makeUnit(team,def,i,nation,skin,slots){
   const u={id:++uid,team,role:def.role,name:ch?ch.name:def.role,charKey:characterKey(ch),charName:ch?ch.name:def.role,charBio:ch?ch.bio:'',charTexture:ch&&ch.texture?ch.texture:'',charMesh:ch&&ch.mesh?ch.mesh:'',charAbilities:charAbilitiesFor(ch),weapon:def.weapon,weaponStarDmg:weaponStarDmg,weaponTier:weaponTier,weaponMetal:weaponMetal,skin:skin||'nacion',x:sp.x,y:sp.y,dx:sp.x,dy:sp.y,hp:hp,maxHp:maxHp,
     energy:energy,maxEnergy:maxEnergy,alive:true,invisible:false,invisTurns:0,suppressed:false,stunned:false,stunFresh:false,vetLevel:vetLevel,slotIndex:i,
     grenades:def.role==='Comando'?2:1,flashes:def.role==='Comando'?2:0,smokes:def.role==='Espía'?2:0,mines:def.role==='Ingeniero'?2:0,covers:def.role==='Ingeniero'?2:0,gases:def.role==='Artillero'?2:0,sweeps:def.role==='Espía'?1:0,molotovs:def.role==='Artillero'?2:0,crates:def.role==='Médico'?2:0,teleports:def.role==='Espía'?1:0,shields:def.role==='Comando'?1:0,arty:def.role==='Artillero'?2:0,trunks:0,bees:def.role==='Espía'?1:0,tranqs:def.role==='Espía'?1:0,water:def.role==='Comando'?2:0,toolkits:def.role==='Ingeniero'?2:0,orbitals:def.role==='Artillero'?1:0,heals:2,revives:1,captainUsed:false,movedThisTurn:false,
-    specialUsedTurn:false,onceUsed:false,nation,hasShot:false,
+    specialUsedTurn:false,onceUsed:false,nation,hasShot:false,_wpEnergyStart:energy,
     facing:team==='A'?0:2,overwatch:false,returnKey:'',body:role.body,moveCost:body.moveCost};
   if(live&&live.effect){if(live.trait==='punteria')u.liveAim=live.effect;else if(live.trait==='dano')u.liveDmg=live.effect/100;}
   applyCharacterAbilities(u);
@@ -107,7 +107,7 @@ export function startGame(squadA,squadB){
   const matchSeed=((Math.random()*0x7fffffff)>>>0)||1;
   G={mode:setup.mode,opp:setup.opp,turn:'A',round:1,matchSeed,units:[],map:buildMap(setup.map),deployed:[],lootBoxes:[],lootDropped:{},
      beacon:{A:0,B:0},dom:{A:0,B:0},stats:{A:{dmg:0,kills:0},B:{dmg:0,kills:0}},smoke:[],mines:[],drone:effSetupMode()==='escolta'?{isDrone:true,role:'Dron averiado',team:'A',x:escortStart().x,y:escortStart().y,dx:escortStart().x,dy:escortStart().y,hp:ESCORT_DRONE_HP,maxHp:ESCORT_DRONE_MAXHP,alive:true,invisible:false,weapon:null,facing:0,movesLeft:ESCORT_GUIDES_PER_ROUND,movedThisTurn:false,delivered:false}:null,difficulty:setup.opp==='ia'?setup.difficulty:'normal',isTutorial:setup.mode==='tutorial',campaignMission:setup.mode==='campana'?setup.campaignMission:(setup.mode==='tutorial'?0:null),campaignName:campMission?campMission.id:null,campaignTitle:campMission?campMission.title:null,campaignTurnLimit:campMission?campMission.turnLimit:null,campaignObjective:campMission?campMission.objective:null,
-     selected:null,actionMode:'move',over:false,aiBusy:false,lastMoveUndo:null,rivalNation,
+     selected:null,actionMode:'move',over:false,aiBusy:false,lastMoveUndo:null,rivalNation,_wpCounts:{},_wpCreditedRound:0,_wpXpResults:[],
      names:{A:myNation.name+' (J1)',B:setup.mode==='guerra'?rivalNation.name+' (IA)':(setup.opp==='ia'?'Escuadra IA':'Jugador 2')}};
   const spawnSlots=planSpawns(squadA.length,squadB.length);
   G.spawnSlots=spawnSlots;
@@ -142,6 +142,14 @@ export function startGame(squadA,squadB){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
+export function creditActiveNationTurn(){
+  if(!G||G.turn!=='A'||G._wpCreditedRound===G.round)return null;
+  G._wpCreditedRound=G.round;
+  if(!G._wpCounts)G._wpCounts={};
+  const credited=weaponCreditActiveTurn(G.units,{nationWorld:isNationWorld(),mode:G.mode,opp:G.opp,isTutorial:!!G.isTutorial,counts:G._wpCounts});
+  G._wpXpResults=(G._wpXpResults||[]).concat(credited.results);
+  return credited;
+}
 export function log(msg){const el=$('#log');const d=document.createElement('div');const safe=String(msg).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/&lt;b&gt;/g,'<b>').replace(/&lt;\/b&gt;/g,'</b>');d.innerHTML='<span class="t">R'+(G?G.round:'–')+'</span> '+safe;el.prepend(d);}
 
 export function teamName(t){return G.names[t];}

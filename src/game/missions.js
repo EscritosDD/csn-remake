@@ -8,7 +8,8 @@ import { fx3Explosion, fx3Shot } from '../render3d/fx3d.js';
 import { DOM_TARGET, DOM_MAX_ROUNDS, ESCORT_MAX_ROUNDS, ESCORT_GUIDES_PER_ROUND, LS_NATION, LS_WINS, LS_GAMES, LS_CAMPAIGN, loadCampaign, saveCampaign, effMode, domControl, domZones, isExtraction, openSetup, renderCampaignPanel, renderNationChip } from '../ui/ui-shell.js';
 import { resultMarkup } from '../ui/arcade-hud.js';
 import { blocked, inBeacon, hasLOS, smokeBlocksLOS } from './board.js';
-import { damage, log, playOnce, spendEnergy, tryShoot, aliveCount, teamName, hasCharAction, hasCharIcon, pickupLoot, checkOverwatch } from './combat.js';
+import { creditActiveNationTurn, damage, log, playOnce, spendEnergy, tryShoot, aliveCount, teamName, hasCharAction, hasCharIcon, pickupLoot, checkOverwatch } from './combat.js';
+import { packAwardForMatch } from './weapon-progress.js';
 import { completeTutorial, isTutorialActive } from './tutorial.js';
 export const MINE_DMG=60,MINE_COST=3;
 
@@ -280,6 +281,9 @@ export function checkWin(){
 }
 
 export function endGame(winner,reason){
+  creditActiveNationTurn();
+  const packAward=G._packAwarded?{awards:[]}:packAwardForMatch({winner:winner,mode:G.mode,opp:G.opp,nationWorld:isNationWorld(),isTutorial:!!G.isTutorial});
+  G._packAwarded=true;
   G.winner=winner;
   document.body.dataset.state='gameover';
   sfx(winner==='A'?'win':winner==='B'?'lose':'turn');
@@ -334,6 +338,18 @@ export function endGame(winner,reason){
       campaignButtons='<button class="btn primary big" id="resRepeat" type="button">Repetir instrucción ↻</button>';
     }
     if(typeof renderCampaignPanel==='function')renderCampaignPanel();
+  }
+  if(packAward.awards.length){
+    extra+='<div class="pack-reward"><b>Paquetes ganados jugando</b><p>'+
+      packAward.awards.map(a=>(a.type==='guerra'?'Paquete de Guerra':'Paquete de academia')+' · '+a.label).join('<br>')+
+      '</p><p>Ábrelos en Armería, en Armas propias. Las probabilidades se ven antes de abrir y no caducan.</p></div>';
+  }
+  const levelUps=(G._wpXpResults||[]).filter(r=>r.levelAfter>r.levelBefore);
+  if(levelUps.length){
+    const seen={};
+    levelUps.forEach(r=>{seen[r.id]=r;});
+    extra+='<div class="pack-reward"><b>Nivel de armas</b><p>'+
+      Object.values(seen).map(r=>r.weaponName+' sube al nivel '+r.levelAfter).join('<br>')+'</p></div>';
   }
   if(winner==='A'&&G.opp==='ia')coinsSet(coinsGet()+25);
   const survivors=G.units.filter(u=>u.alive).map(u=>u.role+' ('+u.team+', '+u.hp+' PV)').join(' · ')||'Sin supervivientes.';

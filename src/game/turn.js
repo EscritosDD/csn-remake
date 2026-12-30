@@ -2,7 +2,7 @@ import { cheb } from '../core/geometry.js';
 import { auMusicStop, auStopAmbient, sfx, setTurnSeed } from '../core-and-audio.js';
 import { effMode, refreshGuerra, renderCampaignPanel, renderNationChip, showScreen, syncPlayingViewport } from '../ui/ui-shell.js';
 import { checkBeaconAtTurnEnd, checkWin, scoreDominationFor, turretFire } from './missions.js';
-import { damage, log, maybeDropLoot, teamName } from './combat.js';
+import { creditActiveNationTurn, damage, log, maybeDropLoot, teamName } from './combat.js';
 
 export function showModal(html){$('#modalBox').innerHTML=html;$('#modal').classList.add('on');}
 
@@ -22,6 +22,7 @@ export function showTurnBanner(team,round){
 
 export function endTurn(){
   if(!G||G.over||G.aiBusy)return;
+  creditActiveNationTurn();
   G.lastMoveUndo=null;
   turretFire(G.turn);
   if(checkWin())return;
@@ -73,7 +74,7 @@ export function endTurn(){
   G.units.filter(u=>u.team===next).forEach(u=>{
     let pen=(u.suppressed?2:0);
     if(u.stunned&&u.stunFresh){pen+=STUN_ENERGY_PEN;u.stunFresh=false;log('💫 '+u.role+' ('+next+') empieza su turno aturdido por la M84: −'+STUN_ENERGY_PEN+' ⚡ de salida y −'+STUN_AIM_PEN+' de puntería en cada tiro de este turno.');}
-    u.energy=u.maxEnergy-pen;if(u.energy<0)u.energy=0;
+    u.energy=u.maxEnergy-pen;if(u.energy<0)u.energy=0;u._wpEnergyStart=u.energy;
     u.suppressed=false;u.captainUsed=false;u.movedThisTurn=false;u.hasShot=false;u.overwatch=false;
     if(u.invisible){u.invisTurns--;if(u.invisTurns<0)u.invisible=false;}
   });

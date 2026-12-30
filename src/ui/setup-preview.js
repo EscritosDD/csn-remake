@@ -11,7 +11,7 @@ function previewWeaponBits(weapon,opts){
     const tierIndex=fixedTier==null?(info?info.tierIndex:0):fixedTier;
     const art=armaPropiaArtInfo(weapon,tierIndex);
     return {name:weaponDisplayName(weapon),cover:art.path,art:true,
-      tier:weaponTierLabelForIndex(tierIndex)+(info?' · Nv. '+info.level:'')+(info&&info.bonus>0?' · +'+Math.round(info.bonus*100)+' %':'')};
+      tier:weaponTierLabelForIndex(tierIndex)+(info?' · Nv. '+info.level+' · '+info.title:'')+(info&&info.bonus>0?' · +'+Math.round(info.bonus*100)+' %':'')};
   }
   return {name:weaponDisplayName(weapon),cover:opts.weaponURL?opts.weaponURL(weapon):'',art:false,tier:''};
 }
