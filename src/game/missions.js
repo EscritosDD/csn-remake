@@ -13,6 +13,7 @@ import { packAwardForMatch } from './weapon-progress.js';
 import { storyChapterById, storyCompleteChapter } from './story-progress.js';
 import { completeTutorial, isTutorialActive } from './tutorial.js';
 import { firstMatchRecordFinish, firstMatchSummary } from './first-match.js';
+import { saveGamePersistRequest } from '../core/save-game.js';
 import { firstMatchDebriefMarkup } from '../ui/first-match-ui.js';
 import { openPackFlow } from '../ui/pack-opening.js';
 export const MINE_DMG=60,MINE_COST=3;
@@ -291,7 +292,8 @@ export function endGame(winner,reason){
   const debriefMatch=isNationWorld()&&G.opp==='ia'&&['baliza','eliminacion','dominacion','escolta'].includes(G.mode);
   if(isNationWorld()&&G.mode!=='campana'&&G.mode!=='tutorial'&&!G._firstRecorded){
     G._firstRecorded=true;
-    try{firstMatchRecordFinish({winner:winner,mode:G.mode,map:G.map?G.map.id:''});}catch(e){}
+    try{const fmState=firstMatchRecordFinish({winner:winner,mode:G.mode,map:G.map?G.map.id:''});
+      if(fmState&&fmState.finished===1)saveGamePersistRequest();}catch(e){}
   }
   G.winner=winner;
   document.body.dataset.state='gameover';

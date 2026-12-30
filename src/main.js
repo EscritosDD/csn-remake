@@ -27,6 +27,8 @@ import { openPackFlow } from './ui/pack-opening.js';
 import { storyCanPlay, storyChapterById } from './game/story-progress.js';
 import { configureTutorial, startTutorial as startTutorialFlow, skipTutorial, replayTutorial, tutorialAdvance, tutorialEvent, tutorialCheck, isTutorialActive, tutorialStep, tutorialIndex, LS_TUTORIAL } from './game/tutorial.js';
 import { FIRST_MATCH_ROUTE, firstMatchMarkStarted, firstMatchSquads } from './game/first-match.js';
+import { saveGameBoot } from './core/save-game.js';
+import { wireSaveGameUI } from './ui/save-game-ui.js';
 "use strict";
 Object.assign(WEAPON_MESH_FILE,CSN_WEAPON_MESH_FILE,NATION_WEAPON_MESH_FILE);
 import { WORLD_ORIGINAL, WORLD_NATION, getWorldMode } from './data/worlds.js';
@@ -371,10 +373,12 @@ function tutHide(){const b=document.getElementById('tutBubble');if(b)b.style.dis
 window.quickSmoke=function(){ quickSmoke({myNation,setup,get G(){return G;}}); };
 window.quickFlash=function(){ quickFlash({myNation,setup,get G(){return G;}}); };
 wireUI({get G(){return G;},TUT_TEXTS,tutShow,tutHide});
+try{saveGameBoot();}catch(e){}
 /* ================= INIT ================= */
 loadWorldMode();buildNationGrid();buildArsenal();
 wireCampaignUI({getMission:()=>activeOriginalMission()||TUTORIAL_MISSION,getProgress:loadCampaign,saveCampaign,renderCampaignPanel,showCampaignView,hideCampaignView,showModal,closeModal,deployMission:deployCampaignMission,audio:auVoice,toast,startTutorial,skipTutorial,replayTutorial:startTutorial,tutorialAdvance});
 wireStoryUI({deployChapter:deployStoryChapter});
+wireSaveGameUI({toast,showModal,closeModal});
 wireNationLiveUI({getMyNation:()=>myNation,onState:()=>renderNationChip()});
 window.__csnNationLivePanel=showNationLivePanel;
 window.__csnStoryDeploy=deployStoryChapter;

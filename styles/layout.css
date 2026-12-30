@@ -902,3 +902,17 @@ html[data-world="nation"] .arcade-hero.heroOrigen{min-height:0;padding:34px 28px
 #setupArea .seg.mapGrid button[data-nation-map]{font-size:18px;line-height:1.2;min-height:56px;padding:10px 12px}
 .setupAreaCompact .mapGrid{max-height:360px}
 .setup-map-preview span{font-size:18px;line-height:1.45}
+
+.save-game{margin-top:14px}
+.save-game h2{margin:8px 0 6px;font-size:27px}
+.save-game p,.save-game-state,.save-game-persist,.save-game-note{font-size:18px;line-height:1.5;color:var(--ink)}
+.save-game-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.save-game .btn{min-height:48px;font-size:18px}
+#saveExportBtn{min-height:56px}
+.save-game-confirm h2{font-size:27px;margin:0 0 8px}
+.save-game-confirm p{font-size:18px;line-height:1.5;color:var(--ink)}
+.save-game-table{width:100%;border-collapse:collapse;font-size:18px;margin-top:10px}
+.save-game-table th,.save-game-table td{padding:10px 12px;border:1px solid var(--line-strong);text-align:left;color:var(--ink)}
+.save-game-table thead th{background:var(--surface-2)}
+.save-game-confirm .btn{min-height:48px;font-size:18px}
+#saveImportConfirm{min-height:56px}
